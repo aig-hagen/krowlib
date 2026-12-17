@@ -1,0 +1,8 @@
+/.lake
+
+# Claude Code local settings (per user, not shared)
+/.claude/settings.local.json
+papers/*
+
+# Private notes (roadmap, personal plans)
+/notes/

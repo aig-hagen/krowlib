@@ -1,0 +1,20 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read # Read access to repository contents
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+      # Documentation (re-enable once GitHub Pages is set up; also needs
+      # `pages: write` and `id-token: write` permissions above):
+      # - uses: leanprover-community/docgen-action@v1
