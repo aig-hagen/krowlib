@@ -2,6 +2,7 @@ module
 
 public import Krowlib.FormalArgumentation.AF.Basic
 public import Krowlib.FormalArgumentation.AF.Isomorphism
+public import Krowlib.FormalArgumentation.AF.Reduct
 public import Krowlib.FormalArgumentation.AF.Semantics.Admissible
 public import Krowlib.FormalArgumentation.AF.Semantics.Complete
 public import Krowlib.FormalArgumentation.AF.Semantics.Preferred

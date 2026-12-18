@@ -13,7 +13,7 @@ import Mathlib.Tactic.FinCases
 # Sanity checks for the basic AF notions
 
 Small concrete frameworks over `Fin n` on which we check that attacks, `S⁺`, `S⁻`, range,
-restriction, reduct and the lattice operations compute what the definitions intend.
+restriction and the lattice operations compute what the definitions intend.
 
 ## Main definitions
 
@@ -61,15 +61,6 @@ theorem chain_attackers_one : ({1} : Set (Fin 3))⁻_chain = {0} := by
 
 theorem chain_range_zero : ({0} : Set (Fin 3))⊕_chain = {0, 1} := by
   ext x; fin_cases x <;> simp [chain_attacks_iff]
-
-/-- In `0 → 1 → 2`, removing the range `{0, 1}` of `{0}` leaves only `2`, unattacked. -/
-theorem chain_reduct_zero : chain ^ {0} = ⟨{2}, ∅, by simp⟩ := by
-  ext x
-  · fin_cases x <;> simp [chain_args, chain_attacks_iff]
-  · obtain ⟨a, b⟩ := x
-    simp only [reduct, restrict_att, mem_inter_iff, mem_prod, mem_compl_iff, mem_range,
-      mem_singleton_iff, exists_eq_left, mem_empty_iff_false, iff_false, ← attacks_iff]
-    fin_cases a <;> fin_cases b <;> simp [chain_attacks_iff]
 
 /-- Restricting `0 → 1 → 2` to `{1, 2}` keeps exactly the attack `1 → 2`. -/
 theorem chain_restrict_attacks (a b : Fin 3) :

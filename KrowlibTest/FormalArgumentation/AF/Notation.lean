@@ -5,6 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Reduct
 public import Krowlib.FormalArgumentation.AF.Semantics.Admissible
 
 /-!

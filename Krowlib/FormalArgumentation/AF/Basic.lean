@@ -22,11 +22,9 @@ attack relation `R ⊆ A × A` (Dung 1995).
 * `AF.attacked F S` (`S⁺_F`): the arguments attacked by `S`; "S attacks a" is `a ∈ S⁺_F`.
 * `AF.attackers F S` (`S⁻_F`): the arguments attacking `S`; "a attacks S" is `a ∈ S⁻_F`.
 * `AF.range F S` (`S⊕_F`): the range `S ∪ S⁺_F` of `S`.
-* Scoped notation, available inside `namespace AF` or after `open AF`: `S⁺_F`, `S⁻_F`, `S⊕_F`,
-  `F ↓ S` (restriction) and `F ^ S` (reduct).
+* Scoped notation, available inside `namespace AF` or after `open AF`: `S⁺_F`, `S⁻_F`, `S⊕_F` and
+  `F ↓ S` (restriction).
 * `AF.restrict F S` (`F ↓ S`): the restriction of `F` to the arguments in `S`.
-* `AF.reduct F S` (`F ^ S`): the `S`-reduct, i.e. `F` restricted to the arguments outside the
-  range of `S`.
 * The partial order on AFs: `F ≤ G` iff `F` has a subset of `G`'s arguments and of its attacks.
   With union and intersection it forms a lattice; the empty framework is its least element.
 
@@ -53,9 +51,6 @@ attack relation `R ⊆ A × A` (Dung 1995).
 
 * P. M. Dung, *On the acceptability of arguments and its fundamental role in nonmonotonic
   reasoning, logic programming and n-person games*, Artificial Intelligence 77 (1995).
-* R. Baumann, G. Brewka, M. Ulbricht, *Comparing weak admissibility semantics to their
-  Dung-style counterparts – reduct, modularization, and strong equivalence in abstract
-  argumentation*, KR 2020 (the reduct).
 -/
 
 @[expose] public section
@@ -157,7 +152,7 @@ theorem range_subset_args (hS : S ⊆ F.args) : S⊕_F ⊆ F.args := by
     -- The second component of the pair is `a`.
     exact hpair.2
 
-/-! ### Restriction and reduct -/
+/-! ### Restriction -/
 
 variable (F) in
 /-- The restriction `F ↓ S` of `F` to the arguments in `S`: the arguments of `F` in `S` and the
@@ -171,19 +166,6 @@ def restrict (S : Set U) : AF U where
 `F ↓ S \ T` restricts to `S \ T` as in papers, and more tightly than `≤` and `=`. -/
 scoped notation:51 F:51 " ↓ " S:52 => AF.restrict F S
 
-variable (F) in
-/-- The `S`-reduct `F ^ S`: the restriction of `F` to the arguments outside the range of `S`.
-Baumann, Brewka and Ulbricht (2020), Definition 2.3.
-
-Deviation: the paper requires `S ⊆ F.args`; here `S` is arbitrary. For `S ⊆ F.args` the two
-agree, and elements of `S` outside `F.args` change nothing: they are not arguments of `F` and
-attack nothing. -/
-def reduct (S : Set U) : AF U := F ↓ (S⊕_F)ᶜ
-
-/-- `F ^ S`: the `S`-reduct of `F`. Notation for `AF.reduct F S`; ordinary powers are unaffected,
-since Lean picks the reading by the types involved. -/
-scoped notation:75 F:76 " ^ " S:75 => AF.reduct F S
-
 @[simp] theorem restrict_args : (F ↓ S).args = F.args ∩ S := rfl
 
 @[simp] theorem restrict_att : (F ↓ S).att = F.att ∩ S ×ˢ S := rfl
@@ -191,20 +173,11 @@ scoped notation:75 F:76 " ^ " S:75 => AF.reduct F S
 @[simp] theorem restrict_attacks :
     (F ↓ S).Attacks a b ↔ F.Attacks a b ∧ a ∈ S ∧ b ∈ S := Iff.rfl
 
-@[simp] theorem reduct_args : (F ^ S).args = F.args \ S⊕_F := rfl
-
-@[simp] theorem reduct_attacks :
-    (F ^ S).Attacks a b ↔ F.Attacks a b ∧ a ∉ S⊕_F ∧ b ∉ S⊕_F := Iff.rfl
-
 /-- Restricting to all arguments of `F` gives `F` back. -/
 @[simp] theorem restrict_args_self : F ↓ F.args = F := by
   ext p
   · simp
   · exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, F.att_subset h⟩⟩
-
-/-- The reduct by the empty set is the framework itself. -/
-@[simp] theorem reduct_empty : F ^ ∅ = F := by
-  ext p <;> simp [reduct]
 
 /-! ### The order on frameworks -/
 
@@ -261,7 +234,5 @@ instance : OrderBot (AF U) where
 @[simp] theorem bot_att : (⊥ : AF U).att = ∅ := rfl
 
 theorem restrict_le (S : Set U) : F ↓ S ≤ F := ⟨inter_subset_left, inter_subset_left⟩
-
-theorem reduct_le (S : Set U) : F ^ S ≤ F := restrict_le _
 
 end AF
