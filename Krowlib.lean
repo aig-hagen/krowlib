@@ -26,3 +26,11 @@ public import Krowlib.Logic.MSO.Expansion
 public import Krowlib.Complexity.Descriptive.MSO.OfAutomaton
 public import Krowlib.Complexity.Descriptive.MSO.Buchi
 public import Krowlib.Complexity.Descriptive.MSO.BuchiElgotTrakhtenbrot
+public import Krowlib.DescriptionLogic.Basic
+public import Krowlib.DescriptionLogic.KnowledgeBase
+public import Krowlib.DescriptionLogic.EL.Basic
+public import Krowlib.DescriptionLogic.ALC.Basic
+public import Krowlib.DescriptionLogic.ALC.FromEL
+public import Krowlib.Logic.HML.Basic
+public import Krowlib.Logic.HML.FromALC
+public import Krowlib.DescriptionLogic.ALC.Bisimulation
