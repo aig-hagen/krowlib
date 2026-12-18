@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="doc/logo/svg/krowlib-logo-dark-transparent.svg">
-    <img alt="krowlib" src="doc/logo/svg/krowlib-logo.svg" width="420">
-  </picture>
+  <img alt="krowlib" src="doc/logo/svg/krowlib-logo.svg" width="420">
 </p>
 
 # krowlib
