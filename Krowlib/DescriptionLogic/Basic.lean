@@ -202,6 +202,7 @@ structure GCI (𝒞 : Type v) where
   lhs : 𝒞
   /-- The subsuming concept `D` of `C ⊑ D`. -/
   rhs : 𝒞
+  deriving DecidableEq
 
 /-- `C ⊑ D`: the general concept inclusion of `C` in `D`. -/
 scoped infix:55 " ⊑ " => GCI.mk

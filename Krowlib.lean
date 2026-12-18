@@ -36,3 +36,7 @@ public import Krowlib.DescriptionLogic.ALC.FromEL
 public import Krowlib.Logic.HML.Basic
 public import Krowlib.Logic.HML.FromALC
 public import Krowlib.DescriptionLogic.ALC.Bisimulation
+public import Krowlib.DescriptionLogic.ALC.Types
+public import Krowlib.DescriptionLogic.ALC.FiniteModel
+public import Krowlib.DescriptionLogic.ALC.Decidability
+public import Krowlib.Logic.FirstOrder.FromALC
