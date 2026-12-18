@@ -1,7 +1,7 @@
 # Instructions for contributors and coding agents
 
-Krowlib is a Lean 4 library for knowledge representation formalisms, built on Mathlib. This file
-says how to work on it; `doc/DESIGN.md` says what the code looks like.
+krowlib is a Lean 4 library for knowledge representation formalisms, built on Mathlib and CSLib.
+This file says how to work on it; `doc/DESIGN.md` says what the code looks like.
 
 ## Before writing code
 
@@ -16,8 +16,12 @@ says how to work on it; `doc/DESIGN.md` says what the code looks like.
 
 ## Workflow
 
-- Build: `lake build`; examples and sanity checks: `lake test`. After changing the Mathlib
-  version, run `lake exe cache get` first.
+- Build: `lake build`; examples and sanity checks: `lake test`. To move to the newest CSLib, run
+  `lake update`, copy `.lake/packages/cslib/lean-toolchain` to `lean-toolchain` if it changed, and
+  run `lake exe cache get` before building.
+- Document every line or block of Lean code as described in "Documenting code" in
+  `doc/DESIGN.md`: docstrings for all declarations, a comment for every proof step. Undocumented
+  code is not done.
 - A task is done only when `lake build` and `lake test` succeed with no errors, no warnings and
   no `sorry`, unless the task explicitly allows stating lemmas with `sorry` first.
 - For main theorems, check `#print axioms <name>`: `sorryAx` must not appear.

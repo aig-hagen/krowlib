@@ -10,10 +10,13 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
+# CSLib, always its newest version (branch `main`). Mathlib is not required separately: krowlib uses
+# the Mathlib that CSLib pins, so the two never disagree. `lean-toolchain` must equal CSLib's; after
+# `lake update`, copy `.lake/packages/cslib/lean-toolchain` if it changed.
 [[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.37.0-rc1"
+name = "cslib"
+git = "https://github.com/leanprover/cslib"
+rev = "main"
 
 [[lean_lib]]
 name = "Krowlib"

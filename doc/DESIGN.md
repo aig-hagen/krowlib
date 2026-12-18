@@ -1,11 +1,11 @@
-# Krowlib design guidelines
+# krowlib design guidelines
 
-How Krowlib is organized and how its definitions are written. Design choices specific to one
+How krowlib is organized and how its definitions are written. Design choices specific to one
 formalism are documented in the `## Implementation notes` of the files that implement them.
 
 ## Library structure
 
-Krowlib is organized in three levels: research areas, formalisms, and the concepts of each
+krowlib is organized in three levels: research areas, formalisms, and the concepts of each
 formalism.
 
 ```
@@ -18,7 +18,7 @@ KrowlibTest/                   examples and sanity checks, same tree as Krowlib/
 ```
 
 - **Areas** are the top-level folders: `FormalArgumentation`, `Logic`, `DescriptionLogic`,
-  `AnswerSetProgramming`, `InconsistencyManagement`.
+  `AnswerSetProgramming`, `InconsistencyManagement`, `Complexity`.
 - **Formalisms** are folders inside an area, named after the formalism, usually the same as its
   namespace (`FormalArgumentation/AF/` with namespace `AF`). Use a spelled-out folder name where
   the abbreviation would be unclear.
@@ -31,7 +31,7 @@ KrowlibTest/                   examples and sanity checks, same tree as Krowlib/
 - Every file under `Krowlib/` is imported in `Krowlib.lean`.
 - **Examples and sanity checks** go into the separate library `KrowlibTest/` (as in Mathlib's
   `MathlibTest`), in the same folder tree, e.g. `KrowlibTest/FormalArgumentation/AF/Grounded.lean`.
-  They are built by `lake test`, not by `lake build`, so projects that depend on Krowlib do not
+  They are built by `lake test`, not by `lake build`, so projects that depend on krowlib do not
   build them. A concrete instance that a library theorem needs (e.g. a counterexample in a
   principle result) belongs in `Krowlib/`.
 
@@ -45,7 +45,7 @@ The library follows Mathlib's conventions, so its style stays compatible with Ma
 | Notation | Scoped to the formalism's namespace (`scoped notation` inside `namespace AF`), so notations of different formalisms cannot clash |
 | Naming | Types and propositions UpperCamelCase (`AF`, `IsAdmissible`); theorems snake_case describing their statement (`admissible_insert_of_defends`). Definitions follow the standard literature of the formalism, so they can be checked against it line by line |
 | Variable and hypothesis names | Mathlib style, `h` plus the content (`hS : S ⊆ F.args`, `haS : a ∈ S`); letters follow the literature of the formalism and are fixed in the `## Conventions` of its `Basic.lean` |
-| Docstrings | Every definition and main theorem cites its source ("Dung (1995), Lemma 10"); deviations from the source are stated in the docstring |
+| Docstrings | Every declaration has a docstring (see "Documenting code"); every definition and main theorem cites its source ("Dung (1995), Lemma 10"); deviations from the source are stated in the docstring |
 
 ### File structure
 
@@ -59,6 +59,22 @@ The library follows Mathlib's conventions, so its style stays compatible with Ma
 A formalism's `Basic.lean` states its conventions (names, notation) and its encoding choices
 before further files are written. Design choices specific to one file go into its
 `## Implementation notes`, kept short.
+
+## Documenting code
+
+Every line or block of Lean code is documented, so that a reader can follow definitions and proofs
+without running Lean. This applies to `Krowlib/` and `KrowlibTest/` alike.
+
+| What | Required documentation |
+| --- | --- |
+| Declarations | Every `def`, `abbrev`, `structure`, `inductive`, `class`, `instance`, `theorem`, `lemma`, `example` and `notation` has a docstring `/-- … -/`, including `@[simp]` lemmas and helper declarations. Constructors and structure fields have their own docstrings |
+| Definitions by cases | Each pattern-matching case that is not a literal transcription of the docstring gets a `--` comment |
+| Tactic proofs | Every tactic step, or short block of tactic lines that do one thing, is preceded by a `--` comment saying what it achieves mathematically ("Unfold the range and split into the two cases"), not which tactic runs. Every case of `induction`, `cases`, `rcases` and `·` bullets starts with a comment naming the case and the argument |
+| Term proofs | A term-mode proof is preceded by a comment giving the argument, e.g. `-- Holds by definition of `Satisfies`.` for `Iff.rfl` and `rfl` |
+| Local `have`/`obtain` | The comment says what the fact means, not only how it is obtained |
+
+Comments explain the mathematics and use the notation of the docstrings; they do not restate the
+code token by token. `Krowlib/FormalArgumentation/AF/Basic.lean` (`range_mono`) is an example.
 
 ## Writing definitions
 
@@ -78,5 +94,10 @@ before further files are written. Design choices specific to one file go into it
 
 ## Dependencies
 
-Krowlib depends on Mathlib only. Anything that needs a further heavy dependency goes into a
-separate add-on package with its own module prefix (e.g. `KrowlibComplexity`).
+krowlib depends on CSLib (`leanprover/cslib`, branch `main`, fetched from GitHub), always in its
+newest version, and on Mathlib only through CSLib: krowlib does not pin Mathlib itself, so both
+always build against the same Mathlib. `lean-toolchain` must equal CSLib's; after `lake update`,
+copy `.lake/packages/cslib/lean-toolchain` if it changed, then run `lake exe cache get`. Reuse CSLib's notions where they fit (e.g.
+automata, languages, `InferenceSystem`) rather than duplicating them. Anything that needs a further
+heavy dependency goes into a separate add-on package with its own module prefix (e.g.
+`KrowlibComplexity`).

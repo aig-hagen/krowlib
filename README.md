@@ -1,7 +1,8 @@
-# Krowlib
+# krowlib
 
 A Lean 4 library for knowledge representation and reasoning formalisms, built on
-[Mathlib](https://github.com/leanprover-community/mathlib4).
+[Mathlib](https://github.com/leanprover-community/mathlib4) and
+[CSLib](https://github.com/leanprover/cslib).
 
 **Status:** early development, no release yet.
 
@@ -10,7 +11,8 @@ A Lean 4 library for knowledge representation and reasoning formalisms, built on
 | Folder | Content | Status |
 | --- | --- | --- |
 | `Krowlib/FormalArgumentation/` | Argumentation frameworks and their semantics | In progress |
-| `Krowlib/Logic/` | Shared logical foundations | Planned |
+| `Krowlib/Complexity/Descriptive/` | Descriptive complexity: effective finite and Büchi automata (the machine side of the Büchi–Elgot–Trakhtenbrot theorem) | In progress |
+| `Krowlib/Logic/` | Propositional, first-order (via Mathlib), second-order logic, and MSO over words with the Büchi–Elgot–Trakhtenbrot theorem and the decidability of S1S | In progress |
 | `Krowlib/DescriptionLogic/` | Description logics | Planned |
 | `Krowlib/AnswerSetProgramming/` | Logic programs and answer set semantics | Planned |
 | `Krowlib/InconsistencyManagement/` | Inconsistency measures | Planned |
@@ -23,7 +25,7 @@ lake build
 lake test            # examples and sanity checks in KrowlibTest/
 ```
 
-## Using Krowlib in your project
+## Using krowlib in your project
 
 Add to your `lakefile.toml`:
 
