@@ -21,9 +21,8 @@ The basic building blocks of Dung's extension-based semantics.
 * `AF.IsAdmissible F S`: `S` is conflict-free and defends each of its members.
   Dung (1995), Definition 6(2).
 * `AF.defended F S` (`Γ_{F} S`): the characteristic function, the arguments of `F` defended by
-  `S`.
+  `S`. Dung (1995), Definition 16.
 * `fix_af F`: fixes `F` for a section, so that `S⁺`, `S⁻` and `Γ S` refer to it.
-  Dung (1995), Definition 16.
 
 ## Main results
 

@@ -28,6 +28,10 @@ This file says how to work on it; `doc/DESIGN.md` says what the code looks like.
 
 ## Working practices
 
+- **Refactoring is welcome:** Krowlib is in early development, so names, proofs and file structure
+  may change when there is a good reason. Changes to definitions and to the statements of main
+  theorems are discussed first. Keep a refactor separate from new results, and update all affected
+  files, tests and docs with it.
 - **Guard the trusted part:** definitions and theorem statements are what humans have to trust;
   keep them short and readable. Add sanity theorems on small concrete examples for new
   definitions, and show that a theorem's hypotheses are satisfiable, so it is not vacuous.
