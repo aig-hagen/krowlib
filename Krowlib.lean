@@ -30,6 +30,7 @@ public import Krowlib.DescriptionLogic.Basic
 public import Krowlib.DescriptionLogic.KnowledgeBase
 public import Krowlib.DescriptionLogic.EL.Basic
 public import Krowlib.DescriptionLogic.EL.Completion
+public import Krowlib.DescriptionLogic.EL.Normalization
 public import Krowlib.DescriptionLogic.ALC.Basic
 public import Krowlib.DescriptionLogic.ALC.FromEL
 public import Krowlib.Logic.HML.Basic
