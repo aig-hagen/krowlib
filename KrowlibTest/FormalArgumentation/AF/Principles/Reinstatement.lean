@@ -17,6 +17,8 @@ Admissible sets violate both principles, and CF-reinstatement does not imply rei
 ## Main definitions
 
 * `AF.Examples.threeCycle`: the odd cycle `0 → 1 → 2 → 0`, van der Torre, Vesic (2018), Figure 1.
+* `AF.Examples.naive`: the semantics of maximal conflict-free sets, van der Torre, Vesic (2018),
+  Definition 3.7.
 
 ## References
 
@@ -57,12 +59,18 @@ theorem admissible_not_reinstatement :
     ¬(Semantics.admissible : Semantics (Fin 3)).Reinstatement :=
   fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
 
-/-- Maximal conflict-free sets satisfy CF-reinstatement but not reinstatement: in the cycle
+/-- The semantics of maximal conflict-free sets. van der Torre, Vesic (2018), Definition 3.7.
+
+Deviation: the paper assumes `F` to be finite; here it is arbitrary. -/
+def naive {U : Type*} : Semantics U where
+  extensions F := {E | Maximal F.IsConflictFree E}
+  subset_args _ _ h := h.prop.subset_args
+
+/-- Naive semantics satisfies CF-reinstatement but not reinstatement: in the cycle
 `0 → 1 → 2 → 0`, `{0}` is maximal conflict-free and defends `2`, which attacks `0`.
-van der Torre, Vesic (2018), p. 813 and Figure 1, where this semantics is called naive. -/
+van der Torre, Vesic (2018), p. 813 and Figure 1. -/
 theorem naive_cfReinstatement_not_reinstatement :
-    Semantics.CFReinstatement (fun F : AF (Fin 3) ↦ {E | Maximal F.IsConflictFree E}) ∧
-      ¬Semantics.Reinstatement (fun F : AF (Fin 3) ↦ {E | Maximal F.IsConflictFree E}) := by
+    (naive : Semantics (Fin 3)).CFReinstatement ∧ ¬(naive : Semantics (Fin 3)).Reinstatement := by
   constructor
   · rintro F E hE a - ⟨-, hcf⟩
     exact hE.le_of_ge hcf subset_union_left (mem_union_right E rfl)
