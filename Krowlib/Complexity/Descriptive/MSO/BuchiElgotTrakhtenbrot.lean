@@ -7,9 +7,9 @@ Authors: Kai Sauerwald
 module
 
 public import Cslib.Computability.Languages.RegularLanguage
-public import Krowlib.Logic.MSO.Atoms
+public import Krowlib.Complexity.Descriptive.MSO.Atoms
 public import Krowlib.Logic.MSO.Expansion
-public import Krowlib.Logic.MSO.OfAutomaton
+public import Krowlib.Complexity.Descriptive.MSO.OfAutomaton
 
 /-! # The Büchi-Elgot-Trakhtenbrot theorem
 
@@ -28,15 +28,17 @@ words to a formula of EMSO[S], which is Corollary 3.2 of [Thomas1997].
 
 ## Overview of the proof
 
-From automata to formulas, `EffectiveNA.toSentence` states the existence of a successful
-run (`Krowlib.Logic.MSO.OfAutomaton`). From formulas to automata, the proof proceeds in three steps:
+From automata to formulas, `EffectiveNA.toSentence` states the existence of a successful run
+(`Krowlib.Complexity.Descriptive.MSO.OfAutomaton`). From formulas to automata, the proof proceeds in
+three steps:
 
 1. A formula is translated into MSO₀, whose variables all range over sets
    (`Formula.toFormula₀`, `Krowlib.Logic.MSO.MSO0`).
-2. A formula of MSO₀ with `n` free variables defines a language over the alphabet `A × {0, 1}ⁿ`.
-   By induction on the formula, this language is recognized by an automaton: the atomic formulas
-   have explicit automata (`Krowlib.Logic.MSO.Atoms`), the connectives correspond to complement,
-   union and intersection, and the existential set quantifier to projection (`Formula₀.toDFA`).
+2. A formula of MSO₀ with `n` free variables defines a language over the alphabet `A × {0, 1}ⁿ`. By
+   induction on the formula, this language is recognized by an automaton: the atomic formulas have
+   explicit automata (`Krowlib.Complexity.Descriptive.MSO.Atoms`), the connectives correspond to
+   complement, union and intersection, and the existential set quantifier to projection
+   (`Formula₀.toDFA`).
 3. For a sentence, `n` is `0`, so projecting away the empty tracks gives an automaton over `A`.
 
 Corollary 3.2 composes both directions: the automaton for a formula is translated back into a

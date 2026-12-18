@@ -8,9 +8,9 @@ module
 
 public import Krowlib.Complexity.Descriptive.EffectiveAutomata.Complement
 public import Cslib.Computability.Languages.OmegaRegularLanguage
-public import Krowlib.Logic.MSO.Atoms
+public import Krowlib.Complexity.Descriptive.MSO.Atoms
 public import Krowlib.Logic.MSO.Expansion
-public import Krowlib.Logic.MSO.OfAutomaton
+public import Krowlib.Complexity.Descriptive.MSO.OfAutomaton
 
 /-! # Büchi's theorem
 
@@ -34,9 +34,9 @@ Theorem 5.9 of [Thomas1997]. As a consequence, the theory S1S of all sentences t
 ## Overview of the proof
 
 The proof follows the one of the Büchi-Elgot-Trakhtenbrot theorem in
-`Krowlib.Logic.MSO.BuchiElgotTrakhtenbrot`. From automata to formulas, only the acceptance clause of
-the sentence changes (`EffectiveNA.toωSentence`). From formulas to automata, the same
-translation into MSO₀ and the same induction apply, with three differences:
+`Krowlib.Complexity.Descriptive.MSO.BuchiElgotTrakhtenbrot`. From automata to formulas, only the
+acceptance clause of the sentence changes (`EffectiveNA.toωSentence`). From formulas to automata,
+the same translation into MSO₀ and the same induction apply, with three differences:
 
 - The automata are Büchi automata, which cannot be determinized in general, so the projection is
   done by nondeterminism (`EffectiveNA.proj`).

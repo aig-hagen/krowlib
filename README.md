@@ -11,8 +11,8 @@ A Lean 4 library for knowledge representation and reasoning formalisms, built on
 | Folder | Content | Status |
 | --- | --- | --- |
 | `Krowlib/FormalArgumentation/` | Argumentation frameworks and their semantics | In progress |
-| `Krowlib/Complexity/Descriptive/` | Descriptive complexity: effective finite and Büchi automata (the machine side of the Büchi–Elgot–Trakhtenbrot theorem) | In progress |
-| `Krowlib/Logic/` | Propositional, first-order (via Mathlib), second-order logic, and MSO over words with the Büchi–Elgot–Trakhtenbrot theorem and the decidability of S1S | In progress |
+| `Krowlib/Complexity/Descriptive/` | Descriptive complexity: effective finite and Büchi automata, and the logical characterizations of regular and ω-regular languages by MSO (Büchi–Elgot–Trakhtenbrot, Büchi, decidability of S1S) | In progress |
+| `Krowlib/Logic/` | Propositional, first-order (via Mathlib), second-order logic, and MSO over words | In progress |
 | `Krowlib/DescriptionLogic/` | Description logics | Planned |
 | `Krowlib/AnswerSetProgramming/` | Logic programs and answer set semantics | Planned |
 | `Krowlib/InconsistencyManagement/` | Inconsistency measures | Planned |

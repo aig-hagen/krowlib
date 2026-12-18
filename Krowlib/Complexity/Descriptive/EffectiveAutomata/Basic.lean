@@ -34,9 +34,9 @@ executable functions, which makes the transformations between logics and automat
 
 These automata are independent of any logic. They live in `Complexity/Descriptive/` because they are
 the machine side of descriptive-complexity results such as the Büchi–Elgot–Trakhtenbrot theorem
-(`Logic/MSO/`), and they build on CSLib's `Cslib.Automata`, to which they could move. The
-structures are the top-level `EffectiveDFA` and `EffectiveNA`; no declaration is added to CSLib's
-namespaces.
+(`Complexity/Descriptive/MSO/`), and they build on CSLib's `Cslib.Automata`, to which they could
+move. The structures are the top-level `EffectiveDFA` and `EffectiveNA`; no declaration is added to
+CSLib's namespaces.
 
 The structure `EffectiveDFA` stores the enumeration of its states in a `Thunk`, as a nested subset
 construction would otherwise enumerate exponentially many states even if the automaton only has to

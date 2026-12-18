@@ -5,11 +5,11 @@ Authors: Kai Sauerwald
 -/
 module
 
-public import Krowlib.Logic.MSO.Buchi
-public import Krowlib.Logic.MSO.BuchiElgotTrakhtenbrot
+public import Krowlib.Complexity.Descriptive.MSO.Buchi
+public import Krowlib.Complexity.Descriptive.MSO.BuchiElgotTrakhtenbrot
 -- The tests evaluate the decision procedures at compile time, which needs `meta` imports.
-public meta import Krowlib.Logic.MSO.Buchi
-public meta import Krowlib.Logic.MSO.BuchiElgotTrakhtenbrot
+public meta import Krowlib.Complexity.Descriptive.MSO.Buchi
+public meta import Krowlib.Complexity.Descriptive.MSO.BuchiElgotTrakhtenbrot
 
 /-! # Tests for monadic second-order logic and its decision procedures
 

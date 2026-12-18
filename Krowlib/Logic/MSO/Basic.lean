@@ -39,13 +39,16 @@ of [W. Thomas, *Languages, Automata, and Logic*][Thomas1997].
 
 ## Implementation notes
 
-- Ported from the CSLib branch `sauerwald/buechi_elgot_trakhtenbrot` (Kai Sauerwald), together with
-  the effective automata, which are not part of CSLib and are independent of logic; they are in
-  `Complexity/Descriptive/EffectiveAutomata/`. The namespace `Cslib.Logic.MSO` became `MSO`, and
-  `Cslib.Automata.EffectiveNA`/`EffectiveDFA` became the top-level `EffectiveNA`/`EffectiveDFA`.
-  CSLib's automata and languages are used as they are. MSO over words is a formalism of its own; the
-  monadic fragment of general second-order logic is `SOL.Formula.IsMonadic`
-  (`Logic/SecondOrder/Basic.lean`).
+- Ported from the CSLib branch `sauerwald/buechi_elgot_trakhtenbrot` (Kai Sauerwald). `Logic/MSO/`
+  holds the logic: syntax and semantics (this file), the variant MSO₀ with the track encoding
+  (`MSO0.lean`) and free variables as tracks (`Expansion.lean`). Everything related to automata is
+  in `Complexity/Descriptive/`: the effective automata (`EffectiveAutomata/`) and, in `MSO/`, the
+  automata for the atomic formulas, the sentences of automata, and the theorems of
+  Büchi–Elgot–Trakhtenbrot and Büchi with the decidability of S1S. The namespace `Cslib.Logic.MSO`
+  became `MSO`, and `Cslib.Automata.EffectiveNA`/`EffectiveDFA` became the top-level
+  `EffectiveNA`/`EffectiveDFA`. CSLib's automata and languages are used as they are. MSO over words
+  is a formalism of its own; the monadic fragment of general second-order logic is
+  `SOL.Formula.IsMonadic` (`Logic/SecondOrder/Basic.lean`).
 - Positions of word models are natural numbers. A word model labels exactly the positions of its
   domain, which is an initial segment of `ℕ`. This treats finite words and ω-words uniformly.
 - Only `¬`, `∨` and the existential quantifiers are primitive. The other connectives and the

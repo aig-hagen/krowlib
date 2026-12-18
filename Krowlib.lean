@@ -21,8 +21,8 @@ public import Krowlib.Complexity.Descriptive.EffectiveAutomata.Buchi
 public import Krowlib.Complexity.Descriptive.EffectiveAutomata.Complement
 public import Krowlib.Logic.MSO.Basic
 public import Krowlib.Logic.MSO.MSO0
-public import Krowlib.Logic.MSO.Atoms
+public import Krowlib.Complexity.Descriptive.MSO.Atoms
 public import Krowlib.Logic.MSO.Expansion
-public import Krowlib.Logic.MSO.OfAutomaton
-public import Krowlib.Logic.MSO.Buchi
-public import Krowlib.Logic.MSO.BuchiElgotTrakhtenbrot
+public import Krowlib.Complexity.Descriptive.MSO.OfAutomaton
+public import Krowlib.Complexity.Descriptive.MSO.Buchi
+public import Krowlib.Complexity.Descriptive.MSO.BuchiElgotTrakhtenbrot
