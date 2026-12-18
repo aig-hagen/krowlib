@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 30 186 172" width="186" height="172">
+<title>krowlib mark on dark</title>
+<rect x="10" y="30" width="186" height="172" rx="0" fill="#15171C"/>
+<polygon points="184,66 152,52 134,40 114,50 92,84 72,116 46,148 52,160 82,138 118,140 146,108 150,82 158,74" fill="#F2EFE9"/>
+<circle cx="138" cy="60" r="4.5" fill="#C7975C"/>
+<path d="M112 136V164M126 126V164" stroke="#F2EFE9" stroke-width="5"/>
+<path d="M22 140V196M22 168H186" stroke="#F2EFE9" stroke-width="8"/>
+</svg>

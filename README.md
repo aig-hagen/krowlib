@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="doc/logo/svg/krowlib-logo-dark-transparent.svg">
+    <img alt="krowlib" src="doc/logo/svg/krowlib-logo.svg" width="420">
+  </picture>
+</p>
+
 # krowlib
 
 A Lean 4 library for knowledge representation and reasoning formalisms, built on
