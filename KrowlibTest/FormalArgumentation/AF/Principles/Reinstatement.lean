@@ -66,6 +66,15 @@ def naive {U : Type*} : Semantics U where
   extensions F := {E | Maximal F.IsConflictFree E}
   subset_args _ _ h := h.prop.subset_args
 
+/-- `{0}` is a maximal conflict-free set of the cycle `0 → 1 → 2 → 0`. -/
+theorem threeCycle_naive_zero : {0} ∈ naive threeCycle := by
+  refine ⟨⟨subset_univ _, by simp [threeCycle_attacks_iff]⟩, fun T hT h0T x hx ↦ ?_⟩
+  have h0 : (0 : Fin 3) ∈ T := h0T rfl
+  fin_cases x
+  · rfl
+  · exact absurd (by simp [threeCycle_attacks_iff]) (hT.not_attacks 0 h0 1 hx)
+  · exact absurd (by simp [threeCycle_attacks_iff]) (hT.not_attacks 2 hx 0 h0)
+
 /-- Naive semantics satisfies CF-reinstatement but not reinstatement: in the cycle
 `0 → 1 → 2 → 0`, `{0}` is maximal conflict-free and defends `2`, which attacks `0`.
 van der Torre, Vesic (2018), p. 813 and Figure 1. -/
@@ -75,14 +84,8 @@ theorem naive_cfReinstatement_not_reinstatement :
   · rintro F E hE a - ⟨-, hcf⟩
     exact hE.le_of_ge hcf subset_union_left (mem_union_right E rfl)
   · intro h
-    have hmax : Maximal threeCycle.IsConflictFree {0} := by
-      refine ⟨⟨subset_univ _, by simp [threeCycle_attacks_iff]⟩, fun T hT h0T x hx ↦ ?_⟩
-      have h0 : (0 : Fin 3) ∈ T := h0T rfl
-      fin_cases x
-      · rfl
-      · exact absurd (by simp [threeCycle_attacks_iff]) (hT.not_attacks 0 h0 1 hx)
-      · exact absurd (by simp [threeCycle_attacks_iff]) (hT.not_attacks 2 hx 0 h0)
-    have h2 := h threeCycle {0} hmax 2 (mem_univ 2) (by simp [Defends, threeCycle_attacks_iff])
+    have h2 := h threeCycle {0} threeCycle_naive_zero 2 (mem_univ 2)
+      (by simp [Defends, threeCycle_attacks_iff])
     simp at h2
 
 end AF.Examples

@@ -74,10 +74,12 @@ theorem exists_image_eq (hm : IsIsomorphism m F G) {T : Set V} (hT : T ⊆ G.arg
   refine ⟨F.args ∩ m ⁻¹' T, inter_subset_left, ?_⟩
   rw [image_inter_preimage, hm.bijOn.image_eq, inter_eq_right.2 hT]
 
+/-- `m a` belongs to the image of `S` iff `a` belongs to `S`. -/
 theorem mem_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) (ha : a ∈ F.args) :
     m a ∈ m '' S ↔ a ∈ S :=
   hm.bijOn.injOn.mem_image_iff hS ha
 
+/-- Isomorphisms preserve and reflect inclusion, as needed for maximal extensions. -/
 theorem image_subset_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) (hT : T ⊆ F.args) :
     m '' S ⊆ m '' T ↔ S ⊆ T :=
   hm.bijOn.injOn.image_subset_image_iff hS hT

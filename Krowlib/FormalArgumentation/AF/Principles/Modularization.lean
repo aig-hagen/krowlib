@@ -91,8 +91,13 @@ Baumann, Brewka, Ulbricht (2022), Proposition 6.7; Baumann, Brewka, Ulbricht (20
 Proposition 3.7. -/
 theorem grounded_meaninglessReduct : (grounded : Semantics U).MeaninglessReduct := by
   intro F E hgr
-  -- The grounded extension of the reduct is contained in its complete extension `∅`.
-  have hco := (IsGrounded.isComplete hgr).isComplete_empty_reduct
+  -- `E` is complete, so the reduct has no unattacked arguments. Hence `∅` is complete there.
+  have hcoE := IsGrounded.isComplete hgr
+  have hatt := (hcoE.isAdmissible.isConflictFree.isComplete_iff_reduct.1 hcoE).2
+  have hco : (F ^ E).IsComplete ∅ := ⟨isAdmissible_empty, fun a ha hdef ↦ by
+    obtain ⟨b, hba⟩ := hatt a ha
+    simpa using hdef b hba⟩
+  -- The grounded extension of the reduct is contained in every complete extension.
   have hempty : ∀ E', (F ^ E).IsGrounded E' → E' = ∅ := fun E' hgr' ↦
     subset_empty_iff.1 (hgr'.subset_of_isComplete hco)
   obtain ⟨E', hgr'⟩ := (F ^ E).exists_isGrounded

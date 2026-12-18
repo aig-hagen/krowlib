@@ -42,6 +42,7 @@ variable {U V : Type*} {F : AF U} {G : AF V} {m : U → V} {S : Set U} {a : U}
 
 /-! ### Conflict-freeness, defense and admissibility -/
 
+/-- `m '' S` is conflict-free in `G` iff `S` is conflict-free in `F`. -/
 theorem isConflictFree_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsConflictFree (m '' S) ↔ F.IsConflictFree S := by
   constructor
@@ -51,6 +52,7 @@ theorem isConflictFree_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) 
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ hab
     exact hcf.not_attacks a ha b hb ((hm.attacks_iff a (hS ha) b (hS hb)).2 hab)
 
+/-- `m '' S` defends `m a` in `G` iff `S` defends `a` in `F`. -/
 theorem defends_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) (ha : a ∈ F.args) :
     G.Defends (m '' S) (m a) ↔ F.Defends S a := by
   constructor
@@ -62,6 +64,7 @@ theorem defends_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) (ha : a
     obtain ⟨b, hb, rfl⟩ := hm.bijOn.surjOn (G.att_subset hca).1
     exact (hm.mem_attacked_image_iff hS hb).2 (hdef b ((hm.attacks_iff b hb a ha).2 hca))
 
+/-- `m '' S` is admissible in `G` iff `S` is admissible in `F`. -/
 theorem isAdmissible_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsAdmissible (m '' S) ↔ F.IsAdmissible S := by
   constructor
@@ -73,6 +76,7 @@ theorem isAdmissible_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
 
 /-! ### Complete, grounded and preferred extensions -/
 
+/-- `m '' S` is complete in `G` iff `S` is complete in `F`. -/
 theorem isComplete_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsComplete (m '' S) ↔ F.IsComplete S := by
   constructor
@@ -96,6 +100,7 @@ theorem isGrounded_image (hm : IsIsomorphism m F G) (hgr : F.IsGrounded S) :
   have hTS := hE.subset_of_isComplete ((hm.isComplete_image_iff hS).2 hgr.isComplete)
   rwa [(image_mono hST).antisymm hTS]
 
+/-- `m '' S` is the grounded extension of `G` iff `S` is the grounded extension of `F`. -/
 theorem isGrounded_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsGrounded (m '' S) ↔ F.IsGrounded S := by
   refine ⟨fun hgr ↦ ?_, hm.isGrounded_image⟩
@@ -103,6 +108,7 @@ theorem isGrounded_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
   have hEargs := hE.isComplete.isAdmissible.isConflictFree.subset_args
   rwa [(hm.bijOn.injOn.image_eq_image_iff hS hEargs).1 (hgr.unique (hm.isGrounded_image hE))]
 
+/-- `m '' S` is preferred in `G` iff `S` is preferred in `F`. -/
 theorem isPreferred_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsPreferred (m '' S) ↔ F.IsPreferred S := by
   constructor
@@ -117,6 +123,7 @@ theorem isPreferred_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
 
 /-! ### Stable and semi-stable extensions -/
 
+/-- `m '' S` is stable in `G` iff `S` is stable in `F`. -/
 theorem isStable_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsStable (m '' S) ↔ F.IsStable S := by
   constructor
@@ -128,6 +135,7 @@ theorem isStable_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     exact (hm.mem_attacked_image_iff hS ha).2
       (hst.mem_attacked a ha (mt (hm.mem_image_iff hS ha).2 hcS))
 
+/-- `m '' S` is semi-stable in `G` iff `S` is semi-stable in `F`. -/
 theorem isSemiStable_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsSemiStable (m '' S) ↔ F.IsSemiStable S := by
   constructor

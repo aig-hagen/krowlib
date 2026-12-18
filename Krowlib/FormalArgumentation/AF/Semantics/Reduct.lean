@@ -87,8 +87,22 @@ Proposition 3.1(4), second part. The first part is `AF.reduct_union_le`.
 Deviation: the papers assume `E` and `E'` to be disjoint, which is not needed, and `F` to be finite;
 here it is arbitrary. -/
 theorem IsConflictFree.reduct_reduct (hcf : F.IsConflictFree (E ∪ E')) :
-    (F ^ E) ^ E' = F ^ (E ∪ E') :=
-  AF.reduct_reduct fun b hb ⟨a, ha, hab⟩ ↦ hcf.not_attacks a (.inl ha) b (.inr hb) hab
+    (F ^ E) ^ E' = F ^ (E ∪ E') := by
+  -- Arguments outside both ranges on the left are outside the range of `E ∪ E'`.
+  have key : ∀ a, a ∉ E⊕_F → a ∉ E'⊕_(F ^ E) → a ∉ (E ∪ E')⊕_F := by
+    rintro a haE haE' ((h | h) | ⟨b, hb | hb, hba⟩)
+    · exact haE (.inl h)
+    · exact haE' (.inl h)
+    · exact haE (.inr ⟨b, hb, hba⟩)
+    · -- `b ∈ E'` attacks `a`. As `E ∪ E'` is conflict-free, `b` occurs in `F ^ E`, or `b ∈ E`.
+      refine haE' (.inr ⟨b, hb, hba, ?_, haE⟩)
+      rintro (hbE | ⟨c, hc, hcb⟩)
+      · exact haE (.inr ⟨b, hbE, hba⟩)
+      · exact hcf.not_attacks c (.inl hc) b (.inr hb) hcb
+  have hle : (F ^ E) ^ E' ≤ F ^ (E ∪ E') := by
+    refine ⟨fun a ha ↦ ⟨ha.1.1, key a ha.1.2 ha.2⟩, fun ⟨a, b⟩ hab ↦ ?_⟩
+    exact ⟨hab.1.1, key a hab.1.2.1 hab.2.1, key b hab.1.2.2 hab.2.2⟩
+  exact hle.antisymm reduct_union_le
 
 /-! ### Stable, admissible and complete extensions in terms of the reduct -/
 
@@ -120,27 +134,6 @@ theorem IsConflictFree.isAdmissible_iff_reduct (hcf : F.IsConflictFree E) :
   rw [← defends_iff_reduct fun b hb ⟨a, ha, hab⟩ ↦ hcf.not_attacks a ha b hb hab]
   exact ⟨fun hadm ↦ hadm.defends, fun hdef ↦ ⟨hcf, hdef⟩⟩
 
-/-- If `E'` defends an argument `a` of `F ^ E` in `F ^ E`, then `E ∪ E'` defends `a` in `F`. -/
-theorem Defends.union_reduct {a : U} (ha : a ∈ (F ^ E).args) (hdef : (F ^ E).Defends E' a) :
-    F.Defends (E ∪ E') a := by
-  intro b hba
-  by_cases hb : b ∈ E⁺_F
-  · exact attacked_mono subset_union_left hb
-  · have hbE : b ∉ E⊕_F := by
-      rintro (h | h)
-      · exact ha.2 (.inr ⟨b, h, hba⟩)
-      · exact hb h
-    obtain ⟨c, hc, hcb⟩ := hdef b ⟨hba, hbE, ha.2⟩
-    exact ⟨c, .inr hc, hcb.1⟩
-
-/-- The empty set is complete in the reduct of a complete extension. -/
-theorem IsComplete.isComplete_empty_reduct (hco : F.IsComplete E) : (F ^ E).IsComplete ∅ :=
-  ⟨isAdmissible_empty, fun a ha hdef ↦ by
-    -- If `∅` defends `a` in the reduct, then `E` defends `a` in `F`, so `a ∈ E`.
-    have hdef' := hdef.union_reduct ha
-    rw [union_empty] at hdef'
-    exact (ha.2 (.inl (hco.mem_of_defends a ha.1 hdef'))).elim⟩
-
 /-- A conflict-free set `E` is complete iff no attacker of `E` occurs in `F ^ E` and no argument in
 `F ^ E` is unattacked.
 Baumann, Brewka, Ulbricht (2022), Proposition 6.3(4); Baumann, Brewka, Ulbricht (2020),
@@ -151,23 +144,23 @@ theorem IsConflictFree.isComplete_iff_reduct (hcf : F.IsConflictFree E) :
     F.IsComplete E ↔
       (∀ a ∈ E⁻_F, a ∉ (F ^ E).args) ∧ ∀ a ∈ (F ^ E).args, ∃ b, (F ^ E).Attacks b a := by
   rw [← hcf.isAdmissible_iff_reduct]
+  -- If `E` does not attack `a`, then `E` defends `a` iff no attacker of `a` occurs in the reduct.
+  have hdefends : ∀ a ∉ E⁺_F, (F.Defends E a ↔ ∀ b, F.Attacks b a → b ∉ (F ^ E).args) :=
+    fun a ha ↦ by simpa using defends_iff_reduct (E' := {a}) (by simpa using ha)
   constructor
   · refine fun hco ↦ ⟨hco.isAdmissible, fun a ha ↦ ?_⟩
-    -- An unattacked argument of the reduct would be defended by `∅`, which is complete there.
-    by_contra h
-    exact hco.isComplete_empty_reduct.mem_of_defends a ha fun b hba ↦ (h ⟨b, hba⟩).elim
+    by_contra! h
+    -- `a` is unattacked in the reduct, so `E` defends it. Hence `a ∈ E`, a contradiction.
+    have hdef := (hdefends a fun h ↦ ha.2 (.inr h)).2 fun b hba hb ↦ h b ⟨hba, hb.2, ha.2⟩
+    exact ha.2 (.inl (hco.mem_of_defends a ha.1 hdef))
   · refine fun ⟨hadm, h⟩ ↦ ⟨hadm, fun a ha hdef ↦ ?_⟩
     by_contra haE
     -- `E` does not attack `a`, since `E ∪ {a}` is admissible. So `a` occurs in the reduct.
     have hcf' := (fundamental_lemma hadm ha hdef hdef).1.isConflictFree
-    have ha' : a ∈ (F ^ E).args := by
-      refine ⟨ha, ?_⟩
-      rintro (h | ⟨b, hb, hba⟩)
-      · exact haE h
-      · exact hcf'.not_attacks b (.inl hb) a (.inr rfl) hba
-    -- Its attacker in the reduct is attacked by `E`, a contradiction.
-    obtain ⟨b, hba, hb, -⟩ := h a ha'
-    exact hb (.inr (hdef b hba))
+    have haE' : a ∉ E⁺_F := fun ⟨b, hb, hba⟩ ↦ hcf'.not_attacks b (.inl hb) a (.inr rfl) hba
+    -- Its attacker in the reduct contradicts that `E` defends `a`.
+    obtain ⟨b, hba⟩ := h a ⟨ha, fun h ↦ h.elim haE haE'⟩
+    exact (hdefends a haE').1 hdef b hba.1 ⟨(F.att_subset hba.1).1, hba.2.1⟩
 
 /-! ### Combining extensions of `F` and of the reduct -/
 
@@ -219,12 +212,11 @@ theorem IsAdmissible.of_union (hEE' : Disjoint E E') (hadm : F.IsAdmissible (E �
     rintro (h | ⟨b, hb, hba⟩)
     · exact disjoint_left.1 hEE' h ha
     · exact hcf.not_attacks b (.inl hb) a (.inr ha) hba
-  refine ⟨⟨hE', fun a ha b hb hab ↦ hcf.not_attacks a (.inr ha) b (.inr hb) hab.1⟩, ?_⟩
-  rintro a ha b ⟨hba, hb, -⟩
-  -- `E` does not attack `b`, as `b` occurs in the reduct, so it is `E'` that does.
-  obtain ⟨c, hc | hc, hcb⟩ := hadm.defends a (.inr ha) b hba
-  · exact absurd (.inr ⟨c, hc, hcb⟩) hb
-  · exact ⟨c, hc, hcb, (hE' hc).2, hb⟩
+  have hcf' : (F ^ E).IsConflictFree E' :=
+    ⟨hE', fun a ha b hb hab ↦ hcf.not_attacks a (.inr ha) b (.inr hb) hab.1⟩
+  -- No attacker of `E ∪ E'` occurs in `F ^ (E ∪ E') = (F ^ E) ^ E'`, so no attacker of `E'` does.
+  rw [hcf'.isAdmissible_iff_reduct, hcf.reduct_reduct]
+  exact fun b ⟨a, ha, hba⟩ ↦ hcf.isAdmissible_iff_reduct.1 hadm b ⟨a, .inr ha, hba.1⟩
 
 /-! ### Preferred extensions in terms of the reduct -/
 

@@ -33,19 +33,12 @@ Baumann, Brewka, Ulbricht (2022), Example 6.5, with the arguments `a₁, a₂, a
 `0, 1, 2`. -/
 theorem naive_not_modularization : ¬(naive : Semantics (Fin 3)).Modularization := by
   intro h
-  have h0 : Maximal threeCycle.IsConflictFree {0} := by
-    refine ⟨⟨subset_univ _, by simp [threeCycle_attacks_iff]⟩, fun T hT h0T x hx ↦ ?_⟩
-    have h0 : (0 : Fin 3) ∈ T := h0T rfl
-    fin_cases x
-    · rfl
-    · exact absurd (by simp [threeCycle_attacks_iff]) (hT.not_attacks 0 h0 1 hx)
-    · exact absurd (by simp [threeCycle_attacks_iff]) (hT.not_attacks 2 hx 0 h0)
   have huniv : threeCycle.args = univ := rfl
   have hargs : (threeCycle ^ ({0} : Set (Fin 3))).args = {2} := by
     ext x; fin_cases x <;> simp [threeCycle_attacks_iff, huniv]
   have h2 : Maximal (threeCycle ^ ({0} : Set (Fin 3))).IsConflictFree {2} :=
     ⟨⟨hargs.ge, by simp [threeCycle_attacks_iff]⟩, fun T hT _ ↦ hT.subset_args.trans hargs.le⟩
-  exact (h threeCycle {0} h0 {2} h2).prop.not_attacks 2 (by simp) 0 (by simp)
+  exact (h threeCycle {0} threeCycle_naive_zero {2} h2).prop.not_attacks 2 (by simp) 0 (by simp)
     (by simp [threeCycle_attacks_iff])
 
 /-- Admissible sets satisfy modularization but not meaningless reduct: `∅` is admissible in

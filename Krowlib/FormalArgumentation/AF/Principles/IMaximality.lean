@@ -61,7 +61,8 @@ theorem iMaximality_of_subsingleton (h : ∀ F, (σ F).Subsingleton) : σ.IMaxim
   fun F _ hE₁ _ hE₂ _ ↦ h F hE₁ hE₂
 
 /-- Every semantics whose extensions are preferred extensions satisfies I-maximality, since no
-preferred extension is a proper subset of another one. -/
+preferred extension is a proper subset of another one. Baroni, Giacomin (2007), Section 6.1
+(p. 689) use this for preferred and semi-stable semantics. -/
 theorem iMaximality_of_subset_preferred (h : ∀ F, σ F ⊆ preferred F) : σ.IMaximality :=
   fun F _ hE₁ _ hE₂ hsub ↦ hsub.antisymm ((h F hE₁).le_of_ge (h F hE₂).isAdmissible hsub)
 
@@ -73,7 +74,10 @@ theorem grounded_iMaximality : (grounded : Semantics U).IMaximality :=
 theorem preferred_iMaximality : (preferred : Semantics U).IMaximality :=
   iMaximality_of_subset_preferred fun _ ↦ subset_rfl
 
-/-- Stable semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
+/-- Stable semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2.
+
+Baroni, Giacomin (2007), Section 6.1 (p. 689) argue that a proper superset of a stable extension is
+not conflict-free; we use that stable extensions are preferred, as for semi-stable semantics. -/
 theorem stable_iMaximality : (stable : Semantics U).IMaximality :=
   iMaximality_of_subset_preferred fun _ _ hst ↦ hst.isPreferred
 
