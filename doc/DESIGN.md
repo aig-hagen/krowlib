@@ -86,6 +86,10 @@ code token by token. `Krowlib/FormalArgumentation/AF/Basic.lean` (`range_mono`) 
 - **Note every deviation:** if the formalization differs from the paper in any way, e.g. a dropped
   assumption, a more general statement or an equivalent definition, the docstring says so in a
   paragraph starting with "Deviation:", explaining what differs and why.
+- **Follow the paper's proof:** where the paper gives a proof, try it first and reuse its
+  intermediate results as lemmas, so that the formalization can be read alongside the paper. Use a
+  different proof if it is clearly shorter or easier to understand, or if the paper's proof has a
+  gap, and say so in a short comment or in the docstring.
 
 ## Writing definitions
 

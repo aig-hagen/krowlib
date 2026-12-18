@@ -35,6 +35,8 @@ This file says how to work on it; `doc/DESIGN.md` says what the code looks like.
 - **Guard the trusted part:** definitions and theorem statements are what humans have to trust;
   keep them short and readable. Add sanity theorems on small concrete examples for new
   definitions, and show that a theorem's hypotheses are satisfiable, so it is not vacuous.
+- **Keep helpers few:** add a helper lemma only if a proof needs it or it is clearly reusable,
+  state it no more generally than that, and give it a docstring saying what it is for.
 - **Sorry-driven development:** state the main theorem and its lemmas with `sorry`, prove the top
   level first, then fill in; `#print axioms` shows what is still assumed.
 - **Unproven dependencies:** make them explicit hypotheses of the theorem rather than axioms.
