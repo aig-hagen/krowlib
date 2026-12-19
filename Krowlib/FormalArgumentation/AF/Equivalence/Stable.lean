@@ -1,0 +1,283 @@
+/-
+Copyright (c) 2026 The krowlib Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lars Bengel
+-/
+module
+
+public import Krowlib.FormalArgumentation.AF.Equivalence.Basic
+
+/-!
+# Strong equivalence under stable semantics
+
+Attacks from a self-attacking argument to other arguments never matter for stable extensions, no
+matter how the framework is extended. Removing them gives the s-kernel, and two frameworks are
+strongly equivalent under stable semantics iff their s-kernels are equal.
+
+## Main definitions
+
+* `AF.stableKernel F`: the s-kernel of `F`. Oikarinen, Woltran (2011), Definition 3.
+
+## Main results
+
+* `AF.isStable_stableKernel_iff`: `F` and its s-kernel have the same stable extensions.
+  Oikarinen, Woltran (2011), Lemma 1.
+* `AF.stableKernel_sup_congr`: equality of s-kernels is preserved when both frameworks are extended
+  by the same framework. Oikarinen, Woltran (2011), Lemma 2.
+* `AF.stableKernel_eq_iff_stronglyEquivalent`: two frameworks have the same s-kernel iff they are
+  strongly equivalent under stable semantics. Oikarinen, Woltran (2011), Theorem 1.
+
+## References
+
+* E. Oikarinen, S. Woltran, *Characterizing strong equivalence for argumentation frameworks*,
+  Artificial Intelligence 175 (2011).
+-/
+
+@[expose] public section
+
+open Set
+
+namespace AF
+
+variable {U : Type*} (F : AF U) {G : AF U} {S E : Set U} {a b : U}
+
+/-! ### The s-kernel -/
+
+/-- The s-kernel of `F`: all attacks from a self-attacking argument to a different argument are
+removed. Oikarinen, Woltran (2011), Definition 3. -/
+def stableKernel : AF U where
+  args := F.args
+  att := F.att \ {(a, b) : U × U | a ≠ b ∧ (a, a) ∈ F.att}
+  att_subset := sdiff_subset.trans F.att_subset
+
+variable {F}
+
+/-- The s-kernel has the same arguments as `F`. -/
+@[simp] theorem stableKernel_args : F.stableKernel.args = F.args := rfl
+
+/-- `a` attacks `b` in the s-kernel iff it does so in `F` and either `a = b` or `a` does not attack
+itself. -/
+theorem stableKernel_attacks :
+    F.stableKernel.Attacks a b ↔ F.Attacks a b ∧ (a = b ∨ ¬F.Attacks a a) := by
+  -- "Not (`a ≠ b` and `a` attacks itself)" is the same as "`a = b` or `a` does not attack itself".
+  simp only [stableKernel, attacks_iff, mem_sdiff, mem_ofPred_eq, not_and, or_iff_not_imp_left,
+    ne_eq]
+
+/-- The s-kernel keeps all self-attacks. -/
+@[simp] theorem stableKernel_attacks_self : F.stableKernel.Attacks a a ↔ F.Attacks a a := by
+  -- Only attacks between different arguments are removed.
+  simp [stableKernel_attacks]
+
+/-! ### The s-kernel has the same stable extensions -/
+
+/-- `F` and its s-kernel have the same conflict-free sets.
+Oikarinen, Woltran (2011), proof of Lemma 1. -/
+theorem isConflictFree_stableKernel_iff :
+    F.stableKernel.IsConflictFree S ↔ F.IsConflictFree S := by
+  constructor
+  · -- "⇒": let `a, b ∈ S` with `a` attacking `b` in `F`.
+    refine fun hcf ↦ ⟨hcf.subset_args, fun a ha b hb hab ↦ ?_⟩
+    -- `a` does not attack itself, so the attack is still there in the s-kernel: a contradiction.
+    have haa : ¬F.Attacks a a := fun h ↦ hcf.not_attacks a ha a ha (stableKernel_attacks_self.2 h)
+    exact hcf.not_attacks a ha b hb (stableKernel_attacks.2 ⟨hab, Or.inr haa⟩)
+  · -- "⇐": the s-kernel has fewer attacks than `F`.
+    exact fun hcf ↦ ⟨hcf.subset_args, fun a ha b hb hab ↦
+      hcf.not_attacks a ha b hb ((stableKernel_attacks.1 hab).1)⟩
+
+/-- A conflict-free set attacks the same arguments in `F` and in its s-kernel.
+Oikarinen, Woltran (2011), proof of Lemma 1. -/
+theorem IsConflictFree.attacked_stableKernel (hcf : F.IsConflictFree S) :
+    S⁺_(F.stableKernel) = S⁺_F := by
+  ext a
+  -- A member `b` of `S` does not attack itself, so none of its attacks are removed.
+  refine exists_congr fun b ↦ and_congr_right fun hb ↦ ?_
+  simp [stableKernel_attacks, hcf.not_attacks b hb b hb]
+
+/-- `F` and its s-kernel have the same stable extensions.
+Oikarinen, Woltran (2011), Lemma 1. -/
+theorem isStable_stableKernel_iff : F.stableKernel.IsStable E ↔ F.IsStable E := by
+  constructor
+  · -- "⇒": `E` is conflict-free in `F` and attacks the same arguments there.
+    intro hst
+    have hcf := isConflictFree_stableKernel_iff.1 hst.isConflictFree
+    exact ⟨hcf, hcf.attacked_stableKernel ▸ hst.mem_attacked⟩
+  · -- "⇐": the same argument in the other direction.
+    intro hst
+    have hcf := hst.isConflictFree
+    exact ⟨isConflictFree_stableKernel_iff.2 hcf, hcf.attacked_stableKernel ▸ hst.mem_attacked⟩
+
+/-! ### Equal s-kernels imply strong equivalence -/
+
+/-- If `F` and `G` have the same s-kernel, then so do `F ⊔ H` and `G ⊔ H`.
+Oikarinen, Woltran (2011), Lemma 2. -/
+theorem stableKernel_sup_congr (h : F.stableKernel = G.stableKernel) (H : AF U) :
+    (F ⊔ H).stableKernel = (G ⊔ H).stableKernel := by
+  -- `F` and `G` have the same arguments.
+  have hargs : F.args = G.args := by rw [← stableKernel_args, h, stableKernel_args]
+  -- `F` and `G` have the same self-attacks, since the s-kernel keeps them.
+  have hself (a : U) : F.Attacks a a ↔ G.Attacks a a := by
+    rw [← stableKernel_attacks_self, h, stableKernel_attacks_self]
+  -- `F` and `G` have the same attacks from arguments that do not attack themselves.
+  have hatt (a b : U) (ha : ¬F.Attacks a a) : F.Attacks a b ↔ G.Attacks a b := by
+    have hab : F.stableKernel.Attacks a b ↔ G.stableKernel.Attacks a b := by rw [h]
+    simpa [stableKernel_attacks, ha, (hself a).not.1 ha] using hab
+  ext p
+  · -- The arguments of both unions agree.
+    simp [hargs]
+  · obtain ⟨a, b⟩ := p
+    change (F ⊔ H).stableKernel.Attacks a b ↔ (G ⊔ H).stableKernel.Attacks a b
+    simp only [stableKernel_attacks, sup_attacks, hself]
+    by_cases hab : a = b
+    · -- A self-attack is in one union iff it is in the other.
+      subst hab
+      simp [hself]
+    · by_cases ha : F.Attacks a a
+      · -- If `a` attacks itself in `F`, then also in `G`, and `(a, b)` is removed on both sides.
+        simp [hab, (hself a).1 ha]
+      · -- Otherwise `F` and `G` agree on the attack `(a, b)`.
+        simp [hatt a b ha]
+
+/-- Frameworks with the same s-kernel are strongly equivalent under stable semantics.
+Oikarinen, Woltran (2011), Theorem 1, "only if". -/
+theorem stronglyEquivalent_stable_of_stableKernel_eq (h : F.stableKernel = G.stableKernel) :
+    F.StronglyEquivalent Semantics.stable G := by
+  intro H
+  ext E
+  -- Go from `F ⊔ H` to its s-kernel, which is the one of `G ⊔ H`, and back to `G ⊔ H`.
+  rw [Semantics.mem_stable, Semantics.mem_stable, ← isStable_stableKernel_iff,
+    stableKernel_sup_congr h H, isStable_stableKernel_iff]
+
+/-! ### Strong equivalence implies equal s-kernels -/
+
+/-- If `F` and `G` are strongly equivalent under stable semantics and there is a fresh argument `c`,
+then every argument of `F` is one of `G`.
+Oikarinen, Woltran (2011), proof of Theorem 1, case `A(F) ≠ A(G)`. -/
+theorem args_subset_of_stronglyEquivalent_stable
+    (h : F.StronglyEquivalent Semantics.stable G) {c : U} (hcF : c ∉ F.args) (hcG : c ∉ G.args) :
+    F.args ⊆ G.args := by
+  intro a haF
+  by_contra haG
+  have hca : c ≠ a := fun hca ↦ hcF (hca ▸ haF)
+  -- `H` adds `c` and lets it attack all arguments except `a`; `H'` also contains `a` itself.
+  let B : Set U := (F.args ∪ G.args) \ {a}
+  let H : AF U := ⟨insert c B, {(x, b) : U × U | x = c ∧ b ∈ B}, by
+    rintro ⟨x, b⟩ ⟨rfl, hb⟩
+    exact ⟨mem_insert _ _, mem_insert_of_mem _ hb⟩⟩
+  let A : AF U := ⟨{a}, ∅, empty_subset _⟩
+  -- `a` is an argument of `F`, so adding it to `F ⊔ H` changes nothing.
+  have hF : F ⊔ (H ⊔ A) = F ⊔ H := by
+    have hA : A ≤ F := ⟨singleton_subset_iff.2 haF, empty_subset _⟩
+    rw [sup_comm H A, ← sup_assoc, sup_eq_left.2 hA]
+  -- `{a, c}` is stable in `G ⊔ H'`.
+  have hst : (G ⊔ (H ⊔ A)).IsStable {a, c} := by
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · -- `a` and `c` are arguments of `H'`.
+      rintro x (rfl | rfl) <;> simp [A, H]
+    · -- Neither is attacked: they are not arguments of `G`, and `c` only attacks members of `B`.
+      rintro x - y hy (hxy | ⟨-, hyB⟩ | hxy)
+      · rcases hy with rfl | rfl
+        · exact haG (G.att_subset hxy).2
+        · exact hcG (G.att_subset hxy).2
+      · rcases hy with rfl | rfl
+        · exact hyB.2 rfl
+        · exact hyB.1.elim hcF hcG
+      · exact hxy
+    · -- Every other argument belongs to `B`, so `c` attacks it.
+      intro x hx hxS
+      simp only [mem_insert_iff, mem_singleton_iff, not_or] at hxS
+      have hxB : x ∈ B := by
+        rcases hx with hxG | (hxc | hxB) | hxa
+        · exact ⟨Or.inr hxG, hxS.1⟩
+        · exact absurd hxc hxS.2
+        · exact hxB
+        · exact absurd hxa hxS.1
+      exact ⟨c, by simp, Or.inr (Or.inl ⟨rfl, hxB⟩)⟩
+  -- By strong equivalence, `{a, c}` is stable in `F ⊔ H' = F ⊔ H`, and hence in `G ⊔ H`.
+  have hst' : (G ⊔ H).IsStable {a, c} := by
+    have hst₁ : {a, c} ∈ Semantics.stable (F ⊔ (H ⊔ A)) := (h (H ⊔ A)).symm ▸ hst
+    rw [hF, h H] at hst₁
+    exact hst₁
+  -- But `a` is not an argument of `G ⊔ H`.
+  rcases hst'.isConflictFree.subset_args (mem_insert a {c}) with haG' | haca | haB
+  · exact haG haG'
+  · exact hca haca.symm
+  · exact haB.2 rfl
+
+/-- For arguments `a` and `b` there is a framework `H` that reveals the attack `(a, b)`: for every
+framework `K` with the arguments `A`, the set `{a}` is stable in `K ⊔ H` iff `a` does not attack
+itself in `K`, and `a = b` or `a` attacks `b` in `K`.
+Oikarinen, Woltran (2011), proof of Theorem 1, case `A(F) = A(G)`.
+
+The paper uses the same `H`, but treats `a = b` and `a ≠ b` one after the other; stating both as one
+equivalence avoids repeating the argument for `F` and `G`. -/
+theorem exists_isStable_singleton_sup_iff {A : Set U} (ha : a ∈ A) (hb : b ∈ A) :
+    ∃ H : AF U, ∀ K : AF U, K.args = A →
+      ((K ⊔ H).IsStable {a} ↔ ¬K.Attacks a a ∧ (a = b ∨ K.Attacks a b)) := by
+  -- In `H`, `a` attacks every argument except `a` and `b`.
+  refine ⟨⟨A, {(x, c) : U × U | x = a ∧ c ∈ A \ {a, b}}, ?_⟩, fun K hK ↦ ?_⟩
+  · rintro ⟨x, c⟩ ⟨rfl, hc⟩
+    exact ⟨ha, hc.1⟩
+  constructor
+  · -- "⇒": let `{a}` be stable.
+    intro hst
+    refine ⟨fun haa ↦ hst.isConflictFree.not_attacks a rfl a rfl (Or.inl haa), ?_⟩
+    -- If `b ≠ a`, then `a` attacks `b`, and this attack is not one of `H`.
+    refine or_iff_not_imp_left.2 fun hab ↦ ?_
+    obtain ⟨x, rfl, hxb | ⟨-, hbH⟩⟩ := hst.mem_attacked b (Or.inr hb) (Ne.symm hab)
+    · exact hxb
+    · exact absurd (by simp) hbH.2
+  · -- "⇐": `{a}` is conflict-free, since `H` does not contain the attack `(a, a)` either.
+    rintro ⟨haa, hab⟩
+    refine ⟨⟨singleton_subset_iff.2 (Or.inr ha), ?_⟩, ?_⟩
+    · rintro _ rfl _ rfl (h | ⟨-, haH⟩)
+      · exact haa h
+      · exact haH.2 (by simp)
+    · -- `a` attacks `b` in `K` and every other argument in `H`.
+      intro c hc hca
+      have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ h) id
+      by_cases hcb : c = b
+      · subst hcb
+        exact ⟨a, rfl, Or.inl (hab.resolve_left (Ne.symm hca))⟩
+      · exact ⟨a, rfl, Or.inr ⟨rfl, hcA, by simpa [hcb] using hca⟩⟩
+
+/-- Two frameworks have the same s-kernel iff they are strongly equivalent under stable semantics.
+Oikarinen, Woltran (2011), Theorem 1.
+
+Deviation: the paper only considers finite frameworks, for which it can always choose a fresh
+argument. Here frameworks may be infinite, so the theorem assumes that some element of `U` is an
+argument of neither `F` nor `G`. Only the direction from right to left needs this. -/
+theorem stableKernel_eq_iff_stronglyEquivalent (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args) :
+    F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stable G := by
+  -- "⇒" is shown above and needs no fresh argument. "⇐": let `F` and `G` be strongly equivalent.
+  refine ⟨stronglyEquivalent_stable_of_stableKernel_eq, fun h ↦ ?_⟩
+  obtain ⟨c, hcF, hcG⟩ := hfresh
+  -- `F` and `G` have the same arguments.
+  have hargs : F.args = G.args :=
+    (args_subset_of_stronglyEquivalent_stable h hcF hcG).antisymm
+      (args_subset_of_stronglyEquivalent_stable
+        ((stronglyEquivalent_equivalence _).symm h) hcG hcF)
+  -- Strong equivalence for the framework `H` revealing the attack `(a, b)`.
+  have hreveal {a b : U} (ha : a ∈ F.args) (hb : b ∈ F.args) :
+      (¬F.Attacks a a ∧ (a = b ∨ F.Attacks a b)) ↔
+        (¬G.Attacks a a ∧ (a = b ∨ G.Attacks a b)) := by
+    obtain ⟨H, hH⟩ := exists_isStable_singleton_sup_iff ha hb
+    rw [← hH F rfl, ← hH G hargs.symm, ← Semantics.mem_stable, ← Semantics.mem_stable, h H]
+  ext p
+  · simp [hargs]
+  · obtain ⟨a, b⟩ := p
+    change F.stableKernel.Attacks a b ↔ G.stableKernel.Attacks a b
+    by_cases hab : a ∈ F.args ∧ b ∈ F.args
+    · -- For `b = a` this says that `F` and `G` have the same self-attacks.
+      have hself : F.Attacks a a ↔ G.Attacks a a := by simpa using (hreveal hab.1 hab.1).not
+      -- So the two s-kernels agree on `(a, a)`, and for `a ≠ b` also on `(a, b)`.
+      have hne := hreveal hab.1 hab.2
+      rw [stableKernel_attacks, stableKernel_attacks]
+      by_cases heq : a = b
+      · subst heq
+        simpa using hself
+      · simpa [heq, and_comm] using hne
+    · -- Only arguments attack each other.
+      exact iff_of_false (fun hF ↦ hab (F.stableKernel.att_subset hF))
+        (fun hG ↦ hab (hargs ▸ G.stableKernel.att_subset hG))
+
+end AF

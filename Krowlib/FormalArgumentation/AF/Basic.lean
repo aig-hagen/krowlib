@@ -206,6 +206,10 @@ instance : Min (AF U) where
 
 @[simp] theorem sup_att {G : AF U} : (F ⊔ G).att = F.att ∪ G.att := rfl
 
+/-- `a` attacks `b` in the union of two frameworks iff it does so in one of them. -/
+@[simp] theorem sup_attacks {G : AF U} :
+    (F ⊔ G).Attacks a b ↔ F.Attacks a b ∨ G.Attacks a b := Iff.rfl
+
 @[simp] theorem inf_args {G : AF U} : (F ⊓ G).args = F.args ∩ G.args := rfl
 
 @[simp] theorem inf_att {G : AF U} : (F ⊓ G).att = F.att ∩ G.att := rfl
