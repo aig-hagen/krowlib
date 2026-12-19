@@ -22,7 +22,6 @@ The basic building blocks of Dung's extension-based semantics.
   Dung (1995), Definition 6(2).
 * `AF.defended F S` (`Γ_{F} S`): the characteristic function, the arguments of `F` defended by
   `S`. Dung (1995), Definition 16.
-* `fix_af F`: fixes `F` for a section, so that `S⁺`, `S⁻` and `Γ S` refer to it.
 
 ## Main results
 
@@ -90,18 +89,6 @@ def defended (S : Set U) : Set U := {a ∈ F.args | F.Defends S a}
 
 /-- `Γ_{F} S`: the characteristic function of `F` applied to `S`. -/
 scoped notation:max "Γ_{" F "}" => AF.defended F
-
-/-- `fix_af F` fixes the framework `F`, like "let F be an AF" in a paper: afterwards `S⁺`, `S⁻`
-and `Γ S` stand for `S⁺_F`, `S⁻_F` and `Γ_{F} S`, until the end of the enclosing `section` or
-`namespace` (or of the file, at top level). Needs `open AF`.
-
-Only for developments about a single framework: `S⁺` always refers to `F`, also where another
-framework such as `F ^ T` is meant. Theorem statements should use the explicit `S⁺_F`. Inside the
-scope, `Γ` cannot be used as a variable name. -/
-scoped macro "fix_af " F:term : command =>
-  `(local postfix:max "⁺" => AF.attacked $F
-    local postfix:max "⁻" => AF.attackers $F
-    local notation "Γ" => AF.defended $F)
 
 variable {F}
 

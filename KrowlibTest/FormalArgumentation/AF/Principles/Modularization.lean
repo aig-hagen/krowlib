@@ -10,9 +10,9 @@ public import Krowlib.FormalArgumentation.AF.Principles.Modularization
 import Mathlib.Tactic.FinCases
 
 /-!
-# Sanity checks for the modularization and meaningless reduct principles
+# Sanity checks for the modularization principle
 
-Naive semantics violates modularization, and modularization does not imply meaningless reduct.
+Naive semantics violates modularization.
 
 ## References
 
@@ -39,17 +39,5 @@ theorem naive_not_modularization : ¬(naive : Semantics (Fin 3)).Modularization 
     ⟨⟨hargs.ge, by simp [threeCycle_attacks_iff]⟩, fun T hT _ ↦ hT.subset_args.trans hargs.le⟩
   exact (h threeCycle {0} threeCycle_naive_zero {2} h2).prop.not_attacks 2 (by simp) 0 (by simp)
     (by simp [threeCycle_attacks_iff])
-
-/-- Admissible sets satisfy modularization but not meaningless reduct: `∅` is admissible in
-`0 → 1 → 2`, and its reduct still has the admissible set `{0, 2}`. -/
-theorem admissible_modularization_not_meaninglessReduct :
-    (Semantics.admissible : Semantics (Fin 3)).Modularization ∧
-      ¬(Semantics.admissible : Semantics (Fin 3)).MeaninglessReduct := by
-  refine ⟨Semantics.admissible_modularization, fun h ↦ ?_⟩
-  have h02 : ({0, 2} : Set (Fin 3)) ∈ Semantics.admissible (chain ^ ∅) := by
-    rw [reduct_empty]
-    exact chain_isAdmissible_zero_two
-  rw [h chain ∅ isAdmissible_empty, mem_singleton_iff] at h02
-  exact (insert_nonempty _ _).ne_empty h02
 
 end AF.Examples

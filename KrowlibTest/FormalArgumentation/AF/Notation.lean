@@ -47,15 +47,4 @@ example : F ^ S ↓ T = (F.reduct S).restrict T := rfl
 example : (F ^ S) ^ T = (F.reduct S).reduct T := rfl
 example (a : U) : F ^ {a} = F.reduct {a} := rfl
 
-/-! ### `fix_af` -/
-
-section
-fix_af F
-
-example : S⁺ = S⁺_F := rfl
-example : S⁻ = S⁻_F := rfl
-example : Γ S = Γ_{F} S := rfl
-
-end
-
 end AF.Examples

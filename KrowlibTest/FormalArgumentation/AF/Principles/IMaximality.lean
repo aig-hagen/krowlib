@@ -11,8 +11,8 @@ public import Krowlib.FormalArgumentation.AF.Principles.IMaximality
 /-!
 # Sanity checks for the I-maximality principle
 
-Admissible sets violate I-maximality. Complete semantics satisfies it on a universe with a single
-element, so the assumption `[Nontrivial U]` in `AF.Semantics.complete_not_iMaximality` is needed.
+Complete semantics satisfies I-maximality on a universe with a single element, so the
+assumption `[Nontrivial U]` in `AF.Semantics.complete_not_iMaximality` is needed.
 -/
 
 @[expose] public section
@@ -20,13 +20,6 @@ element, so the assumption `[Nontrivial U]` in `AF.Semantics.complete_not_iMaxim
 namespace AF.Examples
 
 open Set
-
-/-- Admissible sets do not satisfy I-maximality: in `0 ⇄ 1`, both `∅` and `{0}` are admissible. -/
-theorem admissible_not_iMaximality :
-    ¬(Semantics.admissible : Semantics (Fin 2)).IMaximality := by
-  intro h
-  have := h twoCycle ∅ isAdmissible_empty {0} twoCycle_isAdmissible_zero (empty_subset _)
-  simpa using this.symm
 
 /-- On a universe with a single element, complete semantics satisfies I-maximality: the only
 argument is either unattacked, and in every complete extension, or a self-attacker, and in none. -/

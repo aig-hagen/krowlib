@@ -12,7 +12,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Sanity checks for the reinstatement and CF-reinstatement principles
 
-Admissible sets violate both principles, and CF-reinstatement does not imply reinstatement.
+CF-reinstatement does not imply reinstatement.
 
 ## Main definitions
 
@@ -43,25 +43,7 @@ theorem threeCycle_attacks_iff (a b : Fin 3) :
     threeCycle.Attacks a b ↔ (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 0) := by
   simp [threeCycle, attacks_iff]
 
-/-- Admissible sets do not satisfy CF-reinstatement: in `0 → 1 → 2`, `{0}` is admissible and defends
-`2`, and `{0, 2}` is conflict-free. -/
-theorem admissible_not_cfReinstatement :
-    ¬(Semantics.admissible : Semantics (Fin 3)).CFReinstatement := by
-  intro h
-  have hadm : chain.IsAdmissible {0} :=
-    ⟨⟨by simp, by simp [chain_attacks_iff]⟩, by simp [Defends, chain_attacks_iff]⟩
-  have h2 := h chain {0} hadm 2 (by simp) ⟨by simp [Defends, chain_attacks_iff],
-    by simpa [pair_comm] using chain_isAdmissible_zero_two.isConflictFree⟩
-  simp at h2
-
-/-- Hence admissible sets do not satisfy reinstatement either. -/
-theorem admissible_not_reinstatement :
-    ¬(Semantics.admissible : Semantics (Fin 3)).Reinstatement :=
-  fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
-
-/-- The semantics of maximal conflict-free sets. van der Torre, Vesic (2018), Definition 3.7.
-
-Deviation: the paper assumes `F` to be finite; here it is arbitrary. -/
+/-- The semantics of maximal conflict-free sets. van der Torre, Vesic (2018), Definition 3.7. -/
 def naive {U : Type*} : Semantics U where
   extensions F := {E | Maximal F.IsConflictFree E}
   subset_args _ _ h := h.prop.subset_args

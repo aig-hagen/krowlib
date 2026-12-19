@@ -31,6 +31,8 @@ to accept.
   Baumann, Brewka, Ulbricht (2022), Propositions 6.2 and 6.4.
 * Preferred, grounded and stable semantics satisfy meaningless reduct.
   Baumann, Brewka, Ulbricht (2022), Proposition 6.7.
+* `AF.Semantics.admissible_not_meaninglessReduct`: admissible semantics does not satisfy meaningless
+  reduct. So modularization does not imply meaningless reduct.
 
 ## References
 
@@ -118,6 +120,25 @@ theorem stable_meaninglessReduct : (stable : Semantics U).MeaninglessReduct := b
   rw [hbot]
   refine Subset.antisymm (fun E' hst' ↦ subset_empty_iff.1 (stable.subset_args ⊥ E' hst'))
     (singleton_subset_iff.2 ⟨isAdmissible_empty.isConflictFree, fun a ha ↦ ha.elim⟩)
+
+/-- Admissible semantics does not satisfy meaningless reduct: for a single unattacked argument `a`,
+`∅` is admissible, and its reduct still has the admissible set `{a}`.
+
+The universe needs at least one element. -/
+theorem admissible_not_meaninglessReduct [Nonempty U] :
+    ¬(admissible : Semantics U).MeaninglessReduct := by
+  obtain ⟨a⟩ := ‹Nonempty U›
+  -- The framework with the single argument `a` and no attacks.
+  let F : AF U := ⟨{a}, ∅, empty_subset _⟩
+  intro h
+  -- `{a}` is admissible in `F`, since there are no attacks.
+  have ha : F.IsAdmissible {a} :=
+    ⟨⟨subset_rfl, fun _ _ _ _ hab ↦ hab.elim⟩, fun _ _ _ hba ↦ hba.elim⟩
+  -- `F ^ ∅ = F`, so meaningless reduct yields the contradiction `{a} = ∅`.
+  have hF : admissible F = {∅} := by simpa using h F ∅ isAdmissible_empty
+  have hmem : {a} ∈ admissible F := ha
+  rw [hF] at hmem
+  exact (singleton_nonempty a).ne_empty hmem
 
 /-! ### Semantics satisfying modularization -/
 

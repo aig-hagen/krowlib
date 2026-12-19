@@ -28,8 +28,8 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
   admissibility implies conflict-freeness and defence. van der Torre, Vesic (2018), Observation 1.
 * `AF.Semantics.admissibility_iff`: admissibility is the conjunction of conflict-freeness and
   defence.
-* `AF.Semantics.admissibility_of_subset_complete`: a semantics whose extensions are complete
-  satisfies admissibility. Baroni, Giacomin (2007), Section 6.2.
+* `AF.Semantics.Admissibility.of_subset`: admissibility carries over to every semantics with fewer
+  extensions.
 * Complete, grounded, preferred, stable and semi-stable semantics satisfy admissibility, hence also
   conflict-freeness and defence. van der Torre, Vesic (2018), Table 1.
 
@@ -93,29 +93,31 @@ theorem admissibility_iff : σ.Admissibility ↔ σ.ConflictFreeness ∧ σ.Defe
 
 /-! ### Semantics satisfying admissibility -/
 
-/-- Every semantics whose extensions are complete extensions satisfies admissibility.
-Baroni, Giacomin (2007), Section 6.2 (p. 689). -/
-theorem admissibility_of_subset_complete (h : ∀ F, σ F ⊆ complete F) : σ.Admissibility :=
-  fun F _ hE ↦ (h F hE).isAdmissible
+/-- If every `σ`-extension is a `τ`-extension and `τ` satisfies admissibility, then so does `σ`. -/
+theorem Admissibility.of_subset {τ : Semantics U} (hτ : τ.Admissibility) (h : ∀ F, σ F ⊆ τ F) :
+    σ.Admissibility :=
+  fun F E hE ↦ hτ F E (h F hE)
 
-/-- Complete semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
+/-- Complete semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1;
+Baroni, Giacomin (2007), Section 6.2 (p. 689). -/
 theorem complete_admissibility : (complete : Semantics U).Admissibility :=
-  admissibility_of_subset_complete fun _ ↦ subset_rfl
+  -- Complete extensions are admissible by definition.
+  fun _ _ hco ↦ hco.isAdmissible
 
 /-- Grounded semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem grounded_admissibility : (grounded : Semantics U).Admissibility :=
-  admissibility_of_subset_complete fun _ _ hgr ↦ hgr.isComplete
+  complete_admissibility.of_subset fun _ _ hgr ↦ hgr.isComplete
 
 /-- Preferred semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem preferred_admissibility : (preferred : Semantics U).Admissibility :=
-  admissibility_of_subset_complete fun _ _ hpr ↦ hpr.isComplete
+  complete_admissibility.of_subset fun _ _ hpr ↦ hpr.isComplete
 
 /-- Stable semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem stable_admissibility : (stable : Semantics U).Admissibility :=
-  admissibility_of_subset_complete fun _ _ hst ↦ hst.isComplete
+  complete_admissibility.of_subset fun _ _ hst ↦ hst.isComplete
 
 /-- Semi-stable semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem semiStable_admissibility : (semiStable : Semantics U).Admissibility :=
-  admissibility_of_subset_complete fun _ _ hss ↦ hss.isComplete
+  complete_admissibility.of_subset fun _ _ hss ↦ hss.isComplete
 
 end AF.Semantics

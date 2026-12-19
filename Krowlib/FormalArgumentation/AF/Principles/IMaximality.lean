@@ -25,6 +25,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
   van der Torre, Vesic (2018), Table 2.
 * `AF.Semantics.complete_not_iMaximality`: complete semantics does not satisfy I-maximality.
   van der Torre, Vesic (2018), Table 2.
+* `AF.Semantics.admissible_not_iMaximality`: admissible semantics does not satisfy I-maximality.
 
 ## References
 
@@ -82,7 +83,7 @@ theorem stable_iMaximality : (stable : Semantics U).IMaximality :=
 theorem semiStable_iMaximality : (semiStable : Semantics U).IMaximality :=
   preferred_iMaximality.of_subset fun _ _ hss ↦ hss.isPreferred
 
-/-! ### Complete semantics -/
+/-! ### Complete and admissible semantics -/
 
 /-- Complete semantics does not satisfy I-maximality: for two arguments attacking each other, both
 `∅` and `{a}` are complete. van der Torre, Vesic (2018), Table 2.
@@ -111,5 +112,10 @@ theorem complete_not_iMaximality [Nontrivial U] : ¬(complete : Semantics U).IMa
       · simpa [hatt, hab] using hdef a (by simp [hatt])
   intro h
   exact (singleton_nonempty a).ne_empty (h F ∅ hempty {a} ha (empty_subset _)).symm
+
+/-- Admissible semantics does not satisfy I-maximality: otherwise complete semantics would satisfy
+it too, since complete extensions are admissible. -/
+theorem admissible_not_iMaximality [Nontrivial U] : ¬(admissible : Semantics U).IMaximality :=
+  fun h ↦ complete_not_iMaximality (h.of_subset fun _ _ hco ↦ hco.isAdmissible)
 
 end AF.Semantics

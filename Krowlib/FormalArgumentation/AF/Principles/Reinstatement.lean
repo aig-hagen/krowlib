@@ -23,10 +23,12 @@ Reinstatement is the counterpart of defence: an extension contains every argumen
 
 * `AF.Semantics.Reinstatement.cfReinstatement`: reinstatement implies CF-reinstatement.
   van der Torre, Vesic (2018), Observation 5.
-* `AF.Semantics.reinstatement_of_subset_complete`: a semantics whose extensions are complete
-  satisfies reinstatement. Baroni, Giacomin (2007), Section 6.2.
+* `AF.Semantics.Reinstatement.of_subset`: reinstatement carries over to every semantics with fewer
+  extensions.
 * Complete, grounded, preferred, stable and semi-stable semantics satisfy reinstatement, hence also
   CF-reinstatement. van der Torre, Vesic (2018), Table 1.
+* `AF.Semantics.admissible_not_cfReinstatement`, `AF.Semantics.admissible_not_reinstatement`:
+  admissible semantics satisfies neither principle.
 
 ## References
 
@@ -66,29 +68,53 @@ theorem Reinstatement.cfReinstatement (h : σ.Reinstatement) : σ.CFReinstatemen
 
 /-! ### Semantics satisfying reinstatement -/
 
-/-- Every semantics whose extensions are complete extensions satisfies reinstatement.
-Baroni, Giacomin (2007), Section 6.2 (p. 689). -/
-theorem reinstatement_of_subset_complete (h : ∀ F, σ F ⊆ complete F) : σ.Reinstatement :=
-  fun F _ hE ↦ (h F hE).mem_of_defends
+/-- If every `σ`-extension is a `τ`-extension and `τ` satisfies reinstatement, then so does `σ`. -/
+theorem Reinstatement.of_subset {τ : Semantics U} (hτ : τ.Reinstatement) (h : ∀ F, σ F ⊆ τ F) :
+    σ.Reinstatement :=
+  fun F E hE ↦ hτ F E (h F hE)
 
-/-- Complete semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+/-- Complete semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1;
+Baroni, Giacomin (2007), Section 6.2 (p. 689). -/
 theorem complete_reinstatement : (complete : Semantics U).Reinstatement :=
-  reinstatement_of_subset_complete fun _ ↦ subset_rfl
+  -- Complete extensions contain every argument they defend by definition.
+  fun _ _ hco ↦ hco.mem_of_defends
 
 /-- Grounded semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
 theorem grounded_reinstatement : (grounded : Semantics U).Reinstatement :=
-  reinstatement_of_subset_complete fun _ _ hgr ↦ hgr.isComplete
+  complete_reinstatement.of_subset fun _ _ hgr ↦ hgr.isComplete
 
 /-- Preferred semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
 theorem preferred_reinstatement : (preferred : Semantics U).Reinstatement :=
-  reinstatement_of_subset_complete fun _ _ hpr ↦ hpr.isComplete
+  complete_reinstatement.of_subset fun _ _ hpr ↦ hpr.isComplete
 
 /-- Stable semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
 theorem stable_reinstatement : (stable : Semantics U).Reinstatement :=
-  reinstatement_of_subset_complete fun _ _ hst ↦ hst.isComplete
+  complete_reinstatement.of_subset fun _ _ hst ↦ hst.isComplete
 
 /-- Semi-stable semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
 theorem semiStable_reinstatement : (semiStable : Semantics U).Reinstatement :=
-  reinstatement_of_subset_complete fun _ _ hss ↦ hss.isComplete
+  complete_reinstatement.of_subset fun _ _ hss ↦ hss.isComplete
+
+/-! ### Admissible semantics -/
+
+/-- Admissible semantics does not satisfy CF-reinstatement: for a single unattacked argument `a`,
+the admissible set `∅` defends `a`, and `{a}` is conflict-free.
+
+The universe needs at least one element. -/
+theorem admissible_not_cfReinstatement [Nonempty U] :
+    ¬(admissible : Semantics U).CFReinstatement := by
+  obtain ⟨a⟩ := ‹Nonempty U›
+  -- The framework with the single argument `a` and no attacks.
+  let F : AF U := ⟨{a}, ∅, empty_subset _⟩
+  intro h
+  -- `∅` defends `a` and `∅ ∪ {a}` is conflict-free, since there are no attacks.
+  have hcf : F.IsConflictFree (∅ ∪ {a}) := ⟨by simp [F], fun _ _ _ _ hab ↦ hab.elim⟩
+  -- CF-reinstatement yields the contradiction `a ∈ ∅`.
+  exact h F ∅ isAdmissible_empty a rfl ⟨fun _ hba ↦ hba.elim, hcf⟩
+
+/-- Admissible semantics does not satisfy reinstatement, since it does not satisfy
+CF-reinstatement. -/
+theorem admissible_not_reinstatement [Nonempty U] : ¬(admissible : Semantics U).Reinstatement :=
+  fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
 
 end AF.Semantics
