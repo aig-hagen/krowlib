@@ -27,7 +27,7 @@ and belongs to every `σ`-extension of `F`.
 * `AF.skeptical_eq_args_inter_sInter`: `F.skeptical σ = F.args ∩ ⋂₀ (σ F)`.
 * `AF.SkepticallyAccepted.credulouslyAccepted`: if `σ F` is nonempty, skeptical acceptance implies
   credulous acceptance.
-* `AF.CredulouslyAccepted.mono`, `AF.SkepticallyAccepted.anti`: monotonicity / antitonicity in `σ`.
+* `AF.CredulouslyAccepted.mono`: more extensions mean more credulously accepted arguments.
 * `AF.credulouslyAccepted_preferred_iff_admissible`: credulous preferred acceptance coincides with
   credulous admissible acceptance.
 * `AF.skepticallyAccepted_complete_iff_mem_grounded`: skeptical complete acceptance coincides with
@@ -110,13 +110,6 @@ theorem CredulouslyAccepted.mono
     F.CredulouslyAccepted τ a := by
   obtain ⟨E, hE, haE⟩ := h
   exact ⟨E, hστ hE, haE⟩
-
-/-- Skeptical acceptance is antitone in the semantics: fewer extensions mean more skeptically
-accepted arguments. -/
-theorem SkepticallyAccepted.anti
-    (h : F.SkepticallyAccepted τ a) (hστ : σ F ⊆ τ F) :
-    F.SkepticallyAccepted σ a :=
-  ⟨h.1, fun E hE ↦ h.2 E (hστ hE)⟩
 
 /-! ### Concrete semantics -/
 

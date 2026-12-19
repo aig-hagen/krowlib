@@ -175,12 +175,6 @@ scoped notation:51 F:51 " ↓ " S:52 => AF.restrict F S
 @[simp] theorem restrict_attacks :
     (F ↓ S).Attacks a b ↔ F.Attacks a b ∧ a ∈ S ∧ b ∈ S := Iff.rfl
 
-/-- Restricting to all arguments of `F` gives `F` back. -/
-@[simp] theorem restrict_args_self : F ↓ F.args = F := by
-  ext p
-  · simp
-  · exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, F.att_subset h⟩⟩
-
 /-! ### The order on frameworks -/
 
 /-- `F ≤ G` iff every argument and every attack of `F` is one of `G`. -/
