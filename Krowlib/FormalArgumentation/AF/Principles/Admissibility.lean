@@ -61,21 +61,15 @@ variable {U : Type*} (σ : Semantics U)
 /-! ### Definitions -/
 
 /-- `σ` satisfies the conflict-freeness principle: every extension is conflict-free.
-van der Torre, Vesic (2018), Principle 2; Baroni, Giacomin (2007), Definition 8.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+van der Torre, Vesic (2018), Principle 2; Baroni, Giacomin (2007), Definition 8. -/
 def ConflictFreeness : Prop := ∀ F, ∀ E ∈ σ F, F.IsConflictFree E
 
 /-- `σ` satisfies the defence principle: every extension defends each of its members.
-van der Torre, Vesic (2018), Principle 3.
-
-Deviation: the paper assumes `F` to be finite; here it is arbitrary. -/
+van der Torre, Vesic (2018), Principle 3. -/
 def Defence : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ E, F.Defends E a
 
 /-- `σ` satisfies the admissibility principle: every extension is admissible.
-van der Torre, Vesic (2018), Principle 4; Baroni, Giacomin (2007), Definition 12.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+van der Torre, Vesic (2018), Principle 4; Baroni, Giacomin (2007), Definition 12. -/
 def Admissibility : Prop := ∀ F, ∀ E ∈ σ F, F.IsAdmissible E
 
 variable {σ}

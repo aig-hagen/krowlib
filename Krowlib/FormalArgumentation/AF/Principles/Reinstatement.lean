@@ -47,16 +47,12 @@ variable {U : Type*} (σ : Semantics U)
 /-! ### Definitions -/
 
 /-- `σ` satisfies the reinstatement principle: every extension contains each argument it defends.
-van der Torre, Vesic (2018), Principle 8; Baroni, Giacomin (2007), Definition 15.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+van der Torre, Vesic (2018), Principle 8; Baroni, Giacomin (2007), Definition 15. -/
 def Reinstatement : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ F.args, F.Defends E a → a ∈ E
 
 /-- `σ` satisfies the CF-reinstatement principle: every extension `E` contains each argument `a`
 that it defends and for which `E ∪ {a}` is conflict-free.
-van der Torre, Vesic (2018), Principle 10; Baroni, Giacomin (2007), Definition 17.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+van der Torre, Vesic (2018), Principle 10; Baroni, Giacomin (2007), Definition 17. -/
 def CFReinstatement : Prop :=
   ∀ F, ∀ E ∈ σ F, ∀ a ∈ F.args, F.Defends E a ∧ F.IsConflictFree (E ∪ {a}) → a ∈ E
 

@@ -87,26 +87,26 @@ theorem isComplete_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     obtain ⟨a, ha, rfl⟩ := hm.bijOn.surjOn hc
     exact mem_image_of_mem m (hco.mem_of_defends a ha ((hm.defends_image_iff hS ha).1 hdef))
 
-/-- The image of the grounded extension is the grounded extension. -/
-theorem isGrounded_image (hm : IsIsomorphism m F G) (hgr : F.IsGrounded S) :
-    G.IsGrounded (m '' S) := by
-  have hS := hgr.isComplete.isAdmissible.isConflictFree.subset_args
-  -- The grounded extension of `G` is the image of some complete extension `T` of `F`.
-  obtain ⟨E, hE⟩ := G.exists_isGrounded
-  obtain ⟨T, hT, rfl⟩ :=
-    hm.exists_image_eq hE.isComplete.isAdmissible.isConflictFree.subset_args
-  -- Both `S` and `m '' T` are least complete extensions, so they correspond to each other.
-  have hST := hgr.subset_of_isComplete ((hm.isComplete_image_iff hT).1 hE.isComplete)
-  have hTS := hE.subset_of_isComplete ((hm.isComplete_image_iff hS).2 hgr.isComplete)
-  rwa [(image_mono hST).antisymm hTS]
-
 /-- `m '' S` is the grounded extension of `G` iff `S` is the grounded extension of `F`. -/
 theorem isGrounded_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsGrounded (m '' S) ↔ F.IsGrounded S := by
-  refine ⟨fun hgr ↦ ?_, hm.isGrounded_image⟩
+  -- Let `E` and `m '' T` be the grounded extensions of `F` and `G`.
   obtain ⟨E, hE⟩ := F.exists_isGrounded
+  obtain ⟨E', hE'⟩ := G.exists_isGrounded
   have hEargs := hE.isComplete.isAdmissible.isConflictFree.subset_args
-  rwa [(hm.bijOn.injOn.image_eq_image_iff hS hEargs).1 (hgr.unique (hm.isGrounded_image hE))]
+  obtain ⟨T, hT, rfl⟩ :=
+    hm.exists_image_eq hE'.isComplete.isAdmissible.isConflictFree.subset_args
+  -- Both are least complete extensions and isomorphisms preserve completeness, so `T = E`.
+  have hET := hE.subset_of_isComplete ((hm.isComplete_image_iff hT).1 hE'.isComplete)
+  have hTE := hE'.subset_of_isComplete ((hm.isComplete_image_iff hEargs).2 hE.isComplete)
+  obtain rfl : T = E := ((hm.image_subset_image_iff hT hEargs).1 hTE).antisymm hET
+  constructor
+  · -- `m '' S = m '' T` by uniqueness, hence `S = T`.
+    intro hgr
+    rwa [(hm.bijOn.injOn.image_eq_image_iff hS hT).1 (hgr.unique hE')]
+  · -- `S = T` by uniqueness, hence `m '' S = m '' T`.
+    intro hgr
+    rwa [hgr.unique hE]
 
 /-- `m '' S` is preferred in `G` iff `S` is preferred in `F`. -/
 theorem isPreferred_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :

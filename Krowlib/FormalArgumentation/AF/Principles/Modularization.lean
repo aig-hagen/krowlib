@@ -53,24 +53,21 @@ variable {U : Type*} (σ : Semantics U)
 
 /-- `σ` satisfies modularization: if `E` is an extension of `F` and `E'` is an extension of the
 reduct `F ^ E`, then `E ∪ E'` is an extension of `F`.
-Baumann, Brewka, Ulbricht (2022), Definition 6.1; Baumann, Brewka, Ulbricht (2020), Definition 3.3.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+Baumann, Brewka, Ulbricht (2022), Definition 6.1; Baumann, Brewka, Ulbricht (2020),
+Definition 3.3. -/
 def Modularization : Prop := ∀ F, ∀ E ∈ σ F, ∀ E' ∈ σ (F ^ E), E ∪ E' ∈ σ F
 
 /-- `σ` satisfies meaningless reduct: if `E` is an extension of `F`, then the empty set is the only
 extension of the reduct `F ^ E`.
-Baumann, Brewka, Ulbricht (2022), Definition 6.6; Baumann, Brewka, Ulbricht (2020), Definition 3.6.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+Baumann, Brewka, Ulbricht (2022), Definition 6.6; Baumann, Brewka, Ulbricht (2020),
+Definition 3.6. -/
 def MeaninglessReduct : Prop := ∀ F, ∀ E ∈ σ F, σ (F ^ E) = {∅}
 
 variable {σ}
 
 /-! ### Relation between the principles -/
 
-/-- Meaningless reduct implies modularization. Baumann, Brewka, Ulbricht (2020), Proposition 3.8;
-stated without a number in Baumann, Brewka, Ulbricht (2022), p. 28. -/
+/-- Meaningless reduct implies modularization. Baumann, Brewka, Ulbricht (2020), Proposition 3.8. -/
 theorem MeaninglessReduct.modularization (h : σ.MeaninglessReduct) : σ.Modularization := by
   intro F E hE E' hE'
   rw [h F E hE, mem_singleton_iff] at hE'
@@ -82,9 +79,16 @@ theorem MeaninglessReduct.modularization (h : σ.MeaninglessReduct) : σ.Modular
 Baumann, Brewka, Ulbricht (2022), Proposition 6.7; Baumann, Brewka, Ulbricht (2020),
 Proposition 3.7. -/
 theorem preferred_meaninglessReduct : (preferred : Semantics U).MeaninglessReduct := by
-  refine fun F E hpr ↦ Subset.antisymm (fun E' hpr' ↦ ?_) (singleton_subset_iff.2 ?_)
-  · exact IsPreferred.eq_empty_of_reduct hpr (IsPreferred.isAdmissible hpr')
-  · exact ⟨isAdmissible_empty, fun T hT _ ↦ (IsPreferred.eq_empty_of_reduct hpr hT).subset⟩
+  intro F E hpr
+  -- `E` is preferred, so `∅` is the only admissible set of the reduct.
+  have hcf := (IsPreferred.isAdmissible hpr).isConflictFree
+  have hempty : ∀ S, (F ^ E).IsAdmissible S → S = ∅ :=
+    sUnion_eq_empty.1 (hcf.isPreferred_iff_reduct.1 hpr).2
+  refine Subset.antisymm (fun E' hpr' ↦ ?_) (singleton_subset_iff.2 ?_)
+  · -- A preferred extension of the reduct is admissible, hence empty.
+    exact hempty E' (IsPreferred.isAdmissible hpr')
+  · -- `∅` is admissible, and maximal because there is no other admissible set.
+    exact ⟨isAdmissible_empty, fun T hT _ ↦ (hempty T hT).subset⟩
 
 /-- Grounded semantics satisfies meaningless reduct.
 Baumann, Brewka, Ulbricht (2022), Proposition 6.7; Baumann, Brewka, Ulbricht (2020),
@@ -124,8 +128,17 @@ theorem admissible_modularization : (admissible : Semantics U).Modularization :=
 
 /-- Complete semantics satisfies modularization. Baumann, Brewka, Ulbricht (2022), Proposition 6.4;
 Baumann, Brewka, Ulbricht (2020), Proposition 3.4. -/
-theorem complete_modularization : (complete : Semantics U).Modularization :=
-  fun _ _ hco _ hco' ↦ IsComplete.union_reduct (IsComplete.isAdmissible hco) hco'
+theorem complete_modularization : (complete : Semantics U).Modularization := by
+  intro F E hco E' hco'
+  -- `E ∪ E'` is admissible, since admissible sets satisfy modularization.
+  have hadm : F.IsAdmissible (E ∪ E') :=
+    admissible_modularization F E hco.isAdmissible E' hco'.isAdmissible
+  have hcf := hadm.isConflictFree
+  -- No argument in `(F ^ E) ^ E' = F ^ (E ∪ E')` is unattacked, since `E'` is complete in `F ^ E`.
+  have h := (hco'.isAdmissible.isConflictFree.isComplete_iff_reduct.1 hco').2
+  rw [hcf.reduct_reduct] at h
+  -- So `E ∪ E'` is complete by the characterization of complete extensions by the reduct.
+  exact hcf.isComplete_iff_reduct.2 ⟨hcf.isAdmissible_iff_reduct.1 hadm, h⟩
 
 /-- Preferred semantics satisfies modularization. Baumann, Brewka, Ulbricht (2022), Proposition 6.4;
 Baumann, Brewka, Ulbricht (2020), Proposition 3.4. -/

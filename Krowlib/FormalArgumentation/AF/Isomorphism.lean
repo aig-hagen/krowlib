@@ -52,8 +52,7 @@ variable {U V : Type*} {F : AF U} {G : AF V} {m : U → V} {S T : Set U} {a : U}
 van der Torre, Vesic (2018), Definition 4.1; Baroni, Giacomin (2007), Definition 6.
 
 Deviation: in the papers `m` is only defined on the arguments of `F`; here it is defined on all of
-`U`, and its values outside `F.args` are ignored. The papers also assume `F` and `G` to be finite;
-here they are arbitrary. -/
+`U`, and its values outside `F.args` are ignored. -/
 structure IsIsomorphism (m : U → V) (F : AF U) (G : AF V) : Prop where
   /-- `m` is a bijection between the arguments of `F` and those of `G`. -/
   bijOn : BijOn m F.args G.args

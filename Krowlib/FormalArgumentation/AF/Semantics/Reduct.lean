@@ -12,9 +12,8 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Stable
 /-!
 # Semantics and the reduct
 
-How conflict-freeness, defense and the classical semantics relate to the reduct `F ^ E`. Two
-questions are answered for a set `E`: which property of the reduct makes `E` an extension of `F`,
-and how do extensions of the reduct combine with `E` to extensions of `F`.
+How conflict-freeness, defense and the classical semantics relate to the reduct `F ^ E`, in
+particular which property of the reduct makes a set `E` an extension of `F`.
 
 ## Main results
 
@@ -23,10 +22,10 @@ and how do extensions of the reduct combine with `E` to extensions of `F`.
 * `AF.IsConflictFree.isStable_iff_reduct`, `AF.IsConflictFree.isAdmissible_iff_reduct`,
   `AF.IsConflictFree.isPreferred_iff_reduct`, `AF.IsConflictFree.isComplete_iff_reduct`:
   characterizations of the semantics by the reduct.
-  Baumann, Brewka, Ulbricht (2022), Proposition 6.3(1)–(4).
-* `AF.IsAdmissible.union_reduct`, `AF.IsComplete.union_reduct`: an admissible set and an admissible
-  (complete) set of its reduct together are admissible (complete).
-* `AF.IsAdmissible.of_union`: the converse for admissible sets.
+  Baumann, Brewka, Ulbricht (2020), Proposition 3.2(1)–(4).
+
+Which semantics satisfy modularization, i.e. allow to combine extensions of `F` and of the reduct,
+is shown in `Krowlib.FormalArgumentation.AF.Principles.Modularization`.
 
 ## References
 
@@ -50,9 +49,7 @@ variable {U : Type*} {F : AF U} {E E' : Set U}
 /-- If `E` does not attack `E'`, then `E` defends `E'` iff no attacker of `E'` occurs in `F ^ E`.
 Baumann, Brewka, Ulbricht (2022), Proposition 3.3(2).
 
-Deviation: the paper also assumes `E'` to be conflict-free, which is not needed, and `F` to be
-finite; here it is arbitrary. Baumann, Brewka, Ulbricht (2020), Proposition 3.1(2) assumes `E ∪ E'`
-to be conflict-free instead. -/
+Deviation: the paper also assumes `E'` to be conflict-free, which is not needed. -/
 theorem defends_iff_reduct (hEE' : ∀ b ∈ E', b ∉ E⁺_F) :
     (∀ a ∈ E', F.Defends E a) ↔ ∀ b ∈ E'⁻_F, b ∉ (F ^ E).args := by
   constructor
@@ -67,9 +64,7 @@ theorem defends_iff_reduct (hEE' : ∀ b ∈ E', b ∉ E⁺_F) :
 
 /-- If `E` and `E'` are conflict-free, `E'` does not attack `E`, and `E'` is a set of arguments of
 `F ^ E`, then `E ∪ E'` is conflict-free. Baumann, Brewka, Ulbricht (2022), Proposition 3.3(3);
-Baumann, Brewka, Ulbricht (2020), Proposition 3.1(3).
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+Baumann, Brewka, Ulbricht (2020), Proposition 3.1(3). -/
 theorem IsConflictFree.union_reduct (hcf : F.IsConflictFree E) (hcf' : F.IsConflictFree E')
     (hE'E : ∀ a ∈ E, a ∉ E'⁺_F) (hE' : E' ⊆ (F ^ E).args) : F.IsConflictFree (E ∪ E') := by
   refine ⟨union_subset hcf.subset_args hcf'.subset_args, ?_⟩
@@ -84,8 +79,7 @@ theorem IsConflictFree.union_reduct (hcf : F.IsConflictFree E) (hcf' : F.IsConfl
 Baumann, Brewka, Ulbricht (2022), Proposition 3.3(4), second part; Baumann, Brewka, Ulbricht (2020),
 Proposition 3.1(4), second part. The first part is `AF.reduct_union_le`.
 
-Deviation: the papers assume `E` and `E'` to be disjoint, which is not needed, and `F` to be finite;
-here it is arbitrary. -/
+Deviation: the papers assume `E` and `E'` to be disjoint, which is not needed. -/
 theorem IsConflictFree.reduct_reduct (hcf : F.IsConflictFree (E ∪ E')) :
     (F ^ E) ^ E' = F ^ (E ∪ E') := by
   -- Arguments outside both ranges on the left are outside the range of `E ∪ E'`.
@@ -108,9 +102,7 @@ theorem IsConflictFree.reduct_reduct (hcf : F.IsConflictFree (E ∪ E')) :
 
 /-- A conflict-free set `E` is stable iff `F ^ E` is the empty framework.
 Baumann, Brewka, Ulbricht (2022), Proposition 6.3(1); Baumann, Brewka, Ulbricht (2020),
-Proposition 3.2(1).
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+Proposition 3.2(1). -/
 theorem IsConflictFree.isStable_iff_reduct (hcf : F.IsConflictFree E) :
     F.IsStable E ↔ F ^ E = ⊥ := by
   constructor
@@ -126,9 +118,7 @@ theorem IsConflictFree.isStable_iff_reduct (hcf : F.IsConflictFree E) :
 
 /-- A conflict-free set `E` is admissible iff no attacker of `E` occurs in `F ^ E`.
 Baumann, Brewka, Ulbricht (2022), Proposition 6.3(2); Baumann, Brewka, Ulbricht (2020),
-Proposition 3.2(2).
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+Proposition 3.2(2). -/
 theorem IsConflictFree.isAdmissible_iff_reduct (hcf : F.IsConflictFree E) :
     F.IsAdmissible E ↔ ∀ a ∈ E⁻_F, a ∉ (F ^ E).args := by
   rw [← defends_iff_reduct fun b hb ⟨a, ha, hab⟩ ↦ hcf.not_attacks a ha b hb hab]
@@ -137,9 +127,7 @@ theorem IsConflictFree.isAdmissible_iff_reduct (hcf : F.IsConflictFree E) :
 /-- A conflict-free set `E` is complete iff no attacker of `E` occurs in `F ^ E` and no argument in
 `F ^ E` is unattacked.
 Baumann, Brewka, Ulbricht (2022), Proposition 6.3(4); Baumann, Brewka, Ulbricht (2020),
-Proposition 3.2(4).
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+Proposition 3.2(4). -/
 theorem IsConflictFree.isComplete_iff_reduct (hcf : F.IsConflictFree E) :
     F.IsComplete E ↔
       (∀ a ∈ E⁻_F, a ∉ (F ^ E).args) ∧ ∀ a ∈ (F ^ E).args, ∃ b, (F ^ E).Attacks b a := by
@@ -162,13 +150,11 @@ theorem IsConflictFree.isComplete_iff_reduct (hcf : F.IsConflictFree E) :
     obtain ⟨b, hba⟩ := h a ⟨ha, fun h ↦ h.elim haE haE'⟩
     exact (hdefends a haE').1 hdef b hba.1 ⟨(F.att_subset hba.1).1, hba.2.1⟩
 
-/-! ### Combining extensions of `F` and of the reduct -/
+/-! ### Preferred extensions in terms of the reduct -/
 
 /-- If `E` is admissible in `F` and `E'` is admissible in `F ^ E`, then `E ∪ E'` is admissible
-in `F`. Baumann, Brewka, Ulbricht (2022), Proposition 6.2; Baumann, Brewka, Ulbricht (2020),
-Proposition 3.4.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+in `F`. Helper lemma for `AF.IsConflictFree.isPreferred_iff_reduct` and for
+`AF.Semantics.admissible_modularization`, which is the result stated in the literature. -/
 theorem IsAdmissible.union_reduct (hadm : F.IsAdmissible E) (hadm' : (F ^ E).IsAdmissible E') :
     F.IsAdmissible (E ∪ E') := by
   have hE' := hadm'.isConflictFree.subset_args
@@ -187,65 +173,33 @@ theorem IsAdmissible.union_reduct (hadm : F.IsAdmissible E) (hadm' : (F ^ E).IsA
     exact hadm'.isConflictFree.isAdmissible_iff_reduct.1 hadm' b
       ⟨a, ha, hba, hb.1.2, (hE' ha).2⟩ hb
 
-/-- If `E` is admissible in `F` and `E'` is complete in `F ^ E`, then `E ∪ E'` is complete in `F`.
-
-For complete `E` this is Baumann, Brewka, Ulbricht (2022), Proposition 6.4 for complete semantics;
-the proof only uses that `E` is admissible. -/
-theorem IsComplete.union_reduct (hadm : F.IsAdmissible E) (hco' : (F ^ E).IsComplete E') :
-    F.IsComplete (E ∪ E') := by
-  have hadm' := hadm.union_reduct hco'.isAdmissible
-  have hcf := hadm'.isConflictFree
-  -- No argument in `(F ^ E) ^ E' = F ^ (E ∪ E')` is unattacked, since `E'` is complete in `F ^ E`.
-  have h := (hco'.isAdmissible.isConflictFree.isComplete_iff_reduct.1 hco').2
-  rw [hcf.reduct_reduct] at h
-  exact hcf.isComplete_iff_reduct.2 ⟨hcf.isAdmissible_iff_reduct.1 hadm', h⟩
-
-/-- If `E` and `E'` are disjoint and `E ∪ E'` is admissible in `F`, then `E'` is admissible
-in `F ^ E`. Used without a separate statement in Baumann, Brewka, Ulbricht (2022), proof of
-Proposition 6.3(3). -/
-theorem IsAdmissible.of_union (hEE' : Disjoint E E') (hadm : F.IsAdmissible (E ∪ E')) :
-    (F ^ E).IsAdmissible E' := by
-  have hcf := hadm.isConflictFree
-  -- The members of `E'` are neither in `E` nor attacked by `E`.
-  have hE' : E' ⊆ (F ^ E).args := by
-    refine fun a ha ↦ ⟨hcf.subset_args (.inr ha), ?_⟩
-    rintro (h | ⟨b, hb, hba⟩)
-    · exact disjoint_left.1 hEE' h ha
-    · exact hcf.not_attacks b (.inl hb) a (.inr ha) hba
-  have hcf' : (F ^ E).IsConflictFree E' :=
-    ⟨hE', fun a ha b hb hab ↦ hcf.not_attacks a (.inr ha) b (.inr hb) hab.1⟩
-  -- No attacker of `E ∪ E'` occurs in `F ^ (E ∪ E') = (F ^ E) ^ E'`, so no attacker of `E'` does.
-  rw [hcf'.isAdmissible_iff_reduct, hcf.reduct_reduct]
-  exact fun b ⟨a, ha, hba⟩ ↦ hcf.isAdmissible_iff_reduct.1 hadm b ⟨a, .inr ha, hba.1⟩
-
-/-! ### Preferred extensions in terms of the reduct -/
-
-/-- The reduct of a preferred extension has no non-empty admissible set. -/
-theorem IsPreferred.eq_empty_of_reduct (hpr : F.IsPreferred E) (hadm' : (F ^ E).IsAdmissible E') :
-    E' = ∅ := by
-  refine eq_empty_of_forall_notMem fun a ha ↦ ?_
-  -- `E ∪ E'` is admissible, so `a ∈ E` by maximality. But `E` does not occur in the reduct.
-  have haE := hpr.le_of_ge (hpr.isAdmissible.union_reduct hadm') subset_union_left (.inr ha)
-  exact (hadm'.isConflictFree.subset_args ha).2 (.inl haE)
-
 /-- A conflict-free set `E` is preferred iff no attacker of `E` occurs in `F ^ E` and no argument
 belongs to an admissible set of `F ^ E`.
-Baumann, Brewka, Ulbricht (2020), Proposition 3.2(3); Baumann, Brewka, Ulbricht (2022),
-Proposition 6.3(3).
-
-Deviation: the 2022 paper writes `{∅}` instead of `∅` for the union of the admissible sets of
-`F ^ E`. This is a misprint, since the union is a set of arguments; the 2020 paper has `∅`. The
-papers also assume `F` to be finite; here it is arbitrary. -/
+Baumann, Brewka, Ulbricht (2020), Proposition 3.2(3). -/
 theorem IsConflictFree.isPreferred_iff_reduct (hcf : F.IsConflictFree E) :
     F.IsPreferred E ↔
       (∀ a ∈ E⁻_F, a ∉ (F ^ E).args) ∧ ⋃₀ {S | (F ^ E).IsAdmissible S} = ∅ := by
   rw [← hcf.isAdmissible_iff_reduct, sUnion_eq_empty]
   constructor
-  · exact fun hpr ↦ ⟨hpr.isAdmissible, fun S hS ↦ hpr.eq_empty_of_reduct hS⟩
+  · refine fun hpr ↦ ⟨hpr.isAdmissible, fun S hS ↦ eq_empty_of_forall_notMem fun a ha ↦ ?_⟩
+    -- `E ∪ S` is admissible, so `a ∈ E` by maximality. But `E` does not occur in the reduct.
+    have haE := hpr.le_of_ge (hpr.isAdmissible.union_reduct hS) subset_union_left (.inr ha)
+    exact (hS.isConflictFree.subset_args ha).2 (.inl haE)
   · rintro ⟨hadm, h⟩
-    refine ⟨hadm, fun T hT hET ↦ ?_⟩
-    -- If `T ⊇ E` is admissible, then `T \ E` is admissible in the reduct, hence empty.
-    have hT' : F.IsAdmissible (E ∪ T \ E) := by rwa [union_sdiff_cancel hET]
-    exact sdiff_eq_empty.1 (h _ (hT'.of_union disjoint_sdiff_right))
+    refine ⟨hadm, fun T hT hET ↦ sdiff_eq_empty.1 (h _ ?_)⟩
+    -- For an admissible `T ⊇ E` it remains to show that `T \ E` is admissible in the reduct.
+    have hTcf := hT.isConflictFree
+    have hTE : E ∪ T \ E = T := union_sdiff_cancel hET
+    -- `T \ E` is a conflict-free set of arguments of the reduct, since `E ⊆ T` does not attack it.
+    have hcf' : (F ^ E).IsConflictFree (T \ E) := by
+      refine ⟨fun a ha ↦ ⟨hTcf.subset_args ha.1, ?_⟩, fun a ha b hb hab ↦
+        hTcf.not_attacks a ha.1 b hb.1 hab.1⟩
+      rintro (haE | ⟨b, hb, hba⟩)
+      · exact ha.2 haE
+      · exact hTcf.not_attacks b (hET hb) a ha.1 hba
+    -- No attacker of `T` occurs in `F ^ T = (F ^ E) ^ (T \ E)`, so no attacker of `T \ E` does.
+    rw [mem_ofPred_eq, hcf'.isAdmissible_iff_reduct,
+      IsConflictFree.reduct_reduct (by rwa [hTE]), hTE]
+    exact fun b ⟨a, ha, hba⟩ ↦ hTcf.isAdmissible_iff_reduct.1 hT b ⟨a, ha.1, hba.1⟩
 
 end AF

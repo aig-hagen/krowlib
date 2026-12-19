@@ -12,8 +12,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Sanity checks for the modularization and meaningless reduct principles
 
-Naive semantics violates modularization, and modularization does not imply meaningless reduct. The
-converse of modularization needs the two sets to be disjoint.
+Naive semantics violates modularization, and modularization does not imply meaningless reduct.
 
 ## References
 
@@ -52,12 +51,5 @@ theorem admissible_modularization_not_meaninglessReduct :
     exact chain_isAdmissible_zero_two
   rw [h chain ∅ isAdmissible_empty, mem_singleton_iff] at h02
   exact (insert_nonempty _ _).ne_empty h02
-
-/-- `AF.IsAdmissible.of_union` needs `E` and `E'` to be disjoint: `{0, 2}` is admissible in
-`0 → 1 → 2`, but not in its own reduct, which does not contain `0`. -/
-theorem chain_not_isAdmissible_reduct_self :
-    chain.IsAdmissible ({0, 2} ∪ {0, 2}) ∧ ¬(chain ^ {0, 2}).IsAdmissible {0, 2} := by
-  refine ⟨by rw [union_self]; exact chain_isAdmissible_zero_two, fun h ↦ ?_⟩
-  exact (h.isConflictFree.subset_args (mem_insert 0 {2})).2 (.inl (mem_insert 0 {2}))
 
 end AF.Examples

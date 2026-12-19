@@ -25,16 +25,16 @@ Treating semantics as values lets acceptance and principles be stated once for a
 
 ## Implementation notes
 
-* `AF.Semantics` is a structure and not just a function, because extensions are required to consist
-  of arguments of the framework, as in the source.
-* The type fixes one universe `U`. Frameworks that are compared with each other are expected to live
-  in the same universe, and invariance under renaming arguments is treated as a principle that a
-  semantics may satisfy, not as part of the definition.
+* `AF.Semantics` consists of the function `extensions` and the proof `subset_args` that every
+  extension is a set of arguments of the framework. Theorems about an arbitrary semantics `σ` can
+  therefore use `E ⊆ F.args` for `E ∈ σ F` without assuming it.
+* A semantics `σ : AF.Semantics U` applies to the frameworks whose arguments come from `U`. If a
+  principle relates several frameworks, such as `F` and its reduct, all of them are of type `AF U`.
+* The definition does not require that renaming the arguments of a framework renames its extensions
+  accordingly. This is the language independence principle, `AF.Semantics.LanguageIndependence`.
 
 ## References
 
-* P. Baroni, M. Giacomin, *On principle-based evaluation of extension-based argumentation
-  semantics*, Artificial Intelligence 171 (2007).
 * P. M. Dung, *On the acceptability of arguments and its fundamental role in nonmonotonic
   reasoning, logic programming and n-person games*, Artificial Intelligence 77 (1995).
 * L. van der Torre, S. Vesic, *The principle-based approach to abstract argumentation semantics*,
@@ -47,10 +47,7 @@ open Set
 
 /-- An extension-based argumentation semantics over universe `U`: assigns to each framework `F`
 its set of extensions, which are subsets of the arguments of `F`.
-van der Torre, Vesic (2018), Definition 2.3; described informally in Baroni, Giacomin (2007),
-Section 2.2.
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+van der Torre, Vesic (2018), Definition 2.3. -/
 @[ext]
 structure AF.Semantics (U : Type*) where
   /-- The set of extensions of a framework, written `σ F`. -/

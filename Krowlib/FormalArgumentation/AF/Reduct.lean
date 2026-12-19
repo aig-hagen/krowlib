@@ -16,7 +16,7 @@ The `S`-reduct of `F` is what remains of `F` if the arguments in `S` are accepte
 ## Main definitions
 
 * `AF.reduct F S` (`F ^ S`): the `S`-reduct, i.e. `F` restricted to the arguments outside the
-  range of `S`. Baumann, Brewka, Ulbricht (2022), Definition 3.1.
+  range of `S`. Baumann, Brewka, Ulbricht (2020), Definition 2.3.
 * Scoped notation, available inside `namespace AF` or after `open AF`: `F ^ S`.
 
 ## Main results
@@ -44,12 +44,11 @@ namespace AF
 variable {U : Type*} (F : AF U) {S T : Set U} {a b : U}
 
 /-- The `S`-reduct `F ^ S`: the restriction of `F` to the arguments outside the range of `S`.
-Baumann, Brewka, Ulbricht (2022), Definition 3.1; Baumann, Brewka, Ulbricht (2020),
-Definition 2.3.
+Baumann, Brewka, Ulbricht (2020), Definition 2.3.
 
-Deviation: the papers require `S ⊆ F.args`; here `S` is arbitrary. For `S ⊆ F.args` the two
+Deviation: the paper requires `S ⊆ F.args`; here `S` is arbitrary. For `S ⊆ F.args` the two
 agree, and elements of `S` outside `F.args` change nothing: they are not arguments of `F` and
-attack nothing. The papers also assume `F` to be finite; here it is arbitrary. -/
+attack nothing. -/
 def reduct (S : Set U) : AF U := F ↓ (S⊕_F)ᶜ
 
 /-- `F ^ S`: the `S`-reduct of `F`. Notation for `AF.reduct F S`; ordinary powers are unaffected,
@@ -58,8 +57,10 @@ scoped notation:75 F:76 " ^ " S:75 => AF.reduct F S
 
 variable {F}
 
+/-- The arguments of `F ^ S` are the arguments of `F` outside the range of `S`. -/
 @[simp] theorem reduct_args : (F ^ S).args = F.args \ S⊕_F := rfl
 
+/-- `a` attacks `b` in `F ^ S` iff `a` attacks `b` in `F` and both are outside the range of `S`. -/
 @[simp] theorem reduct_attacks :
     (F ^ S).Attacks a b ↔ F.Attacks a b ∧ a ∉ S⊕_F ∧ b ∉ S⊕_F := Iff.rfl
 
@@ -67,13 +68,12 @@ variable {F}
 @[simp] theorem reduct_empty : F ^ ∅ = F := by
   ext p <;> simp [reduct]
 
+/-- The reduct is a subframework of `F`: it has no new arguments or attacks. -/
 theorem reduct_le (S : Set U) : F ^ S ≤ F := restrict_le _
 
 /-- If `T` is unattacked in `F`, i.e. all its attackers belong to `T`, then it remains unattacked in
 `F ^ S`. Baumann, Brewka, Ulbricht (2022), Proposition 3.3(1); Baumann, Brewka, Ulbricht (2020),
-Proposition 3.1(1).
-
-Deviation: the papers assume `F` to be finite; here it is arbitrary. -/
+Proposition 3.1(1). -/
 theorem attackers_reduct_subset (hT : T⁻_F ⊆ T) : T⁻_(F ^ S) ⊆ T :=
   fun _ ⟨b, hb, hab⟩ ↦ hT ⟨b, hb, hab.1⟩
 
@@ -81,8 +81,7 @@ theorem attackers_reduct_subset (hT : T⁻_F ⊆ T) : T⁻_(F ^ S) ⊆ T :=
 Baumann, Brewka, Ulbricht (2022), Proposition 3.3(4), first part; Baumann, Brewka, Ulbricht (2020),
 Proposition 3.1(4), first part. The second part is `AF.IsConflictFree.reduct_reduct`.
 
-Deviation: the papers assume `S` and `T` to be disjoint, which is not needed, and `F` to be finite;
-here it is arbitrary. -/
+Deviation: the papers assume `S` and `T` to be disjoint, which is not needed. -/
 theorem reduct_union_le : F ^ (S ∪ T) ≤ (F ^ S) ^ T := by
   -- If `S ∪ T` neither contains nor attacks `a`, then neither do `S` and `T`.
   have key : ∀ a, a ∉ (S ∪ T)⊕_F → a ∉ S⊕_F ∧ a ∉ T⊕_(F ^ S) := fun a ha ↦

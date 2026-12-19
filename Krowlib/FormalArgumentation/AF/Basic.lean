@@ -46,6 +46,8 @@ attack relation `R ⊆ A × A` (Dung 1995).
   meaning.
 * For now, AFs may be infinite: definitions do not assume finiteness, and theorems that need it
   assume `[Finite U]`. This may be revisited if it proves impractical.
+* Most papers only consider finite AFs. Docstrings mention this deviation only where it makes a
+  difference, as for semi-stable extensions.
 
 ## References
 

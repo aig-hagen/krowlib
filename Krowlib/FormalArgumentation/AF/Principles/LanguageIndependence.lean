@@ -45,11 +45,7 @@ variable {U : Type*} (σ : Semantics U)
 
 /-- `σ` satisfies the language independence principle: if `m` is an isomorphism from `F` to `G`, the
 extensions of `G` are the images under `m` of the extensions of `F`.
-van der Torre, Vesic (2018), Principle 1; Baroni, Giacomin (2007), Definition 7.
-
-Deviation: the papers assume `F` and `G` to be finite; here they are arbitrary. Isomorphisms are
-defined on all of `U` (see `AF.IsIsomorphism`), which makes no difference here, since extensions are
-sets of arguments. -/
+van der Torre, Vesic (2018), Principle 1; Baroni, Giacomin (2007), Definition 7. -/
 def LanguageIndependence : Prop :=
   ∀ (F G : AF U) (m : U → U), IsIsomorphism m F G → σ G = {m '' E | E ∈ σ F}
 
