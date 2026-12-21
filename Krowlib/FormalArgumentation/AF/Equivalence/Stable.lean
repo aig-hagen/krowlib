@@ -240,6 +240,31 @@ theorem exists_isStable_singleton_sup_iff {A : Set U} (ha : a ∈ A) (hb : b ∈
         exact ⟨a, rfl, Or.inl (hab.resolve_left (Ne.symm hca))⟩
       · exact ⟨a, rfl, Or.inr ⟨rfl, hcA, by simpa [hcb] using hca⟩⟩
 
+/-- Two frameworks with the same arguments have the same s-kernel if they agree, for all arguments
+`a` and `b`, on whether `a` does not attack itself, and `a = b` or `a` attacks `b`. This is used for
+`AF.stableKernel_eq_iff_stronglyEquivalent`. -/
+theorem stableKernel_eq_of_forall_iff (hargs : F.args = G.args)
+    (hreveal : ∀ a ∈ F.args, ∀ b ∈ F.args, (¬F.Attacks a a ∧ (a = b ∨ F.Attacks a b)) ↔
+      (¬G.Attacks a a ∧ (a = b ∨ G.Attacks a b))) : F.stableKernel = G.stableKernel := by
+  ext p
+  · -- The s-kernels have the same arguments as `F` and `G`.
+    simp [hargs]
+  · obtain ⟨a, b⟩ := p
+    change F.stableKernel.Attacks a b ↔ G.stableKernel.Attacks a b
+    by_cases hab : a ∈ F.args ∧ b ∈ F.args
+    · -- For `b = a` this says that `F` and `G` have the same self-attacks.
+      have hself : F.Attacks a a ↔ G.Attacks a a := by simpa using (hreveal a hab.1 a hab.1).not
+      -- So the two s-kernels agree on `(a, a)`, and for `a ≠ b` also on `(a, b)`.
+      have hne := hreveal a hab.1 b hab.2
+      rw [stableKernel_attacks, stableKernel_attacks]
+      by_cases heq : a = b
+      · subst heq
+        simpa using hself
+      · simpa [heq, and_comm] using hne
+    · -- Only arguments attack each other.
+      exact iff_of_false (fun hF ↦ hab (F.stableKernel.att_subset hF))
+        (fun hG ↦ hab (hargs ▸ G.stableKernel.att_subset hG))
+
 /-- Two frameworks have the same s-kernel iff they are strongly equivalent under stable semantics.
 Oikarinen, Woltran (2011), Theorem 1.
 
@@ -262,22 +287,6 @@ theorem stableKernel_eq_iff_stronglyEquivalent (hfresh : ∃ c, c ∉ F.args ∧
         (¬G.Attacks a a ∧ (a = b ∨ G.Attacks a b)) := by
     obtain ⟨H, hH⟩ := exists_isStable_singleton_sup_iff ha hb
     rw [← hH F rfl, ← hH G hargs.symm, ← Semantics.mem_stable, ← Semantics.mem_stable, h H]
-  ext p
-  · simp [hargs]
-  · obtain ⟨a, b⟩ := p
-    change F.stableKernel.Attacks a b ↔ G.stableKernel.Attacks a b
-    by_cases hab : a ∈ F.args ∧ b ∈ F.args
-    · -- For `b = a` this says that `F` and `G` have the same self-attacks.
-      have hself : F.Attacks a a ↔ G.Attacks a a := by simpa using (hreveal hab.1 hab.1).not
-      -- So the two s-kernels agree on `(a, a)`, and for `a ≠ b` also on `(a, b)`.
-      have hne := hreveal hab.1 hab.2
-      rw [stableKernel_attacks, stableKernel_attacks]
-      by_cases heq : a = b
-      · subst heq
-        simpa using hself
-      · simpa [heq, and_comm] using hne
-    · -- Only arguments attack each other.
-      exact iff_of_false (fun hF ↦ hab (F.stableKernel.att_subset hF))
-        (fun hG ↦ hab (hargs ▸ G.stableKernel.att_subset hG))
+  exact stableKernel_eq_of_forall_iff hargs fun _ ha _ hb ↦ hreveal ha hb
 
 end AF

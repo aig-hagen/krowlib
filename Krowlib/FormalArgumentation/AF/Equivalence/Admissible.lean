@@ -315,54 +315,6 @@ theorem singleton_mem_iff_isAdmissible (hσ : σ.FollowsUniquePreferred)
       exact ⟨isAdmissible_empty, fun T hT _ ↦ (hempty hT).subset⟩
     simp [hσK, hx]
 
-/-- Let `σ` be a semantics that follows a unique preferred extension. If `F` and
-`G` are strongly equivalent under `σ`, then every argument of `F` is one of `G`. This covers the
-case `A(F) ≠ A(G)` in the paper's proof of Theorem 2.
-
-For `a ∈ A(F) \ A(G)` the paper adds only the argument `a`. This needs a `σ`-extension of `G ⊔ H` to
-exist, which may fail for semi-stable semantics if `G` is infinite. So here `H` also lets all other
-arguments attack themselves, which makes `{a}` the only preferred extension of `G ⊔ H`. -/
-theorem args_subset_of_stronglyEquivalent (hσ : σ.FollowsUniquePreferred)
-    (h : F.StronglyEquivalent σ G) : F.args ⊆ G.args := by
-  intro a haF
-  by_contra haG
-  -- In `H`, all arguments except `a` attack themselves; `A` only contains the argument `a`.
-  let B : Set U := (F.args ∪ G.args) \ {a}
-  let H : AF U := ⟨B, {(x, y) : U × U | x = y ∧ x ∈ B}, by
-    rintro ⟨x, y⟩ ⟨rfl, hx⟩
-    exact ⟨hx, hx⟩⟩
-  let A : AF U := ⟨{a}, ∅, empty_subset _⟩
-  -- `a` is an argument of `F`, so adding it to `F ⊔ H` changes nothing.
-  have hF : F ⊔ (H ⊔ A) = F ⊔ H := by
-    have hA : A ≤ F := ⟨singleton_subset_iff.2 haF, empty_subset _⟩
-    rw [sup_comm H A, ← sup_assoc, sup_eq_left.2 hA]
-  -- In `G ⊔ (H ⊔ A)`, all arguments except `a` attack themselves.
-  have hself : ∀ c ∈ (G ⊔ (H ⊔ A)).args, c ≠ a → (G ⊔ (H ⊔ A)).Attacks c c := by
-    rintro c (hc | hc | hc) hca
-    · exact Or.inr (Or.inl ⟨rfl, Or.inr hc, hca⟩)
-    · exact Or.inr (Or.inl ⟨rfl, hc⟩)
-    · exact absurd hc hca
-  -- Nothing attacks `a` there, since `a` is neither an argument of `G` nor of `H`.
-  have hnot (c : U) : ¬(G ⊔ (H ⊔ A)).Attacks c a := by
-    rintro (hca | ⟨rfl, hcB⟩ | hca)
-    · exact haG (G.att_subset hca).2
-    · exact hcB.2 rfl
-    · exact hca
-  -- So `{a}` is admissible, and hence a `σ`-extension of `G ⊔ (H ⊔ A)`.
-  have hadm : (G ⊔ (H ⊔ A)).IsAdmissible {a} := by
-    refine ⟨⟨singleton_subset_iff.2 (Or.inr (Or.inr rfl)), ?_⟩, ?_⟩
-    · rintro c - _ rfl
-      exact hnot c
-    · rintro _ rfl c hca
-      exact absurd hca (hnot c)
-  have hmem := (singleton_mem_iff_isAdmissible hσ hself).2 hadm
-  -- By strong equivalence, it is one of `F ⊔ (H ⊔ A) = F ⊔ H`, and hence of `G ⊔ H`.
-  rw [← h (H ⊔ A), hF, h H] at hmem
-  -- But `a` is not an argument of `G ⊔ H`.
-  rcases σ.subset_args _ _ hmem rfl with haG' | haB
-  · exact haG haG'
-  · exact haB.2 rfl
-
 /-- For different arguments `a` and `b` there is a framework `H` that reveals whether `a` attacks
 `b` without attacking itself: for every framework `K` with the arguments `A`, all arguments of `K ⊔
 H` except `a` attack themselves, and `{a}` is admissible in `K ⊔ H` iff `a` attacks `b` but not
@@ -466,10 +418,14 @@ equivalent under `σ` have the same a-kernel. Oikarinen, Woltran (2011), Theorem
 "(f) ⇒ (a)". -/
 theorem admissibleKernel_eq_of_stronglyEquivalent (hσ : σ.FollowsUniquePreferred)
     (h : F.StronglyEquivalent σ G) : F.admissibleKernel = G.admissibleKernel := by
-  -- `F` and `G` have the same arguments.
+  -- If all arguments except `x` attack themselves and `{x}` is admissible, it is a `σ`-extension.
+  have hσ' (K : AF U) (x : U) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
+      (hadm : K.IsAdmissible {x}) : {x} ∈ σ K :=
+    (singleton_mem_iff_isAdmissible hσ hself).2 hadm
+  -- So `F` and `G` have the same arguments.
   have hargs : F.args = G.args :=
-    (args_subset_of_stronglyEquivalent hσ h).antisymm
-      (args_subset_of_stronglyEquivalent hσ ((stronglyEquivalent_equivalence _).symm h))
+    (args_subset_of_stronglyEquivalent hσ' h).antisymm
+      (args_subset_of_stronglyEquivalent hσ' ((stronglyEquivalent_equivalence _).symm h))
   -- `F` and `G` agree on whether `b` defends itself against `a` without attacking itself.
   have hcounter (a : U) {b : U} (hb : b ∈ F.args) :
       (¬F.Attacks b b ∧ (F.Attacks a b → F.Attacks b a)) ↔

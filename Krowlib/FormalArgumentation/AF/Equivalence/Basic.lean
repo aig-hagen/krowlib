@@ -23,6 +23,8 @@ equivalent if this remains true whenever both are extended by the same framework
 
 * `AF.stronglyEquivalent_equivalence`: strong equivalence is an equivalence relation.
 * `AF.StronglyEquivalent.equivalent`: strong equivalence implies equivalence.
+* `AF.args_subset_of_stronglyEquivalent`: for most semantics, strongly equivalent frameworks
+  have the same arguments.
 
 ## Implementation notes
 
@@ -45,6 +47,8 @@ equivalent if this remains true whenever both are extended by the same framework
 -/
 
 @[expose] public section
+
+open Set
 
 namespace AF
 
@@ -70,5 +74,56 @@ theorem StronglyEquivalent.equivalent (h : F.StronglyEquivalent σ G) : F.Equiva
   -- Adding the empty framework changes neither `F` nor `G`.
   have hbot := h ⊥
   rwa [sup_bot_eq, sup_bot_eq] at hbot
+
+/-- Suppose that whenever all arguments except `x` attack themselves and `{x}` is admissible, `{x}`
+is a `σ`-extension. If `F` and `G` are strongly equivalent under `σ`, then every argument of `F` is
+one of `G`. This is used for the characterizations of strong equivalence by kernels. It covers the
+case `A(F) ≠ A(G)` in the paper's proof for the a-kernel (`AF.admissibleKernel_tfae`).
+
+For `a ∈ A(F) \ A(G)` the paper adds only the argument `a`. This needs a `σ`-extension of `G ⊔ H` to
+exist, which may fail for semi-stable semantics if `G` is infinite. So here `H` also lets all other
+arguments attack themselves, which makes `{a}` a `σ`-extension of `G ⊔ H`. -/
+theorem args_subset_of_stronglyEquivalent
+    (hσ : ∀ (K : AF U) (x : U), (∀ c ∈ K.args, c ≠ x → K.Attacks c c) → K.IsAdmissible {x} →
+      {x} ∈ σ K)
+    (h : F.StronglyEquivalent σ G) : F.args ⊆ G.args := by
+  intro a haF
+  by_contra haG
+  -- In `H`, all arguments except `a` attack themselves; `A` only contains the argument `a`.
+  let B : Set U := (F.args ∪ G.args) \ {a}
+  let H : AF U := ⟨B, {(x, y) : U × U | x = y ∧ x ∈ B}, by
+    rintro ⟨x, y⟩ ⟨rfl, hx⟩
+    exact ⟨hx, hx⟩⟩
+  let A : AF U := ⟨{a}, ∅, empty_subset _⟩
+  -- `a` is an argument of `F`, so adding it to `F ⊔ H` changes nothing.
+  have hF : F ⊔ (H ⊔ A) = F ⊔ H := by
+    have hA : A ≤ F := ⟨singleton_subset_iff.2 haF, empty_subset _⟩
+    rw [sup_comm H A, ← sup_assoc, sup_eq_left.2 hA]
+  -- In `G ⊔ (H ⊔ A)`, all arguments except `a` attack themselves.
+  have hself : ∀ c ∈ (G ⊔ (H ⊔ A)).args, c ≠ a → (G ⊔ (H ⊔ A)).Attacks c c := by
+    rintro c (hc | hc | hc) hca
+    · exact Or.inr (Or.inl ⟨rfl, Or.inr hc, hca⟩)
+    · exact Or.inr (Or.inl ⟨rfl, hc⟩)
+    · exact absurd hc hca
+  -- Nothing attacks `a` there, since `a` is neither an argument of `G` nor of `H`.
+  have hnot (c : U) : ¬(G ⊔ (H ⊔ A)).Attacks c a := by
+    rintro (hca | ⟨rfl, hcB⟩ | hca)
+    · exact haG (G.att_subset hca).2
+    · exact hcB.2 rfl
+    · exact hca
+  -- So `{a}` is admissible, and hence a `σ`-extension of `G ⊔ (H ⊔ A)`.
+  have hadm : (G ⊔ (H ⊔ A)).IsAdmissible {a} := by
+    refine ⟨⟨singleton_subset_iff.2 (Or.inr (Or.inr rfl)), ?_⟩, ?_⟩
+    · rintro c - _ rfl
+      exact hnot c
+    · rintro _ rfl c hca
+      exact absurd hca (hnot c)
+  have hmem := hσ _ a hself hadm
+  -- By strong equivalence, it is one of `F ⊔ (H ⊔ A) = F ⊔ H`, and hence of `G ⊔ H`.
+  rw [← h (H ⊔ A), hF, h H] at hmem
+  -- But `a` is not an argument of `G ⊔ H`.
+  rcases σ.subset_args _ _ hmem rfl with haG' | haB
+  · exact haG haG'
+  · exact haB.2 rfl
 
 end AF
