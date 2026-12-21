@@ -27,7 +27,7 @@ Reinstatement is the counterpart of defence: an extension contains every argumen
 * `AF.Semantics.Reinstatement.of_subset`: reinstatement carries over to every semantics with fewer
   extensions.
 * Complete, grounded, preferred, stable and semi-stable semantics satisfy reinstatement, hence also
-  CF-reinstatement. van der Torre, Vesic (2018), Table 1.
+  CF-reinstatement. Baroni, Giacomin (2007), Table 1.
 * Naive and stage semantics satisfy CF-reinstatement, but not reinstatement. So CF-reinstatement
   does not imply reinstatement. van der Torre, Vesic (2018), Table 1.
 * `AF.Semantics.admissible_not_cfReinstatement`, `AF.Semantics.admissible_not_reinstatement`:
@@ -76,24 +76,24 @@ theorem Reinstatement.of_subset {τ : Semantics U} (hτ : τ.Reinstatement) (h :
     σ.Reinstatement :=
   fun F E hE ↦ hτ F E (h F hE)
 
-/-- Complete semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+/-- Complete semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem complete_reinstatement : (complete : Semantics U).Reinstatement :=
   -- Complete extensions contain every argument they defend by definition.
   fun _ _ hco ↦ hco.mem_of_defends
 
-/-- Grounded semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+/-- Grounded semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem grounded_reinstatement : (grounded : Semantics U).Reinstatement :=
   complete_reinstatement.of_subset fun _ _ hgr ↦ hgr.isComplete
 
-/-- Preferred semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+/-- Preferred semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem preferred_reinstatement : (preferred : Semantics U).Reinstatement :=
   complete_reinstatement.of_subset fun _ _ hpr ↦ hpr.isComplete
 
-/-- Stable semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+/-- Stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem stable_reinstatement : (stable : Semantics U).Reinstatement :=
   complete_reinstatement.of_subset fun _ _ hst ↦ hst.isComplete
 
-/-- Semi-stable semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+/-- Semi-stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem semiStable_reinstatement : (semiStable : Semantics U).Reinstatement :=
   complete_reinstatement.of_subset fun _ _ hss ↦ hss.isComplete
 

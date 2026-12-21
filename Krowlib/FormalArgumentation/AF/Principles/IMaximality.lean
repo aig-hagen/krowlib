@@ -23,9 +23,10 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 * `AF.Semantics.IMaximality.of_subset`: I-maximality carries over to every semantics with fewer
   extensions.
 * Grounded, preferred, stable, semi-stable, naive and stage semantics satisfy I-maximality.
-  van der Torre, Vesic (2018), Table 2.
+  Baroni, Giacomin (2007), Table 1; for naive and stage semantics van der Torre, Vesic (2018),
+  Table 2.
 * `AF.Semantics.complete_not_iMaximality`: complete semantics does not satisfy I-maximality.
-  van der Torre, Vesic (2018), Table 2.
+  Baroni, Giacomin (2007), Table 1.
 * `AF.Semantics.admissible_not_iMaximality`: admissible semantics does not satisfy I-maximality.
 
 ## References
@@ -64,20 +65,20 @@ theorem IMaximality.of_subset {τ : Semantics U} (hτ : τ.IMaximality) (h : ∀
     σ.IMaximality :=
   fun F E₁ hE₁ E₂ hE₂ ↦ hτ F E₁ (h F hE₁) E₂ (h F hE₂)
 
-/-- Grounded semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
+/-- Grounded semantics satisfies I-maximality. Baroni, Giacomin (2007), Table 1. -/
 theorem grounded_iMaximality : (grounded : Semantics U).IMaximality :=
   iMaximality_of_subsingleton fun _ _ h₁ _ h₂ ↦ h₁.unique h₂
 
-/-- Preferred semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
+/-- Preferred semantics satisfies I-maximality. Baroni, Giacomin (2007), Table 1. -/
 theorem preferred_iMaximality : (preferred : Semantics U).IMaximality :=
   -- Preferred extensions are maximal admissible sets, so none is a proper subset of another one.
   fun _ _ hE₁ _ hE₂ hsub ↦ hsub.antisymm (hE₁.le_of_ge (IsPreferred.isAdmissible hE₂) hsub)
 
-/-- Stable semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
+/-- Stable semantics satisfies I-maximality. Baroni, Giacomin (2007), Table 1. -/
 theorem stable_iMaximality : (stable : Semantics U).IMaximality :=
   preferred_iMaximality.of_subset fun _ _ hst ↦ hst.isPreferred
 
-/-- Semi-stable semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
+/-- Semi-stable semantics satisfies I-maximality. Baroni, Giacomin (2007), Table 1. -/
 theorem semiStable_iMaximality : (semiStable : Semantics U).IMaximality :=
   preferred_iMaximality.of_subset fun _ _ hss ↦ hss.isPreferred
 
@@ -93,7 +94,7 @@ theorem stage_iMaximality : (stage : Semantics U).IMaximality :=
 /-! ### Complete and admissible semantics -/
 
 /-- Complete semantics does not satisfy I-maximality: in `0 ⇄ 1`, both `∅` and `{0}` are complete.
-van der Torre, Vesic (2018), Table 2.
+Baroni, Giacomin (2007), Table 1.
 
 The papers give no counterexample. -/
 theorem complete_not_iMaximality : ¬(complete : Semantics (Fin 2)).IMaximality := by

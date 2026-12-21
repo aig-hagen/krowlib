@@ -32,7 +32,7 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
 * `AF.Semantics.Admissibility.of_subset`: admissibility carries over to every semantics with fewer
   extensions.
 * Complete, grounded, preferred, stable and semi-stable semantics satisfy admissibility, hence also
-  conflict-freeness and defence. van der Torre, Vesic (2018), Table 1.
+  conflict-freeness and defence. Baroni, Giacomin (2007), Table 1.
 * Naive and stage semantics satisfy conflict-freeness, but neither defence nor admissibility.
   van der Torre, Vesic (2018), Table 1.
 
@@ -101,24 +101,24 @@ theorem Admissibility.of_subset {τ : Semantics U} (hτ : τ.Admissibility) (h :
     σ.Admissibility :=
   fun F E hE ↦ hτ F E (h F hE)
 
-/-- Complete semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
+/-- Complete semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem complete_admissibility : (complete : Semantics U).Admissibility :=
   -- Complete extensions are admissible by definition.
   fun _ _ hco ↦ hco.isAdmissible
 
-/-- Grounded semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
+/-- Grounded semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem grounded_admissibility : (grounded : Semantics U).Admissibility :=
   complete_admissibility.of_subset fun _ _ hgr ↦ hgr.isComplete
 
-/-- Preferred semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
+/-- Preferred semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem preferred_admissibility : (preferred : Semantics U).Admissibility :=
   complete_admissibility.of_subset fun _ _ hpr ↦ hpr.isComplete
 
-/-- Stable semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
+/-- Stable semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem stable_admissibility : (stable : Semantics U).Admissibility :=
   complete_admissibility.of_subset fun _ _ hst ↦ hst.isComplete
 
-/-- Semi-stable semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
+/-- Semi-stable semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem semiStable_admissibility : (semiStable : Semantics U).Admissibility :=
   complete_admissibility.of_subset fun _ _ hss ↦ hss.isComplete
 
