@@ -24,8 +24,9 @@ The extensions of a framework depend only on its attacks, not on the names of it
   `AF.IsIsomorphism.isGrounded_image_iff`, `AF.IsIsomorphism.isPreferred_image_iff`,
   `AF.IsIsomorphism.isStable_image_iff`, `AF.IsIsomorphism.isSemiStable_image_iff`,
   `AF.IsIsomorphism.isNaive_image_iff`, `AF.IsIsomorphism.isStage_image_iff`,
-  `AF.IsIsomorphism.isIdeal_image_iff`, `AF.IsIsomorphism.isEager_image_iff`: for an isomorphism `m`
-  from `F` to `G`, the image `m '' S` is an extension of `G` iff `S` is an extension of `F`.
+  `AF.IsIsomorphism.isIdeal_image_iff`, `AF.IsIsomorphism.isEager_image_iff`,
+  `AF.IsIsomorphism.isStronglyAdmissible_image_iff`: for an isomorphism `m` from `F` to `G`, the
+  image `m '' S` is an extension of `G` iff `S` is an extension of `F`.
   Here `F` and `G` may live in different universes.
 * `AF.Semantics.languageIndependence_of_image_iff`: it suffices that `m '' S` is an extension of `G`
   iff `S` is an extension of `F`, for every isomorphism `m` from `F` to `G`.
@@ -258,6 +259,63 @@ theorem isEager_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     (fun _ hss ↦ hss.isComplete.isAdmissible.isConflictFree.subset_args)
     (fun _ hP ↦ hm.isSemiStable_image_iff hP) hS
 
+/-! ### Strongly admissible sets -/
+
+/-- `m '' S` strongly defends `m a` in `G` iff `S` strongly defends `a` in `F`. -/
+theorem stronglyDefends_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args)
+    (ha : a ∈ F.args) : G.StronglyDefends (m '' S) (m a) ↔ F.StronglyDefends S a := by
+  -- Removing an argument commutes with taking images, since `m` is injective on the arguments.
+  have hdiff : ∀ {S : Set U} {a : U}, S ⊆ F.args → a ∈ F.args →
+      m '' (S \ {a}) = m '' S \ {m a} := by
+    intro S a hS ha
+    ext c
+    constructor
+    · rintro ⟨b, ⟨hb, hba⟩, rfl⟩
+      exact ⟨mem_image_of_mem m hb, fun h ↦ hba (hm.bijOn.injOn (hS hb) ha h)⟩
+    · rintro ⟨⟨b, hb, rfl⟩, hba⟩
+      exact ⟨b, ⟨hb, fun h ↦ hba (h ▸ rfl)⟩, rfl⟩
+  constructor
+  · -- "⇒": induction on strong defense in `G`, for every set and argument of `F` mapped to them.
+    intro h
+    suffices key : ∀ {T b}, G.StronglyDefends T b → ∀ {S a}, S ⊆ F.args → a ∈ F.args →
+        m '' S = T → m a = b → F.StronglyDefends S a from key h hS ha rfl rfl
+    intro T b h
+    induction h with
+    | @intro T b D' hD' hdef' _ ih =>
+      rintro S a hS ha rfl rfl
+      -- The defenders `D'` of `m a` are the image of a set `D` of arguments of `F`.
+      have hD'args : D' ⊆ G.args := hD'.trans (sdiff_subset.trans (hm.image_subset_args hS))
+      obtain ⟨D, hDargs, rfl⟩ := hm.exists_image_eq hD'args
+      have hsub : S \ {a} ⊆ F.args := sdiff_subset.trans hS
+      rw [← hdiff hS ha] at hD' ih
+      -- `D ⊆ S \ {a}` defends `a`, and its members are strongly defended by the induction
+      -- hypothesis.
+      refine ⟨D, (hm.image_subset_image_iff hDargs hsub).1 hD',
+        (hm.defends_image_iff hDargs ha).1 hdef', fun c hc ↦ ?_⟩
+      exact ih (m c) (mem_image_of_mem m hc) hsub (hDargs hc) rfl rfl
+  · -- "⇐": induction on strong defense in `F`; the image of the defenders defends `m a`.
+    intro h
+    induction h with
+    | @intro S a D hD hdef _ ih =>
+      have hsub : S \ {a} ⊆ F.args := sdiff_subset.trans hS
+      have hDargs : D ⊆ F.args := hD.trans hsub
+      refine ⟨m '' D, (hdiff hS ha) ▸ image_mono hD, (hm.defends_image_iff hDargs ha).2 hdef, ?_⟩
+      -- The image of each defender is strongly defended, by the induction hypothesis.
+      rintro _ ⟨c, hc, rfl⟩
+      exact hdiff hS ha ▸ ih c hc hsub (hDargs hc)
+
+/-- `m '' S` is strongly admissible in `G` iff `S` is strongly admissible in `F`. -/
+theorem isStronglyAdmissible_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
+    G.IsStronglyAdmissible (m '' S) ↔ F.IsStronglyAdmissible S := by
+  constructor
+  · -- "⇒": each `a ∈ S` is strongly defended, since `m a` is.
+    exact fun h ↦ ⟨hS, fun a ha ↦
+      (hm.stronglyDefends_image_iff hS (hS ha)).1 (h.stronglyDefends _ (mem_image_of_mem m ha))⟩
+  · -- "⇐": each `m a ∈ m '' S` is strongly defended, since `a` is.
+    refine fun h ↦ ⟨hm.image_subset_args hS, ?_⟩
+    rintro _ ⟨a, ha, rfl⟩
+    exact (hm.stronglyDefends_image_iff hS (hS ha)).2 (h.stronglyDefends a ha)
+
 end AF.IsIsomorphism
 
 namespace AF.Semantics
@@ -322,5 +380,10 @@ theorem ideal_languageIndependence : (ideal : Semantics U).LanguageIndependence 
 /-- Eager semantics satisfies language independence. -/
 theorem eager_languageIndependence : (eager : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isEager_image_iff hS
+
+/-- Strongly admissible semantics satisfies language independence. -/
+theorem stronglyAdmissible_languageIndependence :
+    (stronglyAdmissible : Semantics U).LanguageIndependence :=
+  languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isStronglyAdmissible_image_iff hS
 
 end AF.Semantics

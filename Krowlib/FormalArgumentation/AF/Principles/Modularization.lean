@@ -29,8 +29,8 @@ to accept.
 
 * `AF.Semantics.MeaninglessReduct.modularization`: meaningless reduct implies modularization.
   Baumann, Brewka, Ulbricht (2020), Proposition 3.8.
-* Admissible, complete, preferred, grounded and stable semantics satisfy modularization.
-  Baumann, Brewka, Ulbricht (2022), Propositions 6.2 and 6.4.
+* Admissible, complete, preferred, grounded, stable and strongly admissible semantics satisfy
+  modularization. Baumann, Brewka, Ulbricht (2022), Propositions 6.2 and 6.4.
 * Preferred, grounded and stable semantics satisfy meaningless reduct.
   Baumann, Brewka, Ulbricht (2022), Proposition 6.7.
 * `AF.Semantics.naive_not_modularization`: naive semantics does not satisfy modularization.
@@ -174,6 +174,55 @@ theorem grounded_modularization : (grounded : Semantics U).Modularization :=
 Baumann, Brewka, Ulbricht (2020), Proposition 3.4. -/
 theorem stable_modularization : (stable : Semantics U).Modularization :=
   stable_meaninglessReduct.modularization
+
+/-- Strongly admissible semantics satisfies modularization. Baumann, Brewka, Ulbricht (2022),
+Proposition 6.4.
+
+Note: The paper uses a characterization by finitely many layers, which only holds for
+finite sets. Here induction on strong defense is used instead. -/
+theorem stronglyAdmissible_modularization :
+    (stronglyAdmissible : Semantics U).Modularization := by
+  intro F E hE E' hE'
+  -- If `T` strongly defends `a` in the reduct, then `E ∪ T` strongly defends `a` in `F`.
+  have key : ∀ {T a}, (F ^ E).StronglyDefends T a → a ∈ (F ^ E).args → T ⊆ (F ^ E).args →
+      F.StronglyDefends (E ∪ T) a := by
+    intro T a h
+    induction h with
+    | @intro T a D hD hdef _ ih =>
+      intro ha hT
+      have hsub : T \ {a} ⊆ (F ^ E).args := sdiff_subset.trans hT
+      -- `a` is outside the range of `E`, in particular not in `E`.
+      have haE : a ∉ E := fun h ↦ ha.2 (.inl h)
+      refine ⟨E ∪ D, ?_, fun b hba ↦ ?_, ?_⟩
+      · -- The defenders `E ∪ D` are in `(E ∪ T) \ {a}`.
+        rintro c (hc | hc)
+        · exact ⟨.inl hc, fun h ↦ haE (h ▸ hc)⟩
+        · exact ⟨.inr (hD hc).1, (hD hc).2⟩
+      · -- An attacker `b` of `a` is attacked by `E`, or it is in the reduct and attacked by `D`.
+        by_cases hb : b ∈ E⊕_F
+        · rcases hb with hbE | hbE
+          · -- Case `b ∈ E`: impossible, since `a` is not attacked by `E`.
+            exact (ha.2 (.inr ⟨b, hbE, hba⟩)).elim
+          · -- Case `b` is attacked by `E`.
+            obtain ⟨c, hc, hcb⟩ := hbE
+            exact ⟨c, .inl hc, hcb⟩
+        · -- Case `b` is in the reduct: the attack is in the reduct, where `D` defends `a`.
+          obtain ⟨c, hc, hcb⟩ := hdef b ⟨hba, hb, ha.2⟩
+          exact ⟨c, .inr hc, hcb.1⟩
+      · -- Members of `E` are strongly defended by `E`, members of `D` by the induction hypothesis;
+        -- both sets are contained in `(E ∪ T) \ {a}`.
+        have hET : E ∪ T \ {a} ⊆ (E ∪ T) \ {a} := by
+          rintro c (hc | hc)
+          · exact ⟨.inl hc, fun h ↦ haE (h ▸ hc)⟩
+          · exact ⟨.inr hc.1, hc.2⟩
+        rintro c (hc | hc)
+        · exact (hE.stronglyDefends c hc).mono (subset_union_left.trans hET)
+        · exact (ih c hc (hsub (hD hc)) hsub).mono hET
+  -- `E ∪ E'` consists of arguments of `F`, and it strongly defends the members of `E` and `E'`.
+  refine ⟨union_subset hE.subset_args (hE'.subset_args.trans fun _ h ↦ h.1), ?_⟩
+  rintro a (ha | ha)
+  · exact (hE.stronglyDefends a ha).mono subset_union_left
+  · exact key (hE'.stronglyDefends a ha) (hE'.subset_args ha) hE'.subset_args
 
 /-! ### Naive semantics -/
 

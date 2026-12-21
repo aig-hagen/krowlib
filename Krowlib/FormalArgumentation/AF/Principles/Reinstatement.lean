@@ -33,6 +33,8 @@ Reinstatement is the counterpart of defence: an extension contains every argumen
   does not imply reinstatement. van der Torre, Vesic (2018), Table 1.
 * `AF.Semantics.admissible_not_cfReinstatement`, `AF.Semantics.admissible_not_reinstatement`:
   admissible semantics satisfies neither principle.
+* `AF.Semantics.stronglyAdmissible_not_cfReinstatement`,
+  `AF.Semantics.stronglyAdmissible_not_reinstatement`: neither does strongly admissible semantics.
 
 ## References
 
@@ -106,7 +108,7 @@ theorem ideal_reinstatement : (ideal : Semantics U).Reinstatement :=
 theorem eager_reinstatement : (eager : Semantics U).Reinstatement :=
   complete_reinstatement.of_le eager_le_complete
 
-/-! ### Admissible semantics -/
+/-! ### Admissible and strongly admissible semantics -/
 
 /-- Admissible semantics does not satisfy CF-reinstatement: for a single unattacked argument `0`,
 the admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
@@ -123,6 +125,23 @@ theorem admissible_not_cfReinstatement :
 CF-reinstatement. -/
 theorem admissible_not_reinstatement : ¬(admissible : Semantics (Fin 1)).Reinstatement :=
   fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
+
+/-- Strongly admissible semantics does not satisfy CF-reinstatement: for a single unattacked
+argument `0`, the strongly admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
+theorem stronglyAdmissible_not_cfReinstatement :
+    ¬(stronglyAdmissible : Semantics (Fin 1)).CFReinstatement := by
+  intro h
+  have hsa : (ofList 1 []).IsStronglyAdmissible ∅ := by decide
+  have hdef : (ofList 1 []).Defends ∅ 0 := by decide
+  have hcf : (ofList 1 []).IsConflictFree (∅ ∪ {0}) := by decide
+  -- CF-reinstatement yields the contradiction `0 ∈ ∅`.
+  exact h _ ∅ hsa 0 (mem_univ 0) ⟨hdef, hcf⟩
+
+/-- Strongly admissible semantics does not satisfy reinstatement, since it does not satisfy
+CF-reinstatement. -/
+theorem stronglyAdmissible_not_reinstatement :
+    ¬(stronglyAdmissible : Semantics (Fin 1)).Reinstatement :=
+  fun h ↦ stronglyAdmissible_not_cfReinstatement h.cfReinstatement
 
 /-! ### Naive and stage semantics -/
 

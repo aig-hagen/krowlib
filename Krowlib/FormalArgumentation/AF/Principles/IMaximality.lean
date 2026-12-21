@@ -28,6 +28,8 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 * `AF.Semantics.complete_not_iMaximality`: complete semantics does not satisfy I-maximality.
   Baroni, Giacomin (2007), Table 1.
 * `AF.Semantics.admissible_not_iMaximality`: admissible semantics does not satisfy I-maximality.
+* `AF.Semantics.stronglyAdmissible_not_iMaximality`: strongly admissible semantics does not satisfy
+  I-maximality.
 
 ## References
 
@@ -105,7 +107,7 @@ theorem eager_iMaximality : (eager : Semantics U).IMaximality :=
   fun F _ (hE₁ : F.IsEager _) _ (hE₂ : F.IsEager _) hsub ↦
     hsub.antisymm (hE₁.le_of_ge hE₂.prop hsub)
 
-/-! ### Complete and admissible semantics -/
+/-! ### Complete, admissible and strongly admissible semantics -/
 
 /-- Complete semantics does not satisfy I-maximality: in `0 ⇄ 1`, both `∅` and `{0}` are complete.
 Baroni, Giacomin (2007), Table 1.
@@ -122,5 +124,15 @@ theorem complete_not_iMaximality : ¬(complete : Semantics (Fin 2)).IMaximality 
 it too, since complete extensions are admissible. -/
 theorem admissible_not_iMaximality : ¬(admissible : Semantics (Fin 2)).IMaximality :=
   fun h ↦ complete_not_iMaximality (h.of_le complete_le_admissible)
+
+/-- Strongly admissible semantics does not satisfy I-maximality: for a single unattacked argument
+`0`, both `∅` and `{0}` are strongly admissible. -/
+theorem stronglyAdmissible_not_iMaximality :
+    ¬(stronglyAdmissible : Semantics (Fin 1)).IMaximality := by
+  intro h
+  have hempty : (ofList 1 []).IsStronglyAdmissible ∅ := by decide
+  have hzero : (ofList 1 []).IsStronglyAdmissible {0} := by decide
+  -- I-maximality yields the contradiction `∅ = {0}`.
+  exact (singleton_nonempty 0).ne_empty (h _ ∅ hempty {0} hzero (empty_subset _)).symm
 
 end AF.Semantics

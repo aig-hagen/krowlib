@@ -44,6 +44,8 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
   van der Torre, Vesic (2018), Observation 2.
 * Grounded and strongly admissible semantics satisfy strong admissibility, all other semantics do
   not. Baroni, Giacomin (2007), Table 1; van der Torre, Vesic (2018), Table 1.
+* `AF.Semantics.stronglyAdmissible_admissibility`: strongly admissible semantics satisfies
+  admissibility.
 
 ## Implementation notes
 
@@ -202,6 +204,10 @@ theorem stronglyAdmissible_strongAdmissibility :
     (stronglyAdmissible : Semantics U).StrongAdmissibility :=
   -- Strongly admissible sets strongly defend their members by definition.
   fun _ _ h ↦ h.stronglyDefends
+
+/-- Strongly admissible semantics satisfies admissibility. -/
+theorem stronglyAdmissible_admissibility : (stronglyAdmissible : Semantics U).Admissibility :=
+  stronglyAdmissible_strongAdmissibility.admissibility
 
 /-- Grounded semantics satisfies strong admissibility. Baroni, Giacomin (2007), Proposition 49. -/
 theorem grounded_strongAdmissibility : (grounded : Semantics U).StrongAdmissibility :=

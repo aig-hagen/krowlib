@@ -20,8 +20,9 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 
 * `AF.Semantics.Naivety.of_le`: naivety carries over to every semantics with fewer extensions.
 * Naive, stage and stable semantics satisfy naivety. van der Torre, Vesic (2018), Table 1.
-* Grounded, semi-stable, preferred, complete, ideal, eager and admissible semantics do not satisfy
-  naivety. van der Torre, Vesic (2018), Table 1, except for admissible semantics.
+* Grounded, semi-stable, preferred, complete, ideal, eager, admissible and strongly admissible
+  semantics do not satisfy naivety. van der Torre, Vesic (2018), Table 1, except for admissible
+  and strongly admissible semantics.
 
 ## References
 
@@ -116,5 +117,10 @@ theorem complete_not_naivety : ¬(complete : Semantics (Fin 3)).Naivety :=
 too. -/
 theorem admissible_not_naivety : ¬(admissible : Semantics (Fin 3)).Naivety :=
   fun h ↦ complete_not_naivety (h.of_le complete_le_admissible)
+
+/-- Strongly admissible semantics does not satisfy naivety: otherwise grounded semantics would
+satisfy it too, since the grounded extension is strongly admissible. -/
+theorem stronglyAdmissible_not_naivety : ¬(stronglyAdmissible : Semantics (Fin 3)).Naivety :=
+  fun h ↦ grounded_not_naivety (h.of_le grounded_le_stronglyAdmissible)
 
 end AF.Semantics
