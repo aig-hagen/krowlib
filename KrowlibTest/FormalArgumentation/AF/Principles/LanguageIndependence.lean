@@ -93,7 +93,8 @@ theorem onlyZero_not_languageIndependence : ¬onlyZero.LanguageIndependence := b
   intro h
   have hm : IsIsomorphism (Equiv.swap (0 : Fin 2) 1) twoCycle twoCycle := by
     refine ⟨(Equiv.swap 0 1).bijective.bijOn_univ, fun a _ b _ ↦ ?_⟩
-    simp [twoCycle_attacks_iff]
+    rw [twoCycle_attacks_iff, twoCycle_attacks_iff]
+    simp
   have h0 : (twoCycle.args ∩ {0} : Set (Fin 2)) ∈ onlyZero twoCycle := rfl
   rw [h _ _ _ hm] at h0
   obtain ⟨E, hE, hE0⟩ := h0
@@ -118,7 +119,7 @@ theorem natCycle_isIsomorphism :
   · rcases hn with rfl | rfl
     · exact ⟨0, mem_univ 0, by simp⟩
     · exact ⟨1, mem_univ 1, by simp⟩
-  · fin_cases i <;> fin_cases j <;> simp [twoCycle, natCycle, attacks_iff]
+  · fin_cases i <;> fin_cases j <;> simp [ofList, natCycle, attacks_iff]
 
 /-- `{5}` is admissible in `5 ⇄ 7`, since `{0}` is admissible in `0 ⇄ 1`. -/
 theorem natCycle_isAdmissible : natCycle.IsAdmissible {5} := by

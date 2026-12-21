@@ -6,6 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Basic
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FinCases
 
@@ -30,16 +31,10 @@ namespace AF.Examples
 open Set
 
 /-- The chain `0 → 1 → 2`. -/
-def chain : AF (Fin 3) where
-  args := univ
-  att := {(0, 1), (1, 2)}
-  att_subset := by simp
+abbrev chain : AF (Fin 3) := .ofList 3 [(0, 1), (1, 2)]
 
 /-- The mutual attack `0 ⇄ 1`. -/
-def twoCycle : AF (Fin 2) where
-  args := univ
-  att := {(0, 1), (1, 0)}
-  att_subset := by simp
+abbrev twoCycle : AF (Fin 2) := .ofList 2 [(0, 1), (1, 0)]
 
 /-- A single unattacked argument `0` in `Fin 2`; `1` is not an argument. -/
 def lone : AF (Fin 2) where
@@ -47,40 +42,34 @@ def lone : AF (Fin 2) where
   att := ∅
   att_subset := by simp
 
-/-- Every element of `Fin 3` is an argument of the chain. -/
-@[simp] theorem chain_args : chain.args = univ := rfl
-
-/-- The attacks of the chain are `0 → 1` and `1 → 2`. -/
-theorem chain_attacks_iff (a b : Fin 3) :
-    chain.Attacks a b ↔ (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) := by
-  simp [chain, attacks_iff]
-
 /-- In `0 → 1 → 2`, `{0}` attacks only `1`. -/
 theorem chain_attacked_zero : ({0} : Set (Fin 3))⁺_chain = {1} := by
-  ext x; fin_cases x <;> simp [chain_attacks_iff]
+  ext x; fin_cases x <;> simp
 
 /-- In `0 → 1 → 2`, only `0` attacks `{1}`. -/
 theorem chain_attackers_one : ({1} : Set (Fin 3))⁻_chain = {0} := by
-  ext x; fin_cases x <;> simp [chain_attacks_iff]
+  ext x; fin_cases x <;> simp
 
 /-- In `0 → 1 → 2`, the range of `{0}` is `{0, 1}`. -/
 theorem chain_range_zero : ({0} : Set (Fin 3))⊕_chain = {0, 1} := by
-  ext x; fin_cases x <;> simp [chain_attacks_iff]
+  ext x; fin_cases x <;> simp
 
 /-- Restricting `0 → 1 → 2` to `{1, 2}` keeps exactly the attack `1 → 2`. -/
 theorem chain_restrict_attacks (a b : Fin 3) :
     (chain ↓ {1, 2}).Attacks a b ↔ a = 1 ∧ b = 2 := by
-  fin_cases a <;> fin_cases b <;> simp [chain_attacks_iff]
+  fin_cases a <;> fin_cases b <;> simp
 
 /-- In `0 ⇄ 1`, `{0}` attacks only `1`. -/
 theorem twoCycle_attacked_zero : ({0} : Set (Fin 2))⁺_twoCycle = {1} := by
-  ext x; fin_cases x <;> simp [twoCycle, attacks_iff]
+  ext x; fin_cases x <;> simp
 
 /-- The union of `0 → 1` and `1 → 0` is the mutual attack. -/
 theorem sup_eq_twoCycle :
     (⟨univ, {(0, 1)}, by simp⟩ ⊔ ⟨univ, {(1, 0)}, by simp⟩ : AF (Fin 2)) = twoCycle := by
   ext x
-  · simp [twoCycle]
-  · simp [twoCycle, or_comm]
+  · -- Both sides have all arguments.
+    simp
+  · -- The attacks of the union are `0 → 1` and `1 → 0`.
+    simp [ofList, or_comm]
 
 end AF.Examples

@@ -8,7 +8,6 @@ module
 public import KrowlibTest.FormalArgumentation.AF.Grounded
 public import KrowlibTest.FormalArgumentation.AF.Stable
 public import Krowlib.FormalArgumentation.AF.Semantics.Acceptance
-import Mathlib.Tactic.FinCases
 
 /-!
 # Sanity checks for credulous and skeptical acceptance
@@ -43,22 +42,14 @@ theorem chain_not_credulouslyAccepted_complete_one :
     ¬chain.CredulouslyAccepted Semantics.complete 1 := by
   rintro ⟨E, hE, h1E⟩
   have h0E : (0 : Fin 3) ∈ E := chain_skepticallyAccepted_complete_zero.2 E hE
-  exact hE.isAdmissible.isConflictFree.not_attacks 0 h0E 1 h1E (by simp [chain_attacks_iff])
+  exact hE.isAdmissible.isConflictFree.not_attacks 0 h0E 1 h1E (by simp)
 
 /-! ### Nixon diamond `0 ⇄ 1` -/
 
 /-- In the Nixon diamond `0 ⇄ 1`, `{1}` is a preferred extension (symmetric to `{0}`). -/
 theorem twoCycle_isPreferred_one : twoCycle.IsPreferred {1} := by
-  have hadm : twoCycle.IsAdmissible {1} := by
-    refine ⟨⟨subset_univ _, ?_⟩, ?_⟩
-    · rintro a rfl b rfl
-      simp [twoCycle_attacks_iff]
-    · rintro a rfl b hb
-      exact ⟨1, rfl, by fin_cases b <;> simp [twoCycle_attacks_iff] at hb ⊢⟩
-  refine ⟨hadm, fun T hT h1T x hx ↦ ?_⟩
-  fin_cases x
-  · exact absurd (hT.isConflictFree.not_attacks 1 (h1T rfl) 0 hx) (by simp [twoCycle_attacks_iff])
-  · rfl
+  -- Compare with every set of arguments.
+  decide
 
 /-- In the Nixon diamond `0 ⇄ 1`, `0` is credulously accepted under preferred semantics. -/
 theorem twoCycle_credulouslyAccepted_preferred_zero :

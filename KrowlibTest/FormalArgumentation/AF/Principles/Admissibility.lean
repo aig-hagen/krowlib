@@ -41,7 +41,7 @@ theorem conflictFree_conflictFreeness_not_defence :
     (conflictFree : Semantics (Fin 3)).ConflictFreeness ∧
       ¬(conflictFree : Semantics (Fin 3)).Defence := by
   refine ⟨fun _ _ hcf ↦ hcf, fun h ↦ ?_⟩
-  have hcf : chain.IsConflictFree {1} := ⟨by simp, by simp [chain_attacks_iff]⟩
+  have hcf : chain.IsConflictFree {1} := ⟨by simp, by simp⟩
   exact chain_not_isAdmissible_one ⟨hcf, h chain {1} hcf⟩
 
 /-- Self-defending sets satisfy defence but not conflict-freeness: in `0 ⇄ 1`, `{0, 1}` defends both
@@ -51,6 +51,7 @@ theorem selfDefending_defence_not_conflictFreeness :
       ¬(selfDefending : Semantics (Fin 2)).ConflictFreeness := by
   refine ⟨fun _ _ h ↦ h.2, fun h ↦ twoCycle_not_isConflictFree_univ (h twoCycle univ ?_)⟩
   refine ⟨subset_rfl, fun a _ b hba ↦ ?_⟩
-  exact ⟨a, mem_univ a, by simpa [twoCycle_attacks_iff, eq_comm] using hba⟩
+  rw [twoCycle_attacks_iff] at hba
+  exact ⟨a, mem_univ a, (twoCycle_attacks_iff a b).2 hba.symm⟩
 
 end AF.Examples

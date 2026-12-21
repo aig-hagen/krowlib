@@ -7,7 +7,6 @@ module
 
 public import KrowlibTest.FormalArgumentation.AF.Admissible
 public import Krowlib.FormalArgumentation.AF.Semantics.Complete
-import Mathlib.Tactic.FinCases
 
 /-!
 # Sanity checks for complete extensions
@@ -22,27 +21,30 @@ namespace AF.Examples
 
 open Set
 
-/-- `{0, 2}` is complete in `0 → 1 → 2`: admissible, and it defends nothing else. -/
-theorem chain_isComplete_zero_two : chain.IsComplete {0, 2} := by
-  rw [chain_isAdmissible_zero_two.isConflictFree.isComplete_iff]
-  ext x
-  fin_cases x <;> simp [Defends, chain_attacks_iff]
+/-- `{0, 2}` is the only complete extension of `0 → 1 → 2`: the unattacked `0` is in every complete
+extension and defends `2` against `1`. -/
+theorem chain_isComplete_iff {E : Set (Fin 3)} : chain.IsComplete E ↔ E = {0, 2} := by
+  -- `E` is a finite set, and there are only finitely many of them.
+  lift E to Finset (Fin 3) using E.toFinite
+  norm_cast
+  -- Check every finite set.
+  revert E
+  decide
 
 /-- `{0}` is admissible but not complete in `0 → 1 → 2`: it defends `2` without containing it. -/
 theorem chain_not_isComplete_zero : ¬chain.IsComplete {0} := by
-  intro hco
-  have h2 := hco.mem_of_defends 2 (by simp) (by simp [Defends, chain_attacks_iff])
-  simp at h2
+  -- Check the definition on the finite framework.
+  decide
 
 /-- The empty set is not complete in `0 → 1 → 2`: the unattacked `0` is defended by `∅`. -/
 theorem chain_not_isComplete_empty : ¬chain.IsComplete ∅ := by
-  intro hco
-  have h0 := hco.mem_of_defends 0 (by simp) (by simp [Defends, chain_attacks_iff])
-  simp at h0
+  -- Check the definition on the finite framework.
+  decide
 
 /-- In the mutual attack `0 ⇄ 1`, the empty set is complete: it defends no argument. -/
 theorem twoCycle_isComplete_empty : twoCycle.IsComplete ∅ := by
-  rw [IsConflictFree.isComplete_iff ⟨empty_subset _, by simp⟩, twoCycle_defended_empty]
+  -- Check the definition on the finite framework.
+  decide
 
 /-- In `lone`, `{0}` is complete. The non-argument `1` is trivially defended, but completeness only
 asks for defended *arguments*; a definition without that guard would reject `{0}`. -/
