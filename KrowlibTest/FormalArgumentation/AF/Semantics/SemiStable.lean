@@ -5,7 +5,7 @@ Authors: Lars Bengel, Jonas Klein
 -/
 module
 
-public import KrowlibTest.FormalArgumentation.AF.Stable
+public import KrowlibTest.FormalArgumentation.AF.Semantics.Stable
 public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.SemiStable
 

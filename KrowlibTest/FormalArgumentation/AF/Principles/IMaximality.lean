@@ -5,7 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
-public import KrowlibTest.FormalArgumentation.AF.Admissible
+public import KrowlibTest.FormalArgumentation.AF.Semantics.Admissible
 public import Krowlib.FormalArgumentation.AF.Principles.IMaximality
 
 /-!

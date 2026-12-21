@@ -5,7 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
-public import KrowlibTest.FormalArgumentation.AF.Admissible
+public import KrowlibTest.FormalArgumentation.AF.Semantics.Admissible
 public import Krowlib.FormalArgumentation.AF.Principles.LanguageIndependence
 public import Mathlib.Logic.Equiv.Set
 import Mathlib.Tactic.FinCases

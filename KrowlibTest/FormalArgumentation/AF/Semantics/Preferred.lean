@@ -5,7 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
-public import KrowlibTest.FormalArgumentation.AF.Complete
+public import KrowlibTest.FormalArgumentation.AF.Semantics.Complete
 public import Krowlib.FormalArgumentation.AF.Semantics.Preferred
 
 /-!

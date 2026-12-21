@@ -30,7 +30,8 @@ KrowlibTest/                   examples and sanity checks, same tree as Krowlib/
   second formalism needs them, not before.
 - Every file under `Krowlib/` is imported in `Krowlib.lean`.
 - **Examples and sanity checks** go into the separate library `KrowlibTest/` (as in Mathlib's
-  `MathlibTest`), in the same folder tree, e.g. `KrowlibTest/FormalArgumentation/AF/Grounded.lean`.
+  `MathlibTest`), in the same folder tree, e.g.
+  `KrowlibTest/FormalArgumentation/AF/Semantics/Grounded.lean`.
   They are built by `lake test`, not by `lake build`, so projects that depend on krowlib do not
   build them. A concrete instance that a library theorem needs (e.g. a counterexample in a
   principle result) belongs in `Krowlib/`.
