@@ -20,6 +20,8 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Preferred
 * `AF.IsSemiStable.isComplete`: every semi-stable extension is complete.
 * `AF.IsSemiStable.isPreferred`: every semi-stable extension is preferred.
   Caminada (2006), Theorem 2.
+* `AF.isSemiStable_iff_maximalFor_isAdmissible`: semi-stable extensions are also the admissible sets
+  with maximal range. Caminada (2006), Proposition 3.
 
 Caminada (2006), Theorem 1 (every stable extension is semi-stable) is `AF.IsStable.isSemiStable`
 in `Krowlib.FormalArgumentation.AF.Semantics.Stable`.
@@ -67,5 +69,32 @@ theorem IsSemiStable.isPreferred (hss : F.IsSemiStable E) : F.IsPreferred E := b
   · exact haE
   · -- `b ∈ E ⊆ P` attacks `a ∈ P`: a conflict inside `P`.
     exact absurd hba (hP.isAdmissible.isConflictFree.not_attacks b (hEP hb) a (hTP haT))
+
+/-- The semi-stable extensions are the admissible sets whose range is maximal among the ranges of
+admissible sets. Caminada (2006), Proposition 3.
+
+The paper's proof of "⇒" has a gap: it treats any admissible set `T` with a larger range as
+complete, although this is only shown for sets with maximal range. We extend `T` to a preferred,
+hence complete, extension instead, which also works for infinite frameworks. -/
+theorem isSemiStable_iff_maximalFor_isAdmissible :
+    F.IsSemiStable E ↔ MaximalFor F.IsAdmissible F.range E := by
+  constructor
+  · -- "⇒": let `T` be admissible with a larger range than `E`, and extend it to a preferred, hence
+    -- complete, extension `P ⊇ T`.
+    refine fun hss ↦ ⟨hss.isComplete.isAdmissible, fun T hT hET ↦ ?_⟩
+    obtain ⟨P, hTP, hP⟩ := hT.exists_isPreferred_superset
+    -- Then `T⊕ ⊆ P⊕ ⊆ E⊕` by maximality of the range of `E`.
+    exact (range_mono hTP).trans (hss.2 hP.isComplete (hET.trans (range_mono hTP)))
+  · -- "⇐": complete extensions are admissible, so the range of `E` is also maximal among theirs. It
+    -- remains to show that `E` contains every argument `a` it defends.
+    intro hmax
+    refine ⟨⟨hmax.1, fun a ha hdef ↦ ?_⟩, fun T hT hET ↦ hmax.2 hT.isAdmissible hET⟩
+    -- `E ∪ {a}` is admissible by the Fundamental Lemma.
+    have hadm := (fundamental_lemma hmax.1 ha hdef hdef).1
+    -- So `a` is in the range of `E` by maximality, i.e. `a ∈ E` or `a ∈ E⁺`.
+    rcases hmax.2 hadm (range_mono subset_union_left) (Or.inl (Or.inr rfl)) with haE | ⟨b, hb, hba⟩
+    · exact haE
+    · -- `b ∈ E` attacks `a`: a conflict inside `E ∪ {a}`.
+      exact absurd hba (hadm.isConflictFree.not_attacks b (Or.inl hb) a (Or.inr rfl))
 
 end AF

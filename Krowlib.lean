@@ -17,6 +17,7 @@ public import Krowlib.FormalArgumentation.AF.Principles.Reinstatement
 public import Krowlib.FormalArgumentation.AF.Principles.IMaximality
 public import Krowlib.FormalArgumentation.AF.Principles.LanguageIndependence
 public import Krowlib.FormalArgumentation.AF.Principles.Modularization
+public import Krowlib.FormalArgumentation.AF.Equivalence.Admissible
 public import Krowlib.FormalArgumentation.AF.Equivalence.Basic
 public import Krowlib.FormalArgumentation.AF.Equivalence.Stable
 public import Krowlib.Logic.Propositional.Basic
