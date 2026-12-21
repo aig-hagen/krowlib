@@ -28,7 +28,7 @@ This file says how to work on it; `doc/DESIGN.md` says what the code looks like.
 
 ## Working practices
 
-- **Refactoring is welcome:** Krowlib is in early development, so names, proofs and file structure
+- **Refactoring is welcome:** krowlib is in early development, so names, proofs and file structure
   may change when there is a good reason. Changes to definitions and to the statements of main
   theorems are discussed first. Keep a refactor separate from new results, and update all affected
   files, tests and docs with it.
