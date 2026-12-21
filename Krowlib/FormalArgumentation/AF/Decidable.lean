@@ -7,6 +7,7 @@ module
 
 public import Krowlib.FormalArgumentation.AF.Semantics.Grounded
 public import Krowlib.FormalArgumentation.AF.Semantics.SemiStable
+public import Krowlib.FormalArgumentation.AF.Semantics.Stage
 public import Mathlib.Data.Fintype.Powerset
 
 /-!
@@ -20,13 +21,15 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * `AF.ofList n atts`: the AF with arguments `0, …, n - 1` and the attacks in the list `atts`.
 * `AF.decidableIsConflictFree`, `AF.decidableIsAdmissible`, `AF.decidableIsComplete`,
   `AF.decidableIsStable`, `AF.decidableIsPreferred`, `AF.decidableIsGrounded`,
-  `AF.decidableIsSemiStable`: the semantics are decidable for finite AFs.
+  `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`: the semantics are
+  decidable for finite AFs.
 
 ## Main results
 
 * `AF.isPreferred_iff_forall_finset`, `AF.isGrounded_iff_forall_finset`,
-  `AF.isSemiStable_iff_forall_finset`: over a finite universe it is enough to compare with finite
-  sets, which can be enumerated.
+  `AF.isSemiStable_iff_forall_finset`, `AF.isNaive_iff_forall_finset`,
+  `AF.isStage_iff_forall_finset`: over a finite universe it is enough to compare with finite sets,
+  which can be enumerated.
 
 ## Implementation notes
 
@@ -36,10 +39,10 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * A statement about every set `E : Set (Fin n)`, such as "`{1, 3}` is the only semi-stable
   extension", is first turned into one about finite sets: `lift E to Finset (Fin n) using
   E.toFinite`, then `norm_cast`, `revert E` and `decide`.
-* The instances for grounded, preferred and semi-stable go through all sets of arguments, so their
-  running time grows exponentially. With default options `decide` works for about 6 arguments;
-  larger examples need a higher `maxRecDepth`. `native_decide` is not used, since it also trusts the
-  compiler.
+* The instances for grounded, preferred, semi-stable, naive and stage go through all sets of
+  arguments, so their running time grows exponentially. With default options `decide` works for
+  about 6 arguments; larger examples need a higher `maxRecDepth`. `native_decide` is not used, since
+  it also trusts the compiler.
 -/
 
 @[expose] public section
@@ -129,6 +132,38 @@ theorem isSemiStable_iff_forall_finset :
     lift T to Finset U using T.toFinite
     exact hmax T hT hET
 
+/-- Over a finite universe, `E` is naive iff it is conflict-free and contains every conflict-free
+finite set that contains `E`. Used to decide `IsNaive`. -/
+theorem isNaive_iff_forall_finset :
+    F.IsNaive E ↔
+      F.IsConflictFree E ∧ ∀ T : Finset U, F.IsConflictFree T → E ⊆ T → (T : Set U) ⊆ E := by
+  constructor
+  · -- "⇒": a finite set is in particular a set.
+    intro hna
+    exact ⟨hna.isConflictFree, fun T hT hET ↦ hna.2 hT hET⟩
+  · -- "⇐": every set over a finite universe is a finite set.
+    rintro ⟨hcf, hmax⟩
+    refine ⟨hcf, fun T hT hET ↦ ?_⟩
+    lift T to Finset U using T.toFinite
+    exact hmax T hT hET
+
+/-- Over a finite universe, `E` is a stage extension iff it is conflict-free and its range contains
+the range of every conflict-free finite set whose range contains that of `E`. Used to decide
+`IsStage`. -/
+theorem isStage_iff_forall_finset :
+    F.IsStage E ↔
+      F.IsConflictFree E ∧ ∀ T : Finset U, F.IsConflictFree T → E⊕_F ⊆ (T : Set U)⊕_F →
+        (T : Set U)⊕_F ⊆ E⊕_F := by
+  constructor
+  · -- "⇒": a finite set is in particular a set.
+    intro hstg
+    exact ⟨hstg.isConflictFree, fun T hT hET ↦ hstg.2 hT hET⟩
+  · -- "⇐": every set over a finite universe is a finite set.
+    rintro ⟨hcf, hmax⟩
+    refine ⟨hcf, fun T hT hET ↦ ?_⟩
+    lift T to Finset U using T.toFinite
+    exact hmax T hT hET
+
 end Finset
 
 /-! ### Decidable instances
@@ -197,6 +232,17 @@ instance decidableIsSemiStable : Decidable (F.IsSemiStable S) :=
   decidable_of_iff (F.IsComplete S ∧ ∀ T : Finset U, F.IsComplete T →
     (∀ a ∈ S⊕_F, a ∈ (T : Set U)⊕_F) → ∀ a ∈ (T : Set U)⊕_F, a ∈ S⊕_F)
     isSemiStable_iff_forall_finset.symm
+
+/-- Being a naive extension is decidable: compare with every finite set. -/
+instance decidableIsNaive : Decidable (F.IsNaive S) :=
+  decidable_of_iff (F.IsConflictFree S ∧ ∀ T : Finset U, F.IsConflictFree T →
+    (∀ a ∈ S, a ∈ (T : Set U)) → ∀ a ∈ (T : Set U), a ∈ S) isNaive_iff_forall_finset.symm
+
+/-- Being a stage extension is decidable: compare with the range of every finite set. -/
+instance decidableIsStage : Decidable (F.IsStage S) :=
+  decidable_of_iff (F.IsConflictFree S ∧ ∀ T : Finset U, F.IsConflictFree T →
+    (∀ a ∈ S⊕_F, a ∈ (T : Set U)⊕_F) → ∀ a ∈ (T : Set U)⊕_F, a ∈ S⊕_F)
+    isStage_iff_forall_finset.symm
 
 end Decidable
 

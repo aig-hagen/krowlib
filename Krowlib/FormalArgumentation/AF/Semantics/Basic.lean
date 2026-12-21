@@ -7,6 +7,7 @@ module
 
 public import Krowlib.FormalArgumentation.AF.Semantics.Grounded
 public import Krowlib.FormalArgumentation.AF.Semantics.SemiStable
+public import Krowlib.FormalArgumentation.AF.Semantics.Stage
 
 /-!
 # Semantics as objects
@@ -20,8 +21,8 @@ Treating semantics as values lets acceptance and principles be stated once for a
   assigning to each framework `F` a set of subsets of `F.args`. `σ F` is the set of extensions of
   `F` under `σ`. van der Torre, Vesic (2018), Definition 2.3.
 * `AF.Semantics.admissible`, `AF.Semantics.complete`, `AF.Semantics.preferred`,
-  `AF.Semantics.grounded`, `AF.Semantics.stable`, `AF.Semantics.semiStable`: the library
-  semantics as `AF.Semantics U` values.
+  `AF.Semantics.grounded`, `AF.Semantics.stable`, `AF.Semantics.semiStable`,
+  `AF.Semantics.naive`, `AF.Semantics.stage`: the library semantics as `AF.Semantics U` values.
 
 ## Implementation notes
 
@@ -94,6 +95,16 @@ def semiStable : Semantics U where
   extensions F := {E | F.IsSemiStable E}
   subset_args _ _ h := h.isComplete.isAdmissible.isConflictFree.subset_args
 
+/-- Naive semantics as a `Semantics U`. -/
+def naive : Semantics U where
+  extensions F := {E | F.IsNaive E}
+  subset_args _ _ h := h.isConflictFree.subset_args
+
+/-- Stage semantics as a `Semantics U`. -/
+def stage : Semantics U where
+  extensions F := {E | F.IsStage E}
+  subset_args _ _ h := h.isConflictFree.subset_args
+
 /-- The extensions under admissible semantics are the admissible sets. -/
 @[simp] theorem mem_admissible : E ∈ admissible F ↔ F.IsAdmissible E := Iff.rfl
 /-- The extensions under complete semantics are the complete extensions. -/
@@ -106,5 +117,9 @@ def semiStable : Semantics U where
 @[simp] theorem mem_stable : E ∈ stable F ↔ F.IsStable E := Iff.rfl
 /-- The extensions under semi-stable semantics are the semi-stable extensions. -/
 @[simp] theorem mem_semiStable : E ∈ semiStable F ↔ F.IsSemiStable E := Iff.rfl
+/-- The extensions under naive semantics are the naive extensions. -/
+@[simp] theorem mem_naive : E ∈ naive F ↔ F.IsNaive E := Iff.rfl
+/-- The extensions under stage semantics are the stage extensions. -/
+@[simp] theorem mem_stage : E ∈ stage F ↔ F.IsStage E := Iff.rfl
 
 end AF.Semantics
