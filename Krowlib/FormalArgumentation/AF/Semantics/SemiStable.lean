@@ -6,6 +6,7 @@ Authors: Jonas Klein
 module
 
 public import Krowlib.FormalArgumentation.AF.Semantics.Stable
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Semi-stable extensions
@@ -25,10 +26,14 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Stable
 * `AF.IsStable.isSemiStable`: every stable extension is semi-stable. Caminada (2006), Theorem 1.
 * `AF.isSemiStable_iff_isStable`: if some stable extension exists, the semi-stable and the stable
   extensions coincide. Caminada (2006), Theorem 3.
+* `AF.exists_isSemiStable`: a semi-stable extension exists if there is no infinite sequence of
+  preferred extensions with strictly increasing ranges. Caminada, Verheij (2010), Theorem 1.
+* `AF.exists_isSemiStable_of_finite`: every finite framework has a semi-stable extension.
 
 ## References
 
 * M. Caminada, *Semi-stable semantics*, COMMA 2006.
+* M. Caminada, B. Verheij, *On the existence of semi-stable extensions*, BNAIC 2010.
 -/
 
 @[expose] public section
@@ -185,5 +190,49 @@ theorem isSemiStable_iff_isStable (h : ∃ S, F.IsStable S) :
   -- "⇐": stable extensions are semi-stable (Theorem 1).
   · intro hst
     exact hst.isSemiStable
+
+/-! ### Existence -/
+
+/-- If `F` does not have an infinite sequence of preferred extensions with strictly increasing
+ranges, then it has at least one semi-stable extension. Caminada, Verheij (2010), Theorem 1. -/
+theorem exists_isSemiStable
+    (hseq : ¬∃ Q : ℕ → Set U, (∀ n, F.IsPreferred (Q n)) ∧ StrictMono fun n ↦ (Q n)⊕_F) :
+    ∃ E, F.IsSemiStable E := by
+  -- Suppose there is no semi-stable extension; we construct a sequence contradicting `hseq`.
+  by_contra hno
+  apply hseq
+  -- For every preferred extension `P` there is a preferred extension `P'` with a larger range.
+  have hstep : ∀ P : {P // F.IsPreferred P}, ∃ P' : {P // F.IsPreferred P},
+      P.val⊕_F ⊂ P'.val⊕_F := by
+    rintro ⟨P, hP⟩
+    -- `P` is not semi-stable, so there is an admissible set `T` with a larger range.
+    obtain ⟨T, hT, hPT, hTP⟩ : ∃ T, F.IsAdmissible T ∧ P⊕_F ⊆ T⊕_F ∧ ¬T⊕_F ⊆ P⊕_F := by
+      by_contra h
+      push Not at h
+      exact hno ⟨P, isSemiStable_iff_maximalFor_isAdmissible.2 ⟨hP.isAdmissible, h⟩⟩
+    -- A preferred `P' ⊇ T` has at least the range of `T`, hence a larger range than `P`.
+    obtain ⟨P', hTP', hP'⟩ := hT.exists_isPreferred_superset
+    have hrange : T⊕_F ⊆ P'⊕_F := range_mono hTP'
+    exact ⟨⟨P', hP'⟩, hPT.trans hrange, fun h ↦ hTP (hrange.trans h)⟩
+  -- Repeating this step, starting with an arbitrary preferred extension, gives the sequence.
+  choose next hnext using hstep
+  obtain ⟨P, hP⟩ := F.exists_isPreferred
+  let Q : ℕ → {P // F.IsPreferred P} := fun n ↦ next^[n] ⟨P, hP⟩
+  refine ⟨fun n ↦ (Q n).val, fun n ↦ (Q n).property, strictMono_nat_of_lt_succ fun n ↦ ?_⟩
+  -- The range grows from each member to the next, since `Q (n + 1) = next (Q n)`.
+  simpa only [Q, Function.iterate_succ_apply'] using hnext (Q n)
+
+/-- Every finite framework has at least one semi-stable extension. -/
+theorem exists_isSemiStable_of_finite (hfin : F.args.Finite) : ∃ E, F.IsSemiStable E := by
+  -- By Theorem 1 it is enough that there is no infinite sequence with strictly increasing ranges.
+  apply exists_isSemiStable
+  rintro ⟨Q, hQ, hmono⟩
+  -- Preferred extensions are subsets of the finite set `F.args`, so there are finitely many.
+  have hpr : {E | F.IsPreferred E}.Finite :=
+    hfin.finite_subsets.subset fun _ hpr ↦ hpr.isAdmissible.isConflictFree.subset_args
+  -- The members of the sequence are pairwise different, since their ranges are.
+  have hinj : Function.Injective Q := fun m n h ↦ hmono.injective (by simp only [h])
+  -- So there would be infinitely many preferred extensions.
+  exact infinite_of_injective_forall_mem hinj hQ hpr
 
 end AF

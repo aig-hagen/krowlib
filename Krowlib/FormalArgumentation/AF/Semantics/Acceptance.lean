@@ -32,6 +32,8 @@ and belongs to every `σ`-extension of `F`.
   credulous admissible acceptance.
 * `AF.skepticallyAccepted_complete_iff_mem_grounded`: skeptical complete acceptance coincides with
   membership in the grounded extension.
+* `AF.skepticallyAccepted_semiStable_of_mem_grounded`: members of the grounded extension are
+  skeptically accepted under semi-stable semantics. Caminada (2006), Theorem 5(1).
 
 ## Implementation notes
 
@@ -39,6 +41,7 @@ If `σ F` is empty, every argument of `F` is skeptically accepted.
 
 ## References
 
+* M. Caminada, *Semi-stable semantics*, COMMA 2006.
 * W. Dvořák, P. E. Dunne, *Computational problems in formal argumentation and their
   complexity*, in: Handbook of Formal Argumentation, College Publications (2018).
 * P. M. Dung, *On the acceptability of arguments and its fundamental role in nonmonotonic
@@ -136,5 +139,14 @@ theorem skepticallyAccepted_complete_iff_mem_grounded {E : Set U} (hgr : F.IsGro
   · intro haE
     exact ⟨hgr.isComplete.isAdmissible.isConflictFree.subset_args haE,
       fun E' hE' ↦ hgr.subset_of_isComplete hE' haE⟩
+
+/-- If `a` is in the grounded extension, then `a` is in every semi-stable extension.
+Caminada (2006), Theorem 5(1). -/
+theorem skepticallyAccepted_semiStable_of_mem_grounded {E : Set U} (hgr : F.IsGrounded E)
+    (haE : a ∈ E) : F.SkepticallyAccepted Semantics.semiStable a := by
+  -- `a` is in every complete extension, since the grounded extension is a subset of each of them.
+  have hco := (skepticallyAccepted_complete_iff_mem_grounded hgr).2 haE
+  -- Each semi-stable extension is a complete extension.
+  exact ⟨hco.1, fun E' hss ↦ hco.2 E' hss.isComplete⟩
 
 end AF
