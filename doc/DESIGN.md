@@ -101,6 +101,9 @@ code token by token. `Krowlib/FormalArgumentation/AF/Basic.lean` (`range_mono`) 
   (restriction, reduct, expansion, union) return a structure of the same type, without subtypes.
 - **Computation:** `Prop`-valued definitions are primary. Concrete finite instances get decidable
   versions with bridging lemmas, so examples and counterexamples can be checked with `decide`.
+- **Negative results:** "`σ` does not satisfy `P`" is a theorem `<σ>_not_<P>` next to the positive
+  results, stated for a concrete finite universe `Fin n`. Its proof names the counterexample and
+  checks it with `decide`.
 - **Edge cases:** one documented convention per notion (e.g. skeptical acceptance when no
   extension exists); other variants as lemmas.
 - **Shared abstractions** across formalisms (a general notion of semantics, credulous and

@@ -5,6 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 
 /-!
@@ -96,24 +97,20 @@ theorem semiStable_reinstatement : (semiStable : Semantics U).Reinstatement :=
 
 /-! ### Admissible semantics -/
 
-/-- Admissible semantics does not satisfy CF-reinstatement: for a single unattacked argument `a`,
-the admissible set `∅` defends `a`, and `{a}` is conflict-free.
-
-The universe needs at least one element. -/
-theorem admissible_not_cfReinstatement [Nonempty U] :
-    ¬(admissible : Semantics U).CFReinstatement := by
-  obtain ⟨a⟩ := ‹Nonempty U›
-  -- The framework with the single argument `a` and no attacks.
-  let F : AF U := ⟨{a}, ∅, empty_subset _⟩
+/-- Admissible semantics does not satisfy CF-reinstatement: for a single unattacked argument `0`,
+the admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
+theorem admissible_not_cfReinstatement :
+    ¬(admissible : Semantics (Fin 1)).CFReinstatement := by
   intro h
-  -- `∅` defends `a` and `∅ ∪ {a}` is conflict-free, since there are no attacks.
-  have hcf : F.IsConflictFree (∅ ∪ {a}) := ⟨by simp [F], fun _ _ _ _ hab ↦ hab.elim⟩
-  -- CF-reinstatement yields the contradiction `a ∈ ∅`.
-  exact h F ∅ isAdmissible_empty a rfl ⟨fun _ hba ↦ hba.elim, hcf⟩
+  have hadm : (ofList 1 []).IsAdmissible ∅ := by decide
+  have hdef : (ofList 1 []).Defends ∅ 0 := by decide
+  have hcf : (ofList 1 []).IsConflictFree (∅ ∪ {0}) := by decide
+  -- CF-reinstatement yields the contradiction `0 ∈ ∅`.
+  exact h _ ∅ hadm 0 (mem_univ 0) ⟨hdef, hcf⟩
 
 /-- Admissible semantics does not satisfy reinstatement, since it does not satisfy
 CF-reinstatement. -/
-theorem admissible_not_reinstatement [Nonempty U] : ¬(admissible : Semantics U).Reinstatement :=
+theorem admissible_not_reinstatement : ¬(admissible : Semantics (Fin 1)).Reinstatement :=
   fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
 
 end AF.Semantics

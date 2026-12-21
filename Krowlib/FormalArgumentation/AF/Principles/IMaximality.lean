@@ -5,6 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 
 /-!
@@ -82,37 +83,20 @@ theorem semiStable_iMaximality : (semiStable : Semantics U).IMaximality :=
 
 /-! ### Complete and admissible semantics -/
 
-/-- Complete semantics does not satisfy I-maximality: for two arguments attacking each other, both
-`∅` and `{a}` are complete. van der Torre, Vesic (2018), Table 2.
+/-- Complete semantics does not satisfy I-maximality: in `0 ⇄ 1`, both `∅` and `{0}` are complete.
+van der Torre, Vesic (2018), Table 2.
 
-The papers give no counterexample. The universe needs two different elements `a` and `b`. -/
-theorem complete_not_iMaximality [Nontrivial U] : ¬(complete : Semantics U).IMaximality := by
-  obtain ⟨a, b, hab⟩ := exists_pair_ne U
-  -- The framework `a ⇄ b`.
-  let F : AF U := ⟨{a, b}, {(a, b), (b, a)}, by simp [insert_subset_iff]⟩
-  have hatt : ∀ x y, F.Attacks x y ↔ (x = a ∧ y = b) ∨ (x = b ∧ y = a) := by
-    simp [F, attacks_iff]
-  -- `∅` is complete: both arguments are attacked, so it defends neither.
-  have hempty : F.IsComplete ∅ := by
-    refine ⟨isAdmissible_empty, ?_⟩
-    rintro x (rfl | rfl) hdef
-    · simpa using hdef b (by simp [hatt])
-    · simpa using hdef a (by simp [hatt])
-  -- `{a}` is complete: `a` defends itself against `b`, and `b` is not defended against `a`.
-  have ha : F.IsComplete {a} := by
-    refine ⟨⟨⟨by simp [F], by simp [hatt, hab]⟩, ?_⟩, ?_⟩
-    · rintro _ rfl y hy
-      obtain rfl : y = b := by simpa [hatt, hab] using hy
-      exact ⟨_, rfl, by simp [hatt]⟩
-    · rintro x (rfl | rfl) hdef
-      · rfl
-      · simpa [hatt, hab] using hdef a (by simp [hatt])
+The papers give no counterexample. -/
+theorem complete_not_iMaximality : ¬(complete : Semantics (Fin 2)).IMaximality := by
   intro h
-  exact (singleton_nonempty a).ne_empty (h F ∅ hempty {a} ha (empty_subset _)).symm
+  have hempty : (ofList 2 [(0, 1), (1, 0)]).IsComplete ∅ := by decide
+  have hzero : (ofList 2 [(0, 1), (1, 0)]).IsComplete {0} := by decide
+  -- I-maximality yields the contradiction `∅ = {0}`.
+  exact (singleton_nonempty 0).ne_empty (h _ ∅ hempty {0} hzero (empty_subset _)).symm
 
 /-- Admissible semantics does not satisfy I-maximality: otherwise complete semantics would satisfy
 it too, since complete extensions are admissible. -/
-theorem admissible_not_iMaximality [Nontrivial U] : ¬(admissible : Semantics U).IMaximality :=
+theorem admissible_not_iMaximality : ¬(admissible : Semantics (Fin 2)).IMaximality :=
   fun h ↦ complete_not_iMaximality (h.of_subset fun _ _ hco ↦ hco.isAdmissible)
 
 end AF.Semantics

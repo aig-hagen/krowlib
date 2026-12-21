@@ -5,6 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 public import Krowlib.FormalArgumentation.AF.Semantics.Reduct
 
@@ -121,24 +122,19 @@ theorem stable_meaninglessReduct : (stable : Semantics U).MeaninglessReduct := b
   refine Subset.antisymm (fun E' hst' ↦ subset_empty_iff.1 (stable.subset_args ⊥ E' hst'))
     (singleton_subset_iff.2 ⟨isAdmissible_empty.isConflictFree, fun a ha ↦ ha.elim⟩)
 
-/-- Admissible semantics does not satisfy meaningless reduct: for a single unattacked argument `a`,
-`∅` is admissible, and its reduct still has the admissible set `{a}`.
-
-The universe needs at least one element. -/
-theorem admissible_not_meaninglessReduct [Nonempty U] :
-    ¬(admissible : Semantics U).MeaninglessReduct := by
-  obtain ⟨a⟩ := ‹Nonempty U›
-  -- The framework with the single argument `a` and no attacks.
-  let F : AF U := ⟨{a}, ∅, empty_subset _⟩
+/-- Admissible semantics does not satisfy meaningless reduct: for a single unattacked argument `0`,
+`∅` is admissible, and its reduct still has the admissible set `{0}`. -/
+theorem admissible_not_meaninglessReduct :
+    ¬(admissible : Semantics (Fin 1)).MeaninglessReduct := by
   intro h
-  -- `{a}` is admissible in `F`, since there are no attacks.
-  have ha : F.IsAdmissible {a} :=
-    ⟨⟨subset_rfl, fun _ _ _ _ hab ↦ hab.elim⟩, fun _ _ _ hba ↦ hba.elim⟩
-  -- `F ^ ∅ = F`, so meaningless reduct yields the contradiction `{a} = ∅`.
-  have hF : admissible F = {∅} := by simpa using h F ∅ isAdmissible_empty
-  have hmem : {a} ∈ admissible F := ha
-  rw [hF] at hmem
-  exact (singleton_nonempty a).ne_empty hmem
+  have hempty : (ofList 1 []).IsAdmissible ∅ := by decide
+  have hzero : {0} ∈ admissible (ofList 1 []) := by
+    rw [mem_admissible]
+    decide
+  -- `F ^ ∅ = F`, so meaningless reduct yields the contradiction `{0} = ∅`.
+  have hF : admissible (ofList 1 []) = {∅} := by simpa using h _ ∅ hempty
+  rw [hF] at hzero
+  exact (singleton_nonempty 0).ne_empty hzero
 
 /-! ### Semantics satisfying modularization -/
 
