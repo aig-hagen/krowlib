@@ -12,6 +12,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Grounded
 public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 public import Krowlib.FormalArgumentation.AF.Semantics.Acceptance
 public import Krowlib.FormalArgumentation.AF.Semantics.Reduct
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Principles.Admissibility
 public import Krowlib.FormalArgumentation.AF.Principles.Reinstatement
 public import Krowlib.FormalArgumentation.AF.Principles.IMaximality
