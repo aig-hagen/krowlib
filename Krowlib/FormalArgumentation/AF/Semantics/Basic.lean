@@ -6,7 +6,7 @@ Authors: Lars Bengel, Jonas Klein
 module
 
 public import Krowlib.FormalArgumentation.AF.Semantics.Grounded
-public import Krowlib.FormalArgumentation.AF.Semantics.Stable
+public import Krowlib.FormalArgumentation.AF.Semantics.SemiStable
 
 /-!
 # Semantics as objects
@@ -55,7 +55,8 @@ structure AF.Semantics (U : Type*) where
   /-- Extensions are sets of arguments of the framework. -/
   subset_args : ∀ F, ∀ E ∈ extensions F, E ⊆ F.args
 
-/-- `σ F` is the set of extensions of `F` under `σ`. -/
+/-- `σ F` is the set of extensions of `F` under `σ`. This instance is only notation: it lets us
+write `σ F` instead of `σ.extensions F`. -/
 instance {U : Type*} : CoeFun (AF.Semantics U) fun _ ↦ AF U → Set (Set U) :=
   ⟨AF.Semantics.extensions⟩
 

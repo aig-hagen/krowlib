@@ -5,7 +5,7 @@ Authors: Jonas Klein
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Semantics.Preferred
+public import Krowlib.FormalArgumentation.AF.Semantics.Stable
 
 /-!
 # Semi-stable extensions
@@ -22,9 +22,9 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Preferred
   Caminada (2006), Theorem 2.
 * `AF.isSemiStable_iff_maximalFor_isAdmissible`: semi-stable extensions are also the admissible sets
   with maximal range. Caminada (2006), Proposition 3.
-
-Caminada (2006), Theorem 1 (every stable extension is semi-stable) is `AF.IsStable.isSemiStable`
-in `Krowlib.FormalArgumentation.AF.Semantics.Stable`.
+* `AF.IsStable.isSemiStable`: every stable extension is semi-stable. Caminada (2006), Theorem 1.
+* `AF.isSemiStable_iff_isStable`: if some stable extension exists, the semi-stable and the stable
+  extensions coincide. Caminada (2006), Theorem 3.
 
 ## References
 
@@ -96,5 +96,94 @@ theorem isSemiStable_iff_maximalFor_isAdmissible :
     · exact haE
     · -- `b ∈ E` attacks `a`: a conflict inside `E ∪ {a}`.
       exact absurd hba (hadm.isConflictFree.not_attacks b (Or.inl hb) a (Or.inr rfl))
+
+/-! ### Relation to stable extensions -/
+
+/-- Every stable extension is a semi-stable extension. Caminada (2006), Theorem 1. -/
+theorem IsStable.isSemiStable (hst : F.IsStable E) : F.IsSemiStable E := by
+  -- Unfold the definition. The goal becomes: `E` is complete, and for every complete `E'`,
+  -- `E⊕ ⊆ E'⊕` implies `E'⊕ ⊆ E⊕`.
+  unfold IsSemiStable MaximalFor
+  constructor
+  -- Part 1: `E` is a complete extension.
+  · exact hst.isComplete
+  -- Part 2: the range of `E` is maximal.
+  · intro E' hco' _hsub
+    -- The assumption `_hsub : E⊕ ⊆ E'⊕` is not needed: the range of `E` is all of `F.args`,
+    -- so it contains the range of every complete extension.
+    rw [hst.range_eq_args]
+    show E'⊕_F ⊆ F.args
+    -- Take an arbitrary `a` in the range of `E'` and show that `a` is an argument.
+    intro a ha
+    -- The range of `E'` is `E' ∪ E'⁺`, so `a ∈ E'` or `a` is attacked by `E'`.
+    unfold AF.range at ha
+    rw [Set.mem_union] at ha
+    cases ha with
+    | inl haE' =>
+      -- Case `a ∈ E'`: `E'` is complete, hence conflict-free, hence a subset of `F.args`.
+      have hadm' : F.IsAdmissible E' := hco'.isAdmissible
+      have hcf' : F.IsConflictFree E' := hadm'.isConflictFree
+      have hsubArgs : E' ⊆ F.args := hcf'.subset_args
+      exact hsubArgs haE'
+    | inr haAtt =>
+      -- Case `a ∈ E'⁺`: some `b ∈ E'` attacks `a`.
+      -- (`AF.mem_attacked` is the lemma from `Krowlib.FormalArgumentation.AF.Basic`,
+      -- not the field of `IsStable`.)
+      rw [AF.mem_attacked] at haAtt
+      obtain ⟨b, hbE', hba⟩ := haAtt
+      -- `b` attacks `a` means `(b, a) ∈ F.att`.
+      have hatt : (b, a) ∈ F.att := hba
+      -- Attacks only hold between arguments: `F.att ⊆ F.args ×ˢ F.args`.
+      have hpair : (b, a) ∈ F.args ×ˢ F.args := F.att_subset hatt
+      -- The second component of the pair is `a`.
+      exact hpair.2
+
+/-- If `F` has at least one stable extension, then the semi-stable extensions of `F` are exactly
+its stable extensions. Caminada (2006), Theorem 3. -/
+theorem isSemiStable_iff_isStable (h : ∃ S, F.IsStable S) :
+    F.IsSemiStable E ↔ F.IsStable E := by
+  constructor
+  -- "⇒": semi-stable extensions are stable, using the given stable extension `S`.
+  · intro hss
+    obtain ⟨S, hS⟩ := h
+    -- Unfold semi-stability: `E` is complete, and its range is maximal among complete extensions.
+    unfold IsSemiStable MaximalFor at hss
+    obtain ⟨hco, hmax⟩ := hss
+    -- `E` is conflict-free, since it is complete.
+    have hadm : F.IsAdmissible E := hco.isAdmissible
+    have hcf : F.IsConflictFree E := hadm.isConflictFree
+    -- The stable extension `S` is complete, and its range is the set of all arguments.
+    have hcoS : F.IsComplete S := hS.isComplete
+    have hrangeS : S⊕_F = F.args := hS.range_eq_args
+    -- The range of `E` is contained in the range of `S`, because the latter is all of `F.args`.
+    have hES : E⊕_F ⊆ S⊕_F := by
+      rw [hrangeS]
+      exact range_subset_args hcf.subset_args
+    -- By maximality of the range of `E`, also the range of `S` is contained in the range of `E`.
+    have hSE : S⊕_F ⊆ E⊕_F := hmax hcoS hES
+    -- So every argument lies in the range of `E`.
+    have hargs : F.args ⊆ E⊕_F := by
+      rw [← hrangeS]
+      exact hSE
+    -- Now we show that `E` is stable.
+    constructor
+    -- Part 1: `E` is conflict-free.
+    · exact hcf
+    -- Part 2: `E` attacks every argument outside `E`.
+    · intro a ha haE
+      -- `a` is an argument, so it lies in the range `E ∪ E⁺` of `E`.
+      have haRange : a ∈ E⊕_F := hargs ha
+      unfold AF.range at haRange
+      rw [Set.mem_union] at haRange
+      cases haRange with
+      | inl haE' =>
+        -- Case `a ∈ E`: impossible, since `a ∉ E`.
+        exact absurd haE' haE
+      | inr haAtt =>
+        -- Case `a ∈ E⁺`: this is what we want.
+        exact haAtt
+  -- "⇐": stable extensions are semi-stable (Theorem 1).
+  · intro hst
+    exact hst.isSemiStable
 
 end AF
