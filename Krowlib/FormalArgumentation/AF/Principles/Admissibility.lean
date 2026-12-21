@@ -5,6 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 
 /-!
@@ -32,6 +33,8 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
   extensions.
 * Complete, grounded, preferred, stable and semi-stable semantics satisfy admissibility, hence also
   conflict-freeness and defence. van der Torre, Vesic (2018), Table 1.
+* Naive and stage semantics satisfy conflict-freeness, but neither defence nor admissibility.
+  van der Torre, Vesic (2018), Table 1.
 
 ## Implementation notes
 
@@ -118,5 +121,41 @@ theorem stable_admissibility : (stable : Semantics U).Admissibility :=
 /-- Semi-stable semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem semiStable_admissibility : (semiStable : Semantics U).Admissibility :=
   complete_admissibility.of_subset fun _ _ hss ↦ hss.isComplete
+
+/-! ### Naive and stage semantics -/
+
+/-- Naive semantics satisfies conflict-freeness. -/
+theorem naive_conflictFreeness : (naive : Semantics U).ConflictFreeness :=
+  -- Naive extensions are conflict-free by definition.
+  fun _ _ hna ↦ hna.isConflictFree
+
+/-- Stage semantics satisfies conflict-freeness. -/
+theorem stage_conflictFreeness : (stage : Semantics U).ConflictFreeness :=
+  -- Stage extensions are conflict-free by definition.
+  fun _ _ hstg ↦ hstg.isConflictFree
+
+/-- Stage semantics does not satisfy defence: in the cycle `0 → 1 → 2 → 0`, `{0}` is a stage
+extension, but it does not defend `0` against `2`.
+van der Torre, Vesic (2018), Table 1 and Figure 1. -/
+theorem stage_not_defence : ¬(stage : Semantics (Fin 3)).Defence := by
+  intro h
+  have hstg : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsStage {0} := by decide
+  have hdef : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).Defends {0} 0 := by decide
+  exact hdef (h _ {0} hstg 0 rfl)
+
+/-- Naive semantics does not satisfy defence: otherwise stage semantics would satisfy it too, since
+stage extensions are naive. van der Torre, Vesic (2018), Table 1. -/
+theorem naive_not_defence : ¬(naive : Semantics (Fin 3)).Defence :=
+  fun h ↦ stage_not_defence fun F E hstg ↦ h F E hstg.isNaive
+
+/-- Stage semantics does not satisfy admissibility, since it does not satisfy defence.
+van der Torre, Vesic (2018), Table 1. -/
+theorem stage_not_admissibility : ¬(stage : Semantics (Fin 3)).Admissibility :=
+  fun h ↦ stage_not_defence h.defence
+
+/-- Naive semantics does not satisfy admissibility, since it does not satisfy defence.
+van der Torre, Vesic (2018), Table 1. -/
+theorem naive_not_admissibility : ¬(naive : Semantics (Fin 3)).Admissibility :=
+  fun h ↦ naive_not_defence h.defence
 
 end AF.Semantics

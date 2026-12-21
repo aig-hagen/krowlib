@@ -22,7 +22,8 @@ The extensions of a framework depend only on its attacks, not on the names of it
 
 * `AF.IsIsomorphism.isAdmissible_image_iff`, `AF.IsIsomorphism.isComplete_image_iff`,
   `AF.IsIsomorphism.isGrounded_image_iff`, `AF.IsIsomorphism.isPreferred_image_iff`,
-  `AF.IsIsomorphism.isStable_image_iff`, `AF.IsIsomorphism.isSemiStable_image_iff`: for an
+  `AF.IsIsomorphism.isStable_image_iff`, `AF.IsIsomorphism.isSemiStable_image_iff`,
+  `AF.IsIsomorphism.isNaive_image_iff`, `AF.IsIsomorphism.isStage_image_iff`: for an
   isomorphism `m` from `F` to `G`, the image `m '' S` is an extension of `G` iff `S` is an extension
   of `F`. Here `F` and `G` may live in different universes.
 * `AF.Semantics.languageIndependence_of_image_iff`: it suffices that `m '' S` is an extension of `G`
@@ -170,6 +171,41 @@ theorem isSemiStable_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     exact image_mono (hss.2 ((hm.isComplete_image_iff hTargs).1 hT)
       ((hm.image_subset_image_iff (range_subset_args hS) (range_subset_args hTargs)).1 hST))
 
+/-! ### Naive and stage extensions -/
+
+/-- `m '' S` is naive in `G` iff `S` is naive in `F`. -/
+theorem isNaive_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
+    G.IsNaive (m '' S) ↔ F.IsNaive S := by
+  constructor
+  · -- "⇒": the image of a conflict-free `T ⊇ S` is conflict-free, so it is contained in `m '' S`.
+    refine fun hna ↦ ⟨(hm.isConflictFree_image_iff hS).1 hna.isConflictFree, fun T hT hST ↦ ?_⟩
+    exact (hm.image_subset_image_iff hT.subset_args hS).1
+      (hna.le_of_ge ((hm.isConflictFree_image_iff hT.subset_args).2 hT) (image_mono hST))
+  · -- "⇐": a conflict-free set `T ⊇ m '' S` is itself the image of a conflict-free set.
+    refine fun hna ↦ ⟨(hm.isConflictFree_image_iff hS).2 hna.isConflictFree, fun T hT hST ↦ ?_⟩
+    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.subset_args
+    exact image_mono (hna.le_of_ge ((hm.isConflictFree_image_iff hTargs).1 hT)
+      ((hm.image_subset_image_iff hS hTargs).1 hST))
+
+/-- `m '' S` is a stage extension of `G` iff `S` is a stage extension of `F`. -/
+theorem isStage_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
+    G.IsStage (m '' S) ↔ F.IsStage S := by
+  constructor
+  · -- "⇒": let `T` be conflict-free with a larger range. The range of its image is the image of its
+    -- range, so it is contained in the range of `m '' S`.
+    refine fun hstg ↦ ⟨(hm.isConflictFree_image_iff hS).1 hstg.isConflictFree, fun T hT hST ↦ ?_⟩
+    have hTargs := hT.subset_args
+    have hTS := hstg.2 ((hm.isConflictFree_image_iff hTargs).2 hT)
+      (by rw [hm.range_image hS, hm.range_image hTargs]; exact image_mono hST)
+    rw [hm.range_image hS, hm.range_image hTargs] at hTS
+    exact (hm.image_subset_image_iff (range_subset_args hTargs) (range_subset_args hS)).1 hTS
+  · -- "⇐": every conflict-free set of `G` is the image of a conflict-free set of `F`.
+    refine fun hstg ↦ ⟨(hm.isConflictFree_image_iff hS).2 hstg.isConflictFree, fun T hT hST ↦ ?_⟩
+    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.subset_args
+    rw [hm.range_image hS, hm.range_image hTargs] at hST ⊢
+    exact image_mono (hstg.2 ((hm.isConflictFree_image_iff hTargs).1 hT)
+      ((hm.image_subset_image_iff (range_subset_args hS) (range_subset_args hTargs)).1 hST))
+
 end AF.IsIsomorphism
 
 namespace AF.Semantics
@@ -218,5 +254,13 @@ theorem stable_languageIndependence : (stable : Semantics U).LanguageIndependenc
 /-- Semi-stable semantics satisfies language independence. -/
 theorem semiStable_languageIndependence : (semiStable : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isSemiStable_image_iff hS
+
+/-- Naive semantics satisfies language independence. -/
+theorem naive_languageIndependence : (naive : Semantics U).LanguageIndependence :=
+  languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isNaive_image_iff hS
+
+/-- Stage semantics satisfies language independence. -/
+theorem stage_languageIndependence : (stage : Semantics U).LanguageIndependence :=
+  languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isStage_image_iff hS
 
 end AF.Semantics

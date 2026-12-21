@@ -8,6 +8,7 @@ module
 public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 public import Krowlib.FormalArgumentation.AF.Semantics.Reduct
+import Mathlib.Tactic.FinCases
 
 /-!
 # The modularization and meaningless reduct principles
@@ -32,6 +33,8 @@ to accept.
   Baumann, Brewka, Ulbricht (2022), Propositions 6.2 and 6.4.
 * Preferred, grounded and stable semantics satisfy meaningless reduct.
   Baumann, Brewka, Ulbricht (2022), Proposition 6.7.
+* `AF.Semantics.naive_not_modularization`: naive semantics does not satisfy modularization.
+  Baumann, Brewka, Ulbricht (2022), Example 6.5.
 * `AF.Semantics.admissible_not_meaninglessReduct`: admissible semantics does not satisfy meaningless
   reduct. So modularization does not imply meaningless reduct.
 
@@ -171,5 +174,24 @@ theorem grounded_modularization : (grounded : Semantics U).Modularization :=
 Baumann, Brewka, Ulbricht (2020), Proposition 3.4. -/
 theorem stable_modularization : (stable : Semantics U).Modularization :=
   stable_meaninglessReduct.modularization
+
+/-! ### Naive semantics -/
+
+/-- Naive semantics does not satisfy modularization: in the cycle `0 → 1 → 2 → 0`, `{0}` is naive
+and `{2}` is naive in the `{0}`-reduct, but `2` attacks `0`.
+Baumann, Brewka, Ulbricht (2022), Example 6.5, with the arguments `a₁, a₂, a₃` numbered
+`0, 1, 2`. -/
+theorem naive_not_modularization : ¬(naive : Semantics (Fin 3)).Modularization := by
+  intro h
+  have hzero : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive {0} := by decide
+  -- The only argument of the reduct is `2`, which does not attack itself.
+  have hargs : (ofList 3 [(0, 1), (1, 2), (2, 0)] ^ ({0} : Set (Fin 3))).args = {2} := by
+    ext x
+    fin_cases x <;> simp
+  have htwo : (ofList 3 [(0, 1), (1, 2), (2, 0)] ^ ({0} : Set (Fin 3))).IsNaive {2} :=
+    ⟨⟨hargs.ge, by simp⟩, fun T hT _ ↦ hT.subset_args.trans hargs.le⟩
+  -- Modularization yields that `{0, 2}` is naive, but it is not conflict-free.
+  have hunion : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ({0} ∪ {2}) := h _ {0} hzero {2} htwo
+  exact absurd hunion (by decide)
 
 end AF.Semantics

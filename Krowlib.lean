@@ -17,6 +17,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Reduct
 public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Principles.Admissibility
 public import Krowlib.FormalArgumentation.AF.Principles.Reinstatement
+public import Krowlib.FormalArgumentation.AF.Principles.Naivety
 public import Krowlib.FormalArgumentation.AF.Principles.IMaximality
 public import Krowlib.FormalArgumentation.AF.Principles.LanguageIndependence
 public import Krowlib.FormalArgumentation.AF.Principles.Modularization

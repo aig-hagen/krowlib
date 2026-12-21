@@ -28,6 +28,8 @@ Reinstatement is the counterpart of defence: an extension contains every argumen
   extensions.
 * Complete, grounded, preferred, stable and semi-stable semantics satisfy reinstatement, hence also
   CF-reinstatement. van der Torre, Vesic (2018), Table 1.
+* Naive and stage semantics satisfy CF-reinstatement, but not reinstatement. So CF-reinstatement
+  does not imply reinstatement. van der Torre, Vesic (2018), Table 1.
 * `AF.Semantics.admissible_not_cfReinstatement`, `AF.Semantics.admissible_not_reinstatement`:
   admissible semantics satisfies neither principle.
 
@@ -112,5 +114,33 @@ theorem admissible_not_cfReinstatement :
 CF-reinstatement. -/
 theorem admissible_not_reinstatement : ¬(admissible : Semantics (Fin 1)).Reinstatement :=
   fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
+
+/-! ### Naive and stage semantics -/
+
+/-- Naive semantics satisfies CF-reinstatement. van der Torre, Vesic (2018), Table 1. -/
+theorem naive_cfReinstatement : (naive : Semantics U).CFReinstatement :=
+  -- `E ∪ {a}` is conflict-free and contains `E`, so it is contained in `E` by maximality.
+  fun _ _ hna _ _ ⟨_, hcf⟩ ↦ hna.le_of_ge hcf subset_union_left (Or.inr rfl)
+
+/-- Stage semantics satisfies CF-reinstatement, since stage extensions are naive.
+van der Torre, Vesic (2018), Table 1. -/
+theorem stage_cfReinstatement : (stage : Semantics U).CFReinstatement :=
+  fun F E hstg ↦ naive_cfReinstatement F E hstg.isNaive
+
+/-- Stage semantics does not satisfy reinstatement: in the cycle `0 → 1 → 2 → 0`, `{0}` is a stage
+extension and defends `2` against `1`, but does not contain `2`.
+van der Torre, Vesic (2018), Table 1 and Figure 1. -/
+theorem stage_not_reinstatement : ¬(stage : Semantics (Fin 3)).Reinstatement := by
+  intro h
+  have hstg : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsStage {0} := by decide
+  have hdef : (ofList 3 [(0, 1), (1, 2), (2, 0)]).Defends {0} 2 := by decide
+  -- Reinstatement yields the contradiction `2 ∈ {0}`.
+  have hmem : (2 : Fin 3) ∈ ({0} : Set (Fin 3)) := h _ {0} hstg 2 (mem_univ 2) hdef
+  simp at hmem
+
+/-- Naive semantics does not satisfy reinstatement: otherwise stage semantics would satisfy it too,
+since stage extensions are naive. van der Torre, Vesic (2018), Table 1. -/
+theorem naive_not_reinstatement : ¬(naive : Semantics (Fin 3)).Reinstatement :=
+  fun h ↦ stage_not_reinstatement (h.of_subset fun _ _ hstg ↦ hstg.isNaive)
 
 end AF.Semantics

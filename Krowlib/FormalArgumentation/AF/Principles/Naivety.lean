@@ -1,0 +1,104 @@
+/-
+Copyright (c) 2026 The krowlib Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lars Bengel
+-/
+module
+
+public import Krowlib.FormalArgumentation.AF.Decidable
+public import Krowlib.FormalArgumentation.AF.Semantics.Basic
+
+/-!
+# The naivety principle
+
+## Main definitions
+
+* `AF.Semantics.Naivety σ`: every extension is a naive extension.
+  van der Torre, Vesic (2018), Principle 6.
+
+## Main results
+
+* `AF.Semantics.Naivety.of_subset`: naivety carries over to every semantics with fewer extensions.
+* Naive, stage and stable semantics satisfy naivety. van der Torre, Vesic (2018), Table 1.
+* Grounded, semi-stable, preferred, complete and admissible semantics do not satisfy naivety.
+  van der Torre, Vesic (2018), Table 1, except for admissible semantics.
+
+## References
+
+* L. van der Torre, S. Vesic, *The principle-based approach to abstract argumentation semantics*,
+  in: Handbook of Formal Argumentation, College Publications (2018).
+-/
+
+@[expose] public section
+
+open Set
+
+namespace AF.Semantics
+
+variable {U : Type*} (σ : Semantics U)
+
+/-! ### Definition -/
+
+/-- `σ` satisfies the naivety principle: every extension is a naive extension, i.e. a maximal
+conflict-free set. van der Torre, Vesic (2018), Principle 6. -/
+def Naivety : Prop := ∀ F, ∀ E ∈ σ F, F.IsNaive E
+
+variable {σ}
+
+/-! ### Semantics satisfying naivety -/
+
+/-- If every `σ`-extension is a `τ`-extension and `τ` satisfies naivety, then so does `σ`. -/
+theorem Naivety.of_subset {τ : Semantics U} (hτ : τ.Naivety) (h : ∀ F, σ F ⊆ τ F) : σ.Naivety :=
+  fun F E hE ↦ hτ F E (h F hE)
+
+/-- Naive semantics satisfies naivety. van der Torre, Vesic (2018), Table 1. -/
+theorem naive_naivety : (naive : Semantics U).Naivety :=
+  -- Holds by definition.
+  fun _ _ hna ↦ hna
+
+/-- Stage semantics satisfies naivety. van der Torre, Vesic (2018), Table 1. -/
+theorem stage_naivety : (stage : Semantics U).Naivety :=
+  naive_naivety.of_subset fun _ _ hstg ↦ hstg.isNaive
+
+/-- Stable semantics satisfies naivety. van der Torre, Vesic (2018), Table 1. -/
+theorem stable_naivety : (stable : Semantics U).Naivety :=
+  stage_naivety.of_subset fun _ _ hst ↦ hst.isStage
+
+/-! ### Semantics not satisfying naivety -/
+
+/-- Grounded semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the grounded
+extension, but it is not naive. van der Torre, Vesic (2018), Table 1.
+
+The paper gives no counterexample. -/
+theorem grounded_not_naivety : ¬(grounded : Semantics (Fin 3)).Naivety := by
+  intro h
+  have hgr : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsGrounded ∅ := by decide
+  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  exact hna (h _ ∅ hgr)
+
+/-- Semi-stable semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is a
+semi-stable extension, but it is not naive. van der Torre, Vesic (2018), Table 1.
+
+The paper gives no counterexample. -/
+theorem semiStable_not_naivety : ¬(semiStable : Semantics (Fin 3)).Naivety := by
+  intro h
+  have hss : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsSemiStable ∅ := by decide
+  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  exact hna (h _ ∅ hss)
+
+/-- Preferred semantics does not satisfy naivety: otherwise semi-stable semantics would satisfy it
+too. van der Torre, Vesic (2018), Table 1. -/
+theorem preferred_not_naivety : ¬(preferred : Semantics (Fin 3)).Naivety :=
+  fun h ↦ semiStable_not_naivety (h.of_subset fun _ _ hss ↦ hss.isPreferred)
+
+/-- Complete semantics does not satisfy naivety: otherwise preferred semantics would satisfy it too.
+van der Torre, Vesic (2018), Table 1. -/
+theorem complete_not_naivety : ¬(complete : Semantics (Fin 3)).Naivety :=
+  fun h ↦ preferred_not_naivety (h.of_subset fun _ _ hpr ↦ hpr.isComplete)
+
+/-- Admissible semantics does not satisfy naivety: otherwise complete semantics would satisfy it
+too. -/
+theorem admissible_not_naivety : ¬(admissible : Semantics (Fin 3)).Naivety :=
+  fun h ↦ complete_not_naivety (h.of_subset fun _ _ hco ↦ hco.isAdmissible)
+
+end AF.Semantics

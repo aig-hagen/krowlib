@@ -22,7 +22,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
   satisfies I-maximality.
 * `AF.Semantics.IMaximality.of_subset`: I-maximality carries over to every semantics with fewer
   extensions.
-* Grounded, preferred, stable and semi-stable semantics satisfy I-maximality.
+* Grounded, preferred, stable, semi-stable, naive and stage semantics satisfy I-maximality.
   van der Torre, Vesic (2018), Table 2.
 * `AF.Semantics.complete_not_iMaximality`: complete semantics does not satisfy I-maximality.
   van der Torre, Vesic (2018), Table 2.
@@ -80,6 +80,15 @@ theorem stable_iMaximality : (stable : Semantics U).IMaximality :=
 /-- Semi-stable semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
 theorem semiStable_iMaximality : (semiStable : Semantics U).IMaximality :=
   preferred_iMaximality.of_subset fun _ _ hss ↦ hss.isPreferred
+
+/-- Naive semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
+theorem naive_iMaximality : (naive : Semantics U).IMaximality :=
+  -- Naive extensions are maximal conflict-free sets, so none is a proper subset of another one.
+  fun _ _ hE₁ _ hE₂ hsub ↦ hsub.antisymm (hE₁.le_of_ge (IsNaive.isConflictFree hE₂) hsub)
+
+/-- Stage semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
+theorem stage_iMaximality : (stage : Semantics U).IMaximality :=
+  naive_iMaximality.of_subset fun _ _ hstg ↦ hstg.isNaive
 
 /-! ### Complete and admissible semantics -/
 
