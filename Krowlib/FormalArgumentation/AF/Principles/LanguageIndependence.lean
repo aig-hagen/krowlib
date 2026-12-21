@@ -23,9 +23,10 @@ The extensions of a framework depend only on its attacks, not on the names of it
 * `AF.IsIsomorphism.isAdmissible_image_iff`, `AF.IsIsomorphism.isComplete_image_iff`,
   `AF.IsIsomorphism.isGrounded_image_iff`, `AF.IsIsomorphism.isPreferred_image_iff`,
   `AF.IsIsomorphism.isStable_image_iff`, `AF.IsIsomorphism.isSemiStable_image_iff`,
-  `AF.IsIsomorphism.isNaive_image_iff`, `AF.IsIsomorphism.isStage_image_iff`: for an
-  isomorphism `m` from `F` to `G`, the image `m '' S` is an extension of `G` iff `S` is an extension
-  of `F`. Here `F` and `G` may live in different universes.
+  `AF.IsIsomorphism.isNaive_image_iff`, `AF.IsIsomorphism.isStage_image_iff`,
+  `AF.IsIsomorphism.isIdeal_image_iff`, `AF.IsIsomorphism.isEager_image_iff`: for an isomorphism `m`
+  from `F` to `G`, the image `m '' S` is an extension of `G` iff `S` is an extension of `F`.
+  Here `F` and `G` may live in different universes.
 * `AF.Semantics.languageIndependence_of_image_iff`: it suffices that `m '' S` is an extension of `G`
   iff `S` is an extension of `F`, for every isomorphism `m` from `F` to `G`.
 * All widely used semantics satisfy language independence.
@@ -206,6 +207,57 @@ theorem isStage_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     exact image_mono (hstg.2 ((hm.isConflictFree_image_iff hTargs).1 hT)
       ((hm.image_subset_image_iff (range_subset_args hS) (range_subset_args hTargs)).1 hST))
 
+/-! ### Ideal and eager extensions -/
+
+/-- Let `C` and `D` be families of sets of arguments of `F` and `G` that correspond to each other
+under `m`. Then `m '' S` is a maximal admissible set of `G` contained in every member of `D` iff `S`
+is a maximal admissible set of `F` contained in every member of `C`. This is used for ideal and
+eager extensions. -/
+theorem maximal_forall_subset_image_iff (hm : IsIsomorphism m F G) {C : Set (Set U)}
+    {D : Set (Set V)} (hC : ∀ P ∈ C, P ⊆ F.args) (hD : ∀ P ∈ D, P ⊆ G.args)
+    (hCD : ∀ P ⊆ F.args, m '' P ∈ D ↔ P ∈ C) (hS : S ⊆ F.args) :
+    Maximal (fun T ↦ G.IsAdmissible T ∧ ∀ P ∈ D, T ⊆ P) (m '' S) ↔
+      Maximal (fun T ↦ F.IsAdmissible T ∧ ∀ P ∈ C, T ⊆ P) S := by
+  -- `m` preserves and reflects the property of which `S` is maximal.
+  have hiff : ∀ T ⊆ F.args, (G.IsAdmissible (m '' T) ∧ ∀ P ∈ D, m '' T ⊆ P) ↔
+      (F.IsAdmissible T ∧ ∀ P ∈ C, T ⊆ P) := by
+    refine fun T hT ↦ and_congr (hm.isAdmissible_image_iff hT) ⟨fun h P hP ↦ ?_, fun h P hP ↦ ?_⟩
+    · -- "⇒": the image of `P ∈ C` belongs to `D`, so it contains `m '' T`.
+      exact (hm.image_subset_image_iff hT (hC P hP)).1 (h _ ((hCD P (hC P hP)).2 hP))
+    · -- "⇐": every `P ∈ D` is the image of a member of `C`, which contains `T`.
+      obtain ⟨P, hPargs, rfl⟩ := hm.exists_image_eq (hD P hP)
+      exact image_mono (h P ((hCD P hPargs).1 hP))
+  constructor
+  · -- "⇒": the image of a set `T ⊇ S` with the property has it too, so it is contained in `m '' S`.
+    refine fun hmax ↦ ⟨(hiff S hS).1 hmax.prop, fun T hT hST ↦ ?_⟩
+    have hTargs := hT.1.isConflictFree.subset_args
+    exact (hm.image_subset_image_iff hTargs hS).1
+      (hmax.le_of_ge ((hiff T hTargs).2 hT) (image_mono hST))
+  · -- "⇐": a set `T ⊇ m '' S` with the property is itself the image of a set with the property.
+    refine fun hmax ↦ ⟨(hiff S hS).2 hmax.prop, fun T hT hST ↦ ?_⟩
+    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.1.isConflictFree.subset_args
+    exact image_mono (hmax.le_of_ge ((hiff T hTargs).1 hT)
+      ((hm.image_subset_image_iff hS hTargs).1 hST))
+
+/-- `m '' S` is the ideal extension of `G` iff `S` is the ideal extension of `F`. -/
+theorem isIdeal_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
+    G.IsIdeal (m '' S) ↔ F.IsIdeal S := by
+  -- Take the families of all preferred extensions, which correspond to each other under `m`.
+  exact hm.maximal_forall_subset_image_iff (C := {P | F.IsPreferred P}) (D := {P | G.IsPreferred P})
+    (fun _ hpr ↦ hpr.isAdmissible.isConflictFree.subset_args)
+    (fun _ hpr ↦ hpr.isAdmissible.isConflictFree.subset_args)
+    (fun _ hP ↦ hm.isPreferred_image_iff hP) hS
+
+/-- `m '' S` is an eager extension of `G` iff `S` is an eager extension of `F`. -/
+theorem isEager_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
+    G.IsEager (m '' S) ↔ F.IsEager S := by
+  -- Take the families of all semi-stable extensions, which correspond to each other under `m`.
+  exact hm.maximal_forall_subset_image_iff (C := {P | F.IsSemiStable P})
+    (D := {P | G.IsSemiStable P})
+    (fun _ hss ↦ hss.isComplete.isAdmissible.isConflictFree.subset_args)
+    (fun _ hss ↦ hss.isComplete.isAdmissible.isConflictFree.subset_args)
+    (fun _ hP ↦ hm.isSemiStable_image_iff hP) hS
+
 end AF.IsIsomorphism
 
 namespace AF.Semantics
@@ -262,5 +314,13 @@ theorem naive_languageIndependence : (naive : Semantics U).LanguageIndependence 
 /-- Stage semantics satisfies language independence. -/
 theorem stage_languageIndependence : (stage : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isStage_image_iff hS
+
+/-- Ideal semantics satisfies language independence. -/
+theorem ideal_languageIndependence : (ideal : Semantics U).LanguageIndependence :=
+  languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isIdeal_image_iff hS
+
+/-- Eager semantics satisfies language independence. -/
+theorem eager_languageIndependence : (eager : Semantics U).LanguageIndependence :=
+  languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isEager_image_iff hS
 
 end AF.Semantics

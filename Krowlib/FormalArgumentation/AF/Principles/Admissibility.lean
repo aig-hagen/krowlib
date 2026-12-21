@@ -31,8 +31,9 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
   defence.
 * `AF.Semantics.Admissibility.of_subset`: admissibility carries over to every semantics with fewer
   extensions.
-* Complete, grounded, preferred, stable and semi-stable semantics satisfy admissibility, hence also
-  conflict-freeness and defence. Baroni, Giacomin (2007), Table 1.
+* Complete, grounded, preferred, stable, semi-stable, ideal and eager semantics satisfy
+  admissibility, hence also conflict-freeness and defence. Baroni, Giacomin (2007), Table 1; for
+  eager semantics van der Torre, Vesic (2018), Table 1.
 * Naive and stage semantics satisfy conflict-freeness, but neither defence nor admissibility.
   van der Torre, Vesic (2018), Table 1.
 
@@ -121,6 +122,14 @@ theorem stable_admissibility : (stable : Semantics U).Admissibility :=
 /-- Semi-stable semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem semiStable_admissibility : (semiStable : Semantics U).Admissibility :=
   complete_admissibility.of_subset fun _ _ hss ↦ hss.isComplete
+
+/-- Ideal semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
+theorem ideal_admissibility : (ideal : Semantics U).Admissibility :=
+  complete_admissibility.of_subset fun _ _ hid ↦ hid.isComplete
+
+/-- Eager semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
+theorem eager_admissibility : (eager : Semantics U).Admissibility :=
+  complete_admissibility.of_subset fun _ _ hea ↦ hea.isComplete
 
 /-! ### Naive and stage semantics -/
 

@@ -26,8 +26,9 @@ Reinstatement is the counterpart of defence: an extension contains every argumen
   van der Torre, Vesic (2018), Observation 5.
 * `AF.Semantics.Reinstatement.of_subset`: reinstatement carries over to every semantics with fewer
   extensions.
-* Complete, grounded, preferred, stable and semi-stable semantics satisfy reinstatement, hence also
-  CF-reinstatement. Baroni, Giacomin (2007), Table 1.
+* Complete, grounded, preferred, stable, semi-stable, ideal and eager semantics satisfy
+  reinstatement, hence also CF-reinstatement. Baroni, Giacomin (2007), Table 1; for ideal
+  semantics Proposition 48; for eager semantics van der Torre, Vesic (2018), Table 1.
 * Naive and stage semantics satisfy CF-reinstatement, but not reinstatement. So CF-reinstatement
   does not imply reinstatement. van der Torre, Vesic (2018), Table 1.
 * `AF.Semantics.admissible_not_cfReinstatement`, `AF.Semantics.admissible_not_reinstatement`:
@@ -96,6 +97,14 @@ theorem stable_reinstatement : (stable : Semantics U).Reinstatement :=
 /-- Semi-stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem semiStable_reinstatement : (semiStable : Semantics U).Reinstatement :=
   complete_reinstatement.of_subset fun _ _ hss ↦ hss.isComplete
+
+/-- Ideal semantics satisfies reinstatement. Baroni, Giacomin (2007), Proposition 48. -/
+theorem ideal_reinstatement : (ideal : Semantics U).Reinstatement :=
+  complete_reinstatement.of_subset fun _ _ hid ↦ hid.isComplete
+
+/-- Eager semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+theorem eager_reinstatement : (eager : Semantics U).Reinstatement :=
+  complete_reinstatement.of_subset fun _ _ hea ↦ hea.isComplete
 
 /-! ### Admissible semantics -/
 

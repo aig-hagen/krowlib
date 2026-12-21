@@ -22,9 +22,9 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
   satisfies I-maximality.
 * `AF.Semantics.IMaximality.of_subset`: I-maximality carries over to every semantics with fewer
   extensions.
-* Grounded, preferred, stable, semi-stable, naive and stage semantics satisfy I-maximality.
-  Baroni, Giacomin (2007), Table 1; for naive and stage semantics van der Torre, Vesic (2018),
-  Table 2.
+* Grounded, preferred, stable, semi-stable, naive, stage, ideal and eager semantics satisfy
+  I-maximality. Baroni, Giacomin (2007), Table 1; for naive, stage and eager semantics
+  van der Torre, Vesic (2018), Table 2.
 * `AF.Semantics.complete_not_iMaximality`: complete semantics does not satisfy I-maximality.
   Baroni, Giacomin (2007), Table 1.
 * `AF.Semantics.admissible_not_iMaximality`: admissible semantics does not satisfy I-maximality.
@@ -56,7 +56,7 @@ variable {σ}
 /-! ### Semantics satisfying I-maximality -/
 
 /-- Every semantics with at most one extension per framework satisfies I-maximality. This is used
-for grounded semantics. -/
+for grounded and ideal semantics. -/
 theorem iMaximality_of_subsingleton (h : ∀ F, (σ F).Subsingleton) : σ.IMaximality :=
   fun F _ hE₁ _ hE₂ _ ↦ h F hE₁ hE₂
 
@@ -90,6 +90,20 @@ theorem naive_iMaximality : (naive : Semantics U).IMaximality :=
 /-- Stage semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2. -/
 theorem stage_iMaximality : (stage : Semantics U).IMaximality :=
   naive_iMaximality.of_subset fun _ _ hstg ↦ hstg.isNaive
+
+/-- Ideal semantics satisfies I-maximality. Baroni, Giacomin (2007), Table 1. -/
+theorem ideal_iMaximality : (ideal : Semantics U).IMaximality :=
+  iMaximality_of_subsingleton fun _ _ h₁ _ h₂ ↦ h₁.unique h₂
+
+/-- Eager semantics satisfies I-maximality. van der Torre, Vesic (2018), Table 2.
+
+The paper argues that there is only one eager extension. An infinite framework can have several, so
+the proof uses that they are maximal. -/
+theorem eager_iMaximality : (eager : Semantics U).IMaximality :=
+  -- Eager extensions are maximal sets with the same property, so none is a proper subset of another
+  -- one.
+  fun F _ (hE₁ : F.IsEager _) _ (hE₂ : F.IsEager _) hsub ↦
+    hsub.antisymm (hE₁.le_of_ge hE₂.prop hsub)
 
 /-! ### Complete and admissible semantics -/
 

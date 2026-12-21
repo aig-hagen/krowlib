@@ -20,8 +20,8 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 
 * `AF.Semantics.Naivety.of_subset`: naivety carries over to every semantics with fewer extensions.
 * Naive, stage and stable semantics satisfy naivety. van der Torre, Vesic (2018), Table 1.
-* Grounded, semi-stable, preferred, complete and admissible semantics do not satisfy naivety.
-  van der Torre, Vesic (2018), Table 1, except for admissible semantics.
+* Grounded, semi-stable, preferred, complete, ideal, eager and admissible semantics do not satisfy
+  naivety. van der Torre, Vesic (2018), Table 1, except for admissible semantics.
 
 ## References
 
@@ -85,6 +85,22 @@ theorem semiStable_not_naivety : ¬(semiStable : Semantics (Fin 3)).Naivety := b
   have hss : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsSemiStable ∅ := by decide
   have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
   exact hna (h _ ∅ hss)
+
+/-- Ideal semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the ideal
+extension, but it is not naive. van der Torre, Vesic (2018), Table 1. -/
+theorem ideal_not_naivety : ¬(ideal : Semantics (Fin 3)).Naivety := by
+  intro h
+  have hid : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsIdeal ∅ := by decide
+  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  exact hna (h _ ∅ hid)
+
+/-- Eager semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the eager
+extension, but it is not naive. van der Torre, Vesic (2018), Table 1. -/
+theorem eager_not_naivety : ¬(eager : Semantics (Fin 3)).Naivety := by
+  intro h
+  have hea : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsEager ∅ := by decide
+  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  exact hna (h _ ∅ hea)
 
 /-- Preferred semantics does not satisfy naivety: otherwise semi-stable semantics would satisfy it
 too. van der Torre, Vesic (2018), Table 1. -/
