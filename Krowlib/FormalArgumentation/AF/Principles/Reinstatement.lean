@@ -73,8 +73,7 @@ theorem Reinstatement.of_subset {τ : Semantics U} (hτ : τ.Reinstatement) (h :
     σ.Reinstatement :=
   fun F E hE ↦ hτ F E (h F hE)
 
-/-- Complete semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1;
-Baroni, Giacomin (2007), Section 6.2 (p. 689). -/
+/-- Complete semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
 theorem complete_reinstatement : (complete : Semantics U).Reinstatement :=
   -- Complete extensions contain every argument they defend by definition.
   fun _ _ hco ↦ hco.mem_of_defends

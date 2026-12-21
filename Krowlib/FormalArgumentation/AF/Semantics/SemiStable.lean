@@ -47,6 +47,8 @@ def IsSemiStable (E : Set U) : Prop := MaximalFor F.IsComplete F.range E
 
 variable {F}
 
+/-- Every semi-stable extension is complete. This is the first part of the definition, as a lemma so
+that proofs can refer to it by name. -/
 theorem IsSemiStable.isComplete (hss : F.IsSemiStable E) : F.IsComplete E := hss.prop
 
 /-- Every semi-stable extension is a preferred extension. Caminada (2006), Theorem 2.

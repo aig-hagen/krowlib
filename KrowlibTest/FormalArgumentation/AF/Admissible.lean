@@ -47,6 +47,7 @@ theorem chain_not_isAdmissible_one : ¬chain.IsAdmissible {1} := by
   subst hc
   simp [chain_attacks_iff] at hc0
 
+/-- `{0, 1}` is not conflict-free, since `0` attacks `1`. -/
 theorem chain_not_isConflictFree_zero_one : ¬chain.IsConflictFree {0, 1} :=
   fun hcf ↦ hcf.not_attacks 0 (by simp) 1 (by simp) (by simp [chain_attacks_iff])
 
@@ -62,6 +63,7 @@ theorem chain_defended_zero : chain.defended {0} = {0, 2} := by
 
 /-! ### The mutual attack `0 ⇄ 1` -/
 
+/-- In `0 ⇄ 1`, `a` attacks `b` iff `a ≠ b`. -/
 theorem twoCycle_attacks_iff (a b : Fin 2) : twoCycle.Attacks a b ↔ a ≠ b := by
   fin_cases a <;> fin_cases b <;> simp [twoCycle, attacks_iff]
 
@@ -73,6 +75,7 @@ theorem twoCycle_isAdmissible_zero : twoCycle.IsAdmissible {0} := by
   subst ha
   exact ⟨0, rfl, by simpa [twoCycle_attacks_iff, eq_comm] using hba⟩
 
+/-- The set of both arguments is not conflict-free. -/
 theorem twoCycle_not_isConflictFree_univ : ¬twoCycle.IsConflictFree univ :=
   fun hcf ↦ hcf.not_attacks 0 (mem_univ 0) 1 (mem_univ 1) (by simp [twoCycle_attacks_iff])
 

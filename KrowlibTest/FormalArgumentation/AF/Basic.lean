@@ -47,18 +47,23 @@ def lone : AF (Fin 2) where
   att := ∅
   att_subset := by simp
 
+/-- Every element of `Fin 3` is an argument of the chain. -/
 @[simp] theorem chain_args : chain.args = univ := rfl
 
+/-- The attacks of the chain are `0 → 1` and `1 → 2`. -/
 theorem chain_attacks_iff (a b : Fin 3) :
     chain.Attacks a b ↔ (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) := by
   simp [chain, attacks_iff]
 
+/-- In `0 → 1 → 2`, `{0}` attacks only `1`. -/
 theorem chain_attacked_zero : ({0} : Set (Fin 3))⁺_chain = {1} := by
   ext x; fin_cases x <;> simp [chain_attacks_iff]
 
+/-- In `0 → 1 → 2`, only `0` attacks `{1}`. -/
 theorem chain_attackers_one : ({1} : Set (Fin 3))⁻_chain = {0} := by
   ext x; fin_cases x <;> simp [chain_attacks_iff]
 
+/-- In `0 → 1 → 2`, the range of `{0}` is `{0, 1}`. -/
 theorem chain_range_zero : ({0} : Set (Fin 3))⊕_chain = {0, 1} := by
   ext x; fin_cases x <;> simp [chain_attacks_iff]
 
@@ -67,6 +72,7 @@ theorem chain_restrict_attacks (a b : Fin 3) :
     (chain ↓ {1, 2}).Attacks a b ↔ a = 1 ∧ b = 2 := by
   fin_cases a <;> fin_cases b <;> simp [chain_attacks_iff]
 
+/-- In `0 ⇄ 1`, `{0}` attacks only `1`. -/
 theorem twoCycle_attacked_zero : ({0} : Set (Fin 2))⁺_twoCycle = {1} := by
   ext x; fin_cases x <;> simp [twoCycle, attacks_iff]
 

@@ -16,7 +16,7 @@ import Mathlib.Tactic.FinCases
 ## Main results
 
 * For finite frameworks over an infinite universe, the characterization by s-kernels holds without
-  further assumptions, as in the paper.
+  a further assumption on fresh arguments.
 * Removing the attack `0 → 1` from `0 → 0, 0 → 1` gives a different, strongly equivalent framework.
 * `AF.Examples.equivalent_not_stronglyEquivalent_stable`: equivalence does not imply strong
   equivalence.
@@ -36,7 +36,8 @@ namespace AF.Examples
 open Set
 
 /-- For finite frameworks over an infinite universe, having the same s-kernel is the same as strong
-equivalence under stable semantics. This is the setting of Oikarinen, Woltran (2011), Theorem 1. -/
+equivalence under stable semantics. These are the assumptions of Oikarinen, Woltran (2011),
+Theorem 1, except that the framework `H` in strong equivalence may be infinite here. -/
 example {U : Type*} [Infinite U] {F G : AF U} (hF : F.args.Finite) (hG : G.args.Finite) :
     F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stable G := by
   -- Some element of `U` is outside the finite set of all arguments of `F` and `G`.

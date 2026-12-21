@@ -31,6 +31,12 @@ equivalent if this remains true whenever both are extended by the same framework
 * `H` ranges over the frameworks with arguments in `U`. If the arguments of `F` and `G` exhaust `U`,
   then `H` cannot contain any further argument. Theorems that need such a fresh argument assume
   that there is one.
+* In the paper all frameworks are finite, so there `H` ranges over the finite frameworks only, while
+  here it ranges over all frameworks. Frameworks that are strongly equivalent here are therefore
+  also strongly equivalent in the sense of the paper. The converse does not follow from the
+  definition, but for finite `F` and `G` it follows from the characterizations by kernels: strong
+  equivalence in the paper's sense implies equal kernels, and equal kernels imply strong equivalence
+  here.
 
 ## References
 

@@ -27,8 +27,7 @@ The extensions of a framework depend only on its attacks, not on the names of it
   of `F`. Here `F` and `G` may live in different universes.
 * `AF.Semantics.languageIndependence_of_image_iff`: it suffices that `m '' S` is an extension of `G`
   iff `S` is an extension of `F`, for every isomorphism `m` from `F` to `G`.
-* Admissible, complete, grounded, preferred, stable and semi-stable semantics satisfy language
-  independence. van der Torre, Vesic (2018), p. 808.
+* All widely used semantics satisfy language independence.
 
 ## References
 
@@ -200,23 +199,23 @@ van der Torre, Vesic (2018) do not consider admissible sets as a semantics. -/
 theorem admissible_languageIndependence : (admissible : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isAdmissible_image_iff hS
 
-/-- Complete semantics satisfies language independence. van der Torre, Vesic (2018), p. 808. -/
+/-- Complete semantics satisfies language independence. -/
 theorem complete_languageIndependence : (complete : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isComplete_image_iff hS
 
-/-- Grounded semantics satisfies language independence. van der Torre, Vesic (2018), p. 808. -/
+/-- Grounded semantics satisfies language independence. -/
 theorem grounded_languageIndependence : (grounded : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isGrounded_image_iff hS
 
-/-- Preferred semantics satisfies language independence. van der Torre, Vesic (2018), p. 808. -/
+/-- Preferred semantics satisfies language independence. -/
 theorem preferred_languageIndependence : (preferred : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isPreferred_image_iff hS
 
-/-- Stable semantics satisfies language independence. van der Torre, Vesic (2018), p. 808. -/
+/-- Stable semantics satisfies language independence. -/
 theorem stable_languageIndependence : (stable : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isStable_image_iff hS
 
-/-- Semi-stable semantics satisfies language independence. van der Torre, Vesic (2018), p. 808. -/
+/-- Semi-stable semantics satisfies language independence. -/
 theorem semiStable_languageIndependence : (semiStable : Semantics U).LanguageIndependence :=
   languageIndependence_of_image_iff fun _ _ _ hm _ hS ↦ hm.isSemiStable_image_iff hS
 

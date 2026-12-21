@@ -39,6 +39,7 @@ def threeCycle : AF (Fin 3) where
   att := {(0, 1), (1, 2), (2, 0)}
   att_subset := by simp
 
+/-- The attacks of the odd cycle are `0 → 1`, `1 → 2` and `2 → 0`. -/
 theorem threeCycle_attacks_iff (a b : Fin 3) :
     threeCycle.Attacks a b ↔ (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 0) := by
   simp [threeCycle, attacks_iff]
@@ -59,7 +60,7 @@ theorem threeCycle_naive_zero : {0} ∈ naive threeCycle := by
 
 /-- Naive semantics satisfies CF-reinstatement but not reinstatement: in the cycle
 `0 → 1 → 2 → 0`, `{0}` is maximal conflict-free and defends `2`, which attacks `0`.
-van der Torre, Vesic (2018), p. 813 and Figure 1. -/
+van der Torre, Vesic (2018), Figure 1. -/
 theorem naive_cfReinstatement_not_reinstatement :
     (naive : Semantics (Fin 3)).CFReinstatement ∧ ¬(naive : Semantics (Fin 3)).Reinstatement := by
   constructor

@@ -93,11 +93,17 @@ def semiStable : Semantics U where
   extensions F := {E | F.IsSemiStable E}
   subset_args _ _ h := h.isComplete.isAdmissible.isConflictFree.subset_args
 
+/-- The extensions under admissible semantics are the admissible sets. -/
 @[simp] theorem mem_admissible : E ∈ admissible F ↔ F.IsAdmissible E := Iff.rfl
+/-- The extensions under complete semantics are the complete extensions. -/
 @[simp] theorem mem_complete : E ∈ complete F ↔ F.IsComplete E := Iff.rfl
+/-- The extensions under preferred semantics are the preferred extensions. -/
 @[simp] theorem mem_preferred : E ∈ preferred F ↔ F.IsPreferred E := Iff.rfl
+/-- The only extension under grounded semantics is the grounded extension. -/
 @[simp] theorem mem_grounded : E ∈ grounded F ↔ F.IsGrounded E := Iff.rfl
+/-- The extensions under stable semantics are the stable extensions. -/
 @[simp] theorem mem_stable : E ∈ stable F ↔ F.IsStable E := Iff.rfl
+/-- The extensions under semi-stable semantics are the semi-stable extensions. -/
 @[simp] theorem mem_semiStable : E ∈ semiStable F ↔ F.IsSemiStable E := Iff.rfl
 
 end AF.Semantics

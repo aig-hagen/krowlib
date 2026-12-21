@@ -98,8 +98,7 @@ theorem Admissibility.of_subset {τ : Semantics U} (hτ : τ.Admissibility) (h :
     σ.Admissibility :=
   fun F E hE ↦ hτ F E (h F hE)
 
-/-- Complete semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1;
-Baroni, Giacomin (2007), Section 6.2 (p. 689). -/
+/-- Complete semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem complete_admissibility : (complete : Semantics U).Admissibility :=
   -- Complete extensions are admissible by definition.
   fun _ _ hco ↦ hco.isAdmissible

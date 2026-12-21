@@ -30,6 +30,7 @@ def selfLoop : AF (Fin 1) where
   att := {(0, 0)}
   att_subset := by simp
 
+/-- In the self-loop, the only argument attacks itself. -/
 theorem selfLoop_attacks (a b : Fin 1) : selfLoop.Attacks a b := by
   fin_cases a; fin_cases b; simp [selfLoop, attacks_iff]
 

@@ -99,6 +99,7 @@ def loneSelfLoop : AF (Fin 2) where
   att := {(0, 0)}
   att_subset := by simp
 
+/-- `loneSelfLoop` has no stable extension. -/
 theorem loneSelfLoop_not_isStable (E : Set (Fin 2)) : ¬loneSelfLoop.IsStable E := by
   intro hst
   by_cases h0 : (0 : Fin 2) ∈ E

@@ -109,6 +109,7 @@ def natCycle : AF ℕ where
   att := {(5, 7), (7, 5)}
   att_subset := by simp [insert_subset_iff]
 
+/-- Renaming `0` to `5` and `1` to `7` is an isomorphism from `0 ⇄ 1` to `5 ⇄ 7`. -/
 theorem natCycle_isIsomorphism :
     IsIsomorphism (fun i : Fin 2 ↦ if i = 0 then 5 else 7) twoCycle natCycle := by
   refine ⟨⟨fun i _ ↦ ?_, fun i _ j _ hij ↦ ?_, fun n hn ↦ ?_⟩, fun i _ j _ ↦ ?_⟩

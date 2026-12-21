@@ -98,19 +98,21 @@ theorem IsConflictFree.mono (hcf : F.IsConflictFree S) (hTS : T ⊆ S) : F.IsCon
 
 /-! ### Defense and the characteristic function -/
 
+/-- `a ∈ Γ(S)` iff `a` is an argument of `F` and `S` defends `a`. -/
 @[simp] theorem mem_defended : a ∈ Γ_{F} S ↔ a ∈ F.args ∧ F.Defends S a := Iff.rfl
 
 /-- A larger set defends more. -/
 theorem Defends.mono (hdef : F.Defends S a) (hST : S ⊆ T) : F.Defends T a :=
   fun b hba ↦ attacked_mono hST (hdef b hba)
 
+/-- `Γ(S)` is a set of arguments of `F`. -/
 theorem defended_subset_args (S : Set U) : Γ_{F} S ⊆ F.args := fun _ h ↦ h.1
 
 /-- `Γ` is monotone. Dung (1995), Lemma 19. -/
 theorem defended_mono (hST : S ⊆ T) : Γ_{F} S ⊆ Γ_{F} T :=
   fun _ ⟨ha, hdef⟩ ↦ ⟨ha, hdef.mono hST⟩
 
-/-- `Γ` preserves conflict-freeness. -/
+/-- `Γ` preserves conflict-freeness. This is used for `AF.IsPreferred.isComplete`. -/
 theorem IsConflictFree.defended (hcf : F.IsConflictFree S) : F.IsConflictFree (Γ_{F} S) := by
   refine ⟨defended_subset_args S, ?_⟩
   rintro a ⟨-, ha⟩ a' ⟨-, ha'⟩ haa'
@@ -140,7 +142,8 @@ theorem IsConflictFree.isAdmissible_iff_subset_defended (hcf : F.IsConflictFree 
 admissible, and (2) `a'` is acceptable with respect to `S ∪ {a}`.
 Dung (1995), Lemma 10 (Fundamental Lemma).
 
-Deviation: the paper also assumes that `a'` is an argument; part (2) does not need it. -/
+The paper's proof of (1) does not mention the case that `a` attacks itself. The same argument covers
+it. -/
 theorem fundamental_lemma {a' : U} (hadm : F.IsAdmissible S) (ha : a ∈ F.args)
     (hdef : F.Defends S a) (hdef' : F.Defends S a') :
     F.IsAdmissible (S ∪ {a}) ∧ F.Defends (S ∪ {a}) a' := by

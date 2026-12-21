@@ -18,7 +18,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 ## Main results
 
 * `AF.Semantics.iMaximality_of_subsingleton`: a semantics with at most one extension per framework
-  satisfies I-maximality. van der Torre, Vesic (2018), p. 814.
+  satisfies I-maximality.
 * `AF.Semantics.IMaximality.of_subset`: I-maximality carries over to every semantics with fewer
   extensions.
 * Grounded, preferred, stable and semi-stable semantics satisfy I-maximality.
@@ -53,11 +53,8 @@ variable {σ}
 
 /-! ### Semantics satisfying I-maximality -/
 
-/-- Every semantics with at most one extension per framework satisfies I-maximality.
-van der Torre, Vesic (2018), p. 814; Baroni, Giacomin (2007), Section 3.1 (p. 679).
-
-Deviation: the papers state this for semantics with exactly one extension per framework; here there
-may also be none. -/
+/-- Every semantics with at most one extension per framework satisfies I-maximality. This is used
+for grounded semantics. -/
 theorem iMaximality_of_subsingleton (h : ∀ F, (σ F).Subsingleton) : σ.IMaximality :=
   fun F _ hE₁ _ hE₂ _ ↦ h F hE₁ hE₂
 

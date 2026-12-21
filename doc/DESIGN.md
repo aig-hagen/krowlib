@@ -80,16 +80,15 @@ code token by token. `Krowlib/FormalArgumentation/AF/Basic.lean` (`range_mono`) 
 
 - **Stay faithful to the source:** definitions and theorem statements taken from a paper say
   exactly what the paper says, so that they can be checked against it side by side.
-- **Cite the exact element:** the docstring of every definition, theorem or other result taken
-  from a paper names the numbered element it comes from, e.g. "Dung (1995), Lemma 10", or
-  "Theorem 25(2)" for a single part. If the element has no number, give the section or page.
+- **Cite the exact element:** the docstring of every definition, theorem, etc. taken from a paper
+  names the numbered element it comes from (including tables and figures), e.g. "Dung (1995),
+  Lemma 10", or "Theorem 25(2)" for a single part. A helper lemma says what it is used for instead.
 - **Note every deviation:** if the formalization differs from the paper in any way, e.g. a dropped
   assumption, a more general statement or an equivalent definition, the docstring says so in a
   paragraph starting with "Deviation:", explaining what differs and why.
-- **Follow the paper's proof:** where the paper gives a proof, try it first and reuse its
-  intermediate results as lemmas, so that the formalization can be read alongside the paper. Use a
-  different proof if it is clearly shorter or easier to understand, or if the paper's proof has a
-  gap, and say so in a short comment or in the docstring.
+- **Follow the paper's proof:** where the paper gives a proof, use its argument, so that the
+  formalization can be read alongside the paper. Only use a different proof if the paper's proof has
+  a gap, and say so in the docstring.
 
 ## Writing definitions
 

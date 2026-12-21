@@ -80,8 +80,10 @@ variable {F}
 
 /-! ### Basic characterizations -/
 
+/-- `a` is in the set of credulously accepted arguments iff it is credulously accepted. -/
 @[simp] theorem mem_credulous : a ∈ F.credulous σ ↔ F.CredulouslyAccepted σ a := Iff.rfl
 
+/-- `a` is in the set of skeptically accepted arguments iff it is skeptically accepted. -/
 @[simp] theorem mem_skeptical : a ∈ F.skeptical σ ↔ F.SkepticallyAccepted σ a := Iff.rfl
 
 /-- Credulous acceptance is the union of all extensions. -/

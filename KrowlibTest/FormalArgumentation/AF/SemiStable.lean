@@ -41,8 +41,10 @@ def caminada1 : AF (Fin 4) where
   att := {(0, 0), (0, 2), (1, 2), (2, 3)}
   att_subset := by simp
 
+/-- Every element of `Fin 4` is an argument of `caminada1`. -/
 @[simp] theorem caminada1_args : caminada1.args = univ := rfl
 
+/-- The attacks of `caminada1` are `A → A`, `A → C`, `B → C` and `C → D`. -/
 theorem caminada1_attacks_iff (a b : Fin 4) :
     caminada1.Attacks a b ↔
       (a = 0 ∧ b = 0) ∨ (a = 0 ∧ b = 2) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) := by
@@ -58,6 +60,7 @@ theorem caminada1_isComplete_one_three : caminada1.IsComplete {1, 3} := by
   ext x
   fin_cases x <;> simp [Defends, caminada1_attacks_iff]
 
+/-- The range of `{B, D}` is `{B, C, D}`. -/
 theorem caminada1_range_one_three : ({1, 3} : Set (Fin 4))⊕_caminada1 = {1, 2, 3} := by
   ext x
   fin_cases x <;> simp [caminada1_attacks_iff]
@@ -94,8 +97,10 @@ def caminada2 : AF (Fin 5) where
   att := {(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)}
   att_subset := by simp
 
+/-- Every element of `Fin 5` is an argument of `caminada2`. -/
 @[simp] theorem caminada2_args : caminada2.args = univ := rfl
 
+/-- The attacks of `caminada2` are `A ⇄ B`, `B → C`, `C → D`, `D → E` and `E → C`. -/
 theorem caminada2_attacks_iff (a b : Fin 5) :
     caminada2.Attacks a b ↔
       (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨
@@ -153,14 +158,14 @@ theorem caminada2_not_isSemiStable_zero : ¬caminada2.IsSemiStable {0} := by
   have h3 := h (mem_univ 3)
   simp [caminada2_attacks_iff] at h3
 
-/-- In Example 2, not every preferred extension is semi-stable. Caminada (2006), Theorem 2,
-"the converse does not hold". -/
+/-- Not every preferred extension is semi-stable, so the converse of Caminada (2006), Theorem 2,
+does not hold. Caminada (2006), Example 2. -/
 theorem caminada2_isPreferred_zero_not_isSemiStable :
     caminada2.IsPreferred {0} ∧ ¬caminada2.IsSemiStable {0} :=
   ⟨caminada2_isPreferred_zero, caminada2_not_isSemiStable_zero⟩
 
-/-- In Example 1, not every semi-stable extension is stable. Caminada (2006), Theorem 1,
-"the converse does not hold". -/
+/-- Not every semi-stable extension is stable, so the converse of Caminada (2006), Theorem 1,
+does not hold. Caminada (2006), Example 1. -/
 theorem caminada1_isSemiStable_one_three_not_isStable :
     caminada1.IsSemiStable {1, 3} ∧ ¬caminada1.IsStable {1, 3} :=
   ⟨caminada1_isSemiStable_one_three, caminada1_not_isStable_one_three⟩

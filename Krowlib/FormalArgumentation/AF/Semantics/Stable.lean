@@ -102,7 +102,8 @@ preferred extensions are complete (Dung (1995), Theorem 25(1)). -/
 theorem IsStable.isComplete (hst : F.IsStable E) : F.IsComplete E :=
   hst.isPreferred.isComplete
 
-/-- The range of a stable extension is the set of all arguments of `F`. -/
+/-- The range of a stable extension is the set of all arguments of `F`. This is used to compare
+stable with semi-stable extensions, and for the reduct. -/
 theorem IsStable.range_eq_args (hst : F.IsStable E) : E⊕_F = F.args := by
   -- Members of `E` are arguments, and only arguments are attacked.
   have h₁ : E⊕_F ⊆ F.args := by
@@ -160,7 +161,7 @@ theorem IsStable.isSemiStable (hst : F.IsStable E) : F.IsSemiStable E := by
       exact hpair.2
 
 /-- If `F` has a stable extension `S`, then every semi-stable extension `E` of `F` is stable.
-Caminada (2006), Theorem 3, part 2 ("SSE ⊆ SE"). -/
+This is used for `AF.isSemiStable_iff_isStable`. -/
 theorem IsSemiStable.isStable {S : Set U} (hss : F.IsSemiStable E) (hS : F.IsStable S) :
     F.IsStable E := by
   -- Unfold semi-stability: `E` is complete, and its range is maximal among complete extensions.

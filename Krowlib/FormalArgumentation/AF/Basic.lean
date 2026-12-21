@@ -44,10 +44,12 @@ attack relation `R ⊆ A × A` (Dung 1995).
   them as a relation for Mathlib's relation library.
 * The order has no top element: an AF on all of `U` with every attack has no argumentative
   meaning.
-* For now, AFs may be infinite: definitions do not assume finiteness, and theorems that need it
-  assume `[Finite U]`. This may be revisited if it proves impractical.
-* Most papers only consider finite AFs. Docstrings mention this deviation only where it makes a
-  difference, as for semi-stable extensions.
+* AFs may be finite or infinite. Most papers consider finite AFs over an infinite universe. This is
+  the special case `F.args.Finite` and `[Infinite U]`; theorems assume only what they need of it.
+  A result is stated without finiteness if the paper's proof works for it, possibly with small
+  changes; if it would need a substantially different proof, it assumes `F.args.Finite`.
+* Docstrings mention that a paper only considers finite AFs only where it makes a difference, as for
+  semi-stable extensions.
 
 ## References
 
@@ -101,14 +103,19 @@ scoped notation:max S:max "⊕_" F:max => AF.range F S
 
 variable {F}
 
+/-- `a` attacks `b` iff the pair `(a, b)` is in the attack relation. -/
 theorem attacks_iff : F.Attacks a b ↔ (a, b) ∈ F.att := Iff.rfl
 
+/-- `a` is attacked by `S` iff some member of `S` attacks `a`. -/
 @[simp] theorem mem_attacked : a ∈ S⁺_F ↔ ∃ b ∈ S, F.Attacks b a := Iff.rfl
 
+/-- `a` attacks `S` iff `a` attacks some member of `S`. -/
 @[simp] theorem mem_attackers : a ∈ S⁻_F ↔ ∃ b ∈ S, F.Attacks a b := Iff.rfl
 
+/-- `a` is in the range of `S` iff `a` is in `S` or some member of `S` attacks `a`. -/
 @[simp] theorem mem_range : a ∈ S⊕_F ↔ a ∈ S ∨ ∃ b ∈ S, F.Attacks b a := Iff.rfl
 
+/-- A larger set attacks more arguments. -/
 theorem attacked_mono (h : S ⊆ T) : S⁺_F ⊆ T⁺_F :=
   fun _ ⟨b, hb, hba⟩ ↦ ⟨b, h hb, hba⟩
 
@@ -168,10 +175,13 @@ def restrict (S : Set U) : AF U where
 `F ↓ S \ T` restricts to `S \ T` as in papers, and more tightly than `≤` and `=`. -/
 scoped notation:51 F:51 " ↓ " S:52 => AF.restrict F S
 
+/-- The arguments of `F ↓ S` are the arguments of `F` in `S`. -/
 @[simp] theorem restrict_args : (F ↓ S).args = F.args ∩ S := rfl
 
+/-- The attacks of `F ↓ S` are the attacks of `F` between members of `S`. -/
 @[simp] theorem restrict_att : (F ↓ S).att = F.att ∩ S ×ˢ S := rfl
 
+/-- `a` attacks `b` in `F ↓ S` iff `a` attacks `b` in `F` and both are in `S`. -/
 @[simp] theorem restrict_attacks :
     (F ↓ S).Attacks a b ↔ F.Attacks a b ∧ a ∈ S ∧ b ∈ S := Iff.rfl
 
@@ -202,18 +212,23 @@ instance : Min (AF U) where
         ⟨⟨(F.att_subset h.1).1, (G.att_subset h.2).1⟩,
           ⟨(F.att_subset h.1).2, (G.att_subset h.2).2⟩⟩ }
 
+/-- The arguments of the union are the arguments of either framework. -/
 @[simp] theorem sup_args {G : AF U} : (F ⊔ G).args = F.args ∪ G.args := rfl
 
+/-- The attacks of the union are the attacks of either framework. -/
 @[simp] theorem sup_att {G : AF U} : (F ⊔ G).att = F.att ∪ G.att := rfl
 
 /-- `a` attacks `b` in the union of two frameworks iff it does so in one of them. -/
 @[simp] theorem sup_attacks {G : AF U} :
     (F ⊔ G).Attacks a b ↔ F.Attacks a b ∨ G.Attacks a b := Iff.rfl
 
+/-- The arguments of the intersection are the common arguments. -/
 @[simp] theorem inf_args {G : AF U} : (F ⊓ G).args = F.args ∩ G.args := rfl
 
+/-- The attacks of the intersection are the common attacks. -/
 @[simp] theorem inf_att {G : AF U} : (F ⊓ G).att = F.att ∩ G.att := rfl
 
+/-- With union and intersection, the frameworks form a lattice. -/
 instance : Lattice (AF U) where
   sup := max
   inf := min
@@ -229,10 +244,13 @@ instance : OrderBot (AF U) where
   bot := ⟨∅, ∅, empty_subset _⟩
   bot_le _ := ⟨empty_subset _, empty_subset _⟩
 
+/-- The least framework has no arguments. -/
 @[simp] theorem bot_args : (⊥ : AF U).args = ∅ := rfl
 
+/-- The least framework has no attacks. -/
 @[simp] theorem bot_att : (⊥ : AF U).att = ∅ := rfl
 
+/-- The restriction of `F` to `S` is contained in `F`. -/
 theorem restrict_le (S : Set U) : F ↓ S ≤ F := ⟨inter_subset_left, inter_subset_left⟩
 
 end AF
