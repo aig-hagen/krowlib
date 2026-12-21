@@ -10,12 +10,12 @@ public import Mathlib.Data.List.TFAE
 import Mathlib.Tactic.TFAE
 
 /-!
-# Strong equivalence under admissible, preferred and semi-stable semantics
+# Strong equivalence under admissible, preferred, semi-stable, ideal and eager semantics
 
 An attack from a self-attacking argument `a` to a different argument `b` never matters for
 admissible sets if `b` attacks itself or attacks `a`, no matter how the framework is extended.
 Removing these attacks gives the a-kernel, and two frameworks are strongly equivalent under
-admissible, preferred or semi-stable semantics iff their a-kernels are equal.
+admissible, preferred, semi-stable, ideal or eager semantics iff their a-kernels are equal.
 
 ## Main definitions
 
@@ -28,13 +28,15 @@ admissible, preferred or semi-stable semantics iff their a-kernels are equal.
 * `AF.stableKernel_eq_of_admissibleKernel_eq`: frameworks with the same a-kernel have the same
   s-kernel. Oikarinen, Woltran (2011), Lemma 3.
 * `AF.isAdmissible_admissibleKernel_iff`, `AF.isPreferred_admissibleKernel_iff`,
-  `AF.isSemiStable_admissibleKernel_iff`: `F` and its a-kernel have the same admissible sets and the
-  same preferred and semi-stable extensions. Oikarinen, Woltran (2011), Lemma 4.
+  `AF.isSemiStable_admissibleKernel_iff`, `AF.isIdeal_admissibleKernel_iff`,
+  `AF.isEager_admissibleKernel_iff`: `F` and its a-kernel have the same admissible sets and the same
+  preferred, semi-stable, ideal and eager extensions. Oikarinen, Woltran (2011), Lemma 4.
 * `AF.admissibleKernel_sup_eq_of_admissibleKernel_eq`: equality of a-kernels is
   preserved when both frameworks are extended by the same framework.
   Oikarinen, Woltran (2011), Lemma 5.
 * `AF.admissibleKernel_tfae`: two frameworks have the same a-kernel iff they are strongly equivalent
-  under admissible, semi-stable or preferred semantics. Oikarinen, Woltran (2011), Theorem 2.
+  under admissible, semi-stable, preferred, ideal or eager semantics.
+  Oikarinen, Woltran (2011), Theorem 2.
 
 ## Implementation notes
 
@@ -46,6 +48,7 @@ admissible, preferred or semi-stable semantics iff their a-kernels are equal.
 
 * E. Oikarinen, S. Woltran, *Characterizing strong equivalence for argumentation frameworks*,
   Artificial Intelligence 175 (2011).
+* R. Baumann, C. Spanring, *A study of unrestricted abstract argumentation frameworks*, IJCAI 2017.
 -/
 
 @[expose] public section
@@ -202,6 +205,18 @@ theorem isSemiStable_admissibleKernel_iff :
   refine and_congr_right fun hE ↦ forall_congr' fun T ↦ imp_congr_right fun hT ↦ ?_
   rw [hrange hE, hrange hT]
 
+/-- `F` and its a-kernel have the same ideal extension.
+Oikarinen, Woltran (2011), Lemma 4, for ideal semantics. -/
+theorem isIdeal_admissibleKernel_iff : F.admissibleKernel.IsIdeal E ↔ F.IsIdeal E := by
+  -- Ideal extensions are defined by admissible sets and preferred extensions, which are the same.
+  simp only [IsIdeal, isAdmissible_admissibleKernel_iff, isPreferred_admissibleKernel_iff]
+
+/-- `F` and its a-kernel have the same eager extensions.
+Oikarinen, Woltran (2011), Lemma 4, for eager semantics. -/
+theorem isEager_admissibleKernel_iff : F.admissibleKernel.IsEager E ↔ F.IsEager E := by
+  -- Eager extensions are defined by admissible sets and semi-stable extensions, which are the same.
+  simp only [IsEager, isAdmissible_admissibleKernel_iff, isSemiStable_admissibleKernel_iff]
+
 /-! ### Equality of a-kernels is preserved under expansion -/
 
 /-- If `F` and `G` have the same a-kernel, then so do `F ⊔ H` and `G ⊔ H`.
@@ -284,6 +299,32 @@ theorem Semantics.semiStable_followsUniquePreferred :
     -- the largest range.
     obtain ⟨P, hTP, hP⟩ := hT.isAdmissible.exists_isPreferred_superset
     exact range_mono ((hS P).1 hP ▸ hTP)
+
+/-- If a framework has a unique preferred extension, then this is also its ideal extension. -/
+theorem Semantics.ideal_followsUniquePreferred :
+    (ideal : Semantics U).FollowsUniquePreferred := by
+  intro K S hS
+  -- `S` is admissible, and the largest set that is contained in every preferred extension.
+  have hpr := (hS S).2 rfl
+  have hid : K.IsIdeal S :=
+    ⟨⟨hpr.isAdmissible, fun P hP ↦ ((hS P).1 hP).ge⟩, fun T hT _ ↦ hT.2 S hpr⟩
+  -- The ideal extension is unique.
+  exact Set.ext fun E ↦ ⟨fun hE ↦ hE.unique hid, fun hE ↦ hE ▸ hid⟩
+
+/-- If a framework has a unique preferred extension, then this is also its unique eager
+extension. -/
+theorem Semantics.eager_followsUniquePreferred :
+    (eager : Semantics U).FollowsUniquePreferred := by
+  intro K S hS
+  -- `S` is also the unique semi-stable extension.
+  have hss (P : Set U) : K.IsSemiStable P ↔ P = S :=
+    Set.ext_iff.1 (semiStable_followsUniquePreferred K S hS) P
+  -- So `S` is admissible, and the largest set that is contained in every semi-stable extension.
+  have hea : K.IsEager S :=
+    ⟨⟨((hS S).2 rfl).isAdmissible, fun P hP ↦ ((hss P).1 hP).ge⟩,
+      fun T hT _ ↦ hT.2 S ((hss S).2 rfl)⟩
+  -- The eager extension is unique, since there is a semi-stable extension.
+  exact Set.ext fun E ↦ ⟨fun hE ↦ hE.unique ⟨S, (hss S).2 rfl⟩ hea, fun hE ↦ hE ▸ hea⟩
 
 /-- Let every argument of `K` except `x` attack itself, and let `σ` be a semantics that follows a
 unique preferred extension. Then `{x}` is a `σ`-extension iff it is admissible: the only preferred
@@ -468,15 +509,20 @@ theorem admissibleKernel_eq_of_stronglyEquivalent (hσ : σ.FollowsUniquePreferr
 /-! ### The characterization of strong equivalence -/
 
 /-- Two frameworks have the same a-kernel iff they are strongly equivalent under admissible,
-semi-stable or preferred semantics. Oikarinen, Woltran (2011), Theorem 2(a)–(d).
+semi-stable, preferred, ideal or eager semantics. Oikarinen, Woltran (2011), Theorem 2.
 
-Deviation: the paper also includes ideal (e) and eager semantics (f), which are not yet part of the
-library. It only considers finite frameworks, while here they may be infinite. -/
+Note: the paper only considers finite frameworks, the results for infinite AFs are from Baumann,
+Spanring (2017). This needs two minor changes to the proof, to avoid using that finite frameworks
+guarantee semi-stable extensions:
+`AF.args_subset_of_stronglyEquivalent` uses a different `H`, and
+`AF.Semantics.semiStable_followsUniquePreferred` is shown without finiteness. -/
 theorem admissibleKernel_tfae (F G : AF U) : List.TFAE [
     F.admissibleKernel = G.admissibleKernel,
     F.StronglyEquivalent Semantics.admissible G,
     F.StronglyEquivalent Semantics.semiStable G,
-    F.StronglyEquivalent Semantics.preferred G] := by
+    F.StronglyEquivalent Semantics.preferred G,
+    F.StronglyEquivalent Semantics.ideal G,
+    F.StronglyEquivalent Semantics.eager G] := by
   tfae_have 1 → 2 := by
     -- Go from `F ⊔ H` to its a-kernel, which is the one of `G ⊔ H`, and back to `G ⊔ H`.
     intro h H
@@ -497,12 +543,31 @@ theorem admissibleKernel_tfae (F G : AF U) : List.TFAE [
       funext fun E ↦ propext (Set.ext_iff.1 (h H) E)
     ext E
     rw [Semantics.mem_preferred, Semantics.mem_preferred, IsPreferred, IsPreferred, hadm]
+  tfae_have 2 → 5 := by
+    -- Ideal extensions are defined by admissible sets, in part through the preferred extensions.
+    intro h H
+    have hadm : (F ⊔ H).IsAdmissible = (G ⊔ H).IsAdmissible :=
+      funext fun E ↦ propext (Set.ext_iff.1 (h H) E)
+    ext E
+    simp only [Semantics.mem_ideal, IsIdeal, IsPreferred, hadm]
+  tfae_have 1 → 6 := by
+    -- The same argument as for semi-stable extensions.
+    intro h H
+    ext E
+    rw [Semantics.mem_eager, Semantics.mem_eager, ← isEager_admissibleKernel_iff,
+      admissibleKernel_sup_eq_of_admissibleKernel_eq h H, isEager_admissibleKernel_iff]
   tfae_have 3 → 1 :=
     -- A unique preferred extension is also the unique semi-stable extension.
     admissibleKernel_eq_of_stronglyEquivalent Semantics.semiStable_followsUniquePreferred
   tfae_have 4 → 1 :=
     -- The same argument for preferred semantics, where the condition holds trivially.
     admissibleKernel_eq_of_stronglyEquivalent fun _ _ hS ↦ Set.ext hS
+  tfae_have 5 → 1 :=
+    -- A unique preferred extension is also the ideal extension.
+    admissibleKernel_eq_of_stronglyEquivalent Semantics.ideal_followsUniquePreferred
+  tfae_have 6 → 1 :=
+    -- A unique preferred extension is also the unique eager extension.
+    admissibleKernel_eq_of_stronglyEquivalent Semantics.eager_followsUniquePreferred
   tfae_finish
 
 /-- Two frameworks have the same a-kernel iff they are strongly equivalent under admissible
@@ -523,7 +588,21 @@ theorem admissibleKernel_eq_iff_stronglyEquivalent_semiStable :
 semantics. Oikarinen, Woltran (2011), Theorem 2, "(a) iff (d)". -/
 theorem admissibleKernel_eq_iff_stronglyEquivalent_preferred :
     F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.preferred G :=
-  -- The first and the last statement of Theorem 2.
+  -- The first and the fourth statement of Theorem 2.
   (admissibleKernel_tfae F G).out 1 4
+
+/-- Two frameworks have the same a-kernel iff they are strongly equivalent under ideal semantics.
+Oikarinen, Woltran (2011), Theorem 2, "(a) iff (e)". -/
+theorem admissibleKernel_eq_iff_stronglyEquivalent_ideal :
+    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.ideal G :=
+  -- The first and the fifth statement of Theorem 2.
+  (admissibleKernel_tfae F G).out 1 5
+
+/-- Two frameworks have the same a-kernel iff they are strongly equivalent under eager semantics.
+Oikarinen, Woltran (2011), Theorem 2, "(a) iff (f)". -/
+theorem admissibleKernel_eq_iff_stronglyEquivalent_eager :
+    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.eager G :=
+  -- The first and the last statement of Theorem 2.
+  (admissibleKernel_tfae F G).out 1 6
 
 end AF

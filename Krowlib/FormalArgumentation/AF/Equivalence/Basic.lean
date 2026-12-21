@@ -33,17 +33,18 @@ equivalent if this remains true whenever both are extended by the same framework
 * `H` ranges over the frameworks with arguments in `U`. If the arguments of `F` and `G` exhaust `U`,
   then `H` cannot contain any further argument. Theorems that need such a fresh argument assume
   that there is one.
-* In the paper all frameworks are finite, so there `H` ranges over the finite frameworks only, while
-  here it ranges over all frameworks. Frameworks that are strongly equivalent here are therefore
-  also strongly equivalent in the sense of the paper. The converse does not follow from the
-  definition, but for finite `F` and `G` it follows from the characterizations by kernels: strong
-  equivalence in the paper's sense implies equal kernels, and equal kernels imply strong equivalence
-  here.
+* The characterizations by kernels come from papers that only consider finite frameworks. Baumann,
+  Spanring (2017) states them for infinite ones, without proof. Where such a theorem needs an extra
+  assumption or a different proof, its docstring says so.
+* In the paper `H` is finite, while here it may be infinite. For finite `F` and `G` this makes no
+  difference: finite `H` suffice to show that the kernels are equal, and equal kernels imply strong
+  equivalence for every `H`.
 
 ## References
 
 * E. Oikarinen, S. Woltran, *Characterizing strong equivalence for argumentation frameworks*,
   Artificial Intelligence 175 (2011).
+* R. Baumann, C. Spanring, *A study of unrestricted abstract argumentation frameworks*, IJCAI 2017.
 -/
 
 @[expose] public section
@@ -81,8 +82,9 @@ one of `G`. This is used for the characterizations of strong equivalence by kern
 case `A(F) ≠ A(G)` in the paper's proof for the a-kernel (`AF.admissibleKernel_tfae`).
 
 For `a ∈ A(F) \ A(G)` the paper adds only the argument `a`. This needs a `σ`-extension of `G ⊔ H` to
-exist, which may fail for semi-stable semantics if `G` is infinite. So here `H` also lets all other
-arguments attack themselves, which makes `{a}` a `σ`-extension of `G ⊔ H`. -/
+exist, which may fail for semi-stable semantics if `G` is infinite (Baumann, Spanring (2017), covers
+this case, but omits the proof). So here `H` also lets all other arguments attack themselves, which
+makes `{a}` a `σ`-extension of `G ⊔ H`. -/
 theorem args_subset_of_stronglyEquivalent
     (hσ : ∀ (K : AF U) (x : U), (∀ c ∈ K.args, c ≠ x → K.Attacks c c) → K.IsAdmissible {x} →
       {x} ∈ σ K)

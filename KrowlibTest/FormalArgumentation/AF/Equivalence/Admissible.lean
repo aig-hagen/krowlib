@@ -9,14 +9,15 @@ public import Krowlib.FormalArgumentation.AF.Equivalence.Admissible
 public import KrowlibTest.FormalArgumentation.AF.Equivalence.Stable
 
 /-!
-# Sanity checks for strong equivalence under admissible, preferred and semi-stable semantics
+# Sanity checks for strong equivalence under admissible, preferred, semi-stable, ideal and
+eager semantics
 
 ## Main results
 
 * `AF.Examples.stronglyEquivalent_stable_not_admissible`: strong equivalence under stable semantics
   does not imply strong equivalence under admissible semantics.
 * Removing the attack `0 → 1` from `0 → 0, 0 → 1, 1 → 0` gives a different framework that is
-  strongly equivalent under admissible, preferred and semi-stable semantics.
+  strongly equivalent under admissible, preferred, semi-stable, ideal and eager semantics.
 * `AF.Examples.defends_admissibleKernel_not_defends`: a set may defend an argument outside of it in
   the a-kernel, but not in the framework itself.
 * `AF.Examples.equivalent_not_stronglyEquivalent_admissible`: equivalence does not imply strong
@@ -109,6 +110,16 @@ example : loopMutual.StronglyEquivalent Semantics.semiStable loopAttacked :=
 example : loopMutual.StronglyEquivalent Semantics.preferred loopAttacked :=
   -- They have the same a-kernel.
   admissibleKernel_eq_iff_stronglyEquivalent_preferred.1 loopMutual_admissibleKernel_eq
+
+/-- The two frameworks are strongly equivalent under ideal semantics. -/
+example : loopMutual.StronglyEquivalent Semantics.ideal loopAttacked :=
+  -- They have the same a-kernel.
+  admissibleKernel_eq_iff_stronglyEquivalent_ideal.1 loopMutual_admissibleKernel_eq
+
+/-- The two frameworks are strongly equivalent under eager semantics. -/
+example : loopMutual.StronglyEquivalent Semantics.eager loopAttacked :=
+  -- They have the same a-kernel.
+  admissibleKernel_eq_iff_stronglyEquivalent_eager.1 loopMutual_admissibleKernel_eq
 
 /-- The assumption `b ∈ S` in `AF.IsConflictFree.defends_admissibleKernel_iff` is needed: the
 conflict-free set `∅` defends `1` in the a-kernel of `0 → 0, 0 → 1, 1 → 0`, but not in the framework

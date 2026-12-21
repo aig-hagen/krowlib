@@ -5,13 +5,14 @@ Authors: Lars Bengel
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Equivalence.Stable
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.FinCases
 
 /-!
-# Sanity checks for strong equivalence under stable semantics
+# Sanity checks for strong equivalence under stable and stage semantics
 
 ## Main results
 
@@ -22,11 +23,17 @@ import Mathlib.Tactic.FinCases
   equivalence.
 * `AF.Examples.stronglyEquivalent_stable_stableKernel_ne`: without a fresh argument, strongly
   equivalent frameworks may have different s-kernels.
+  Baumann, Spanring (2017), Example 3.
+* `AF.Examples.stronglyEquivalent_stage_stableKernel_ne`: the same for stage semantics.
+  Gaggl, Woltran (2011), Example 4.
 
 ## References
 
 * E. Oikarinen, S. Woltran, *Characterizing strong equivalence for argumentation frameworks*,
   Artificial Intelligence 175 (2011).
+* S. A. Gaggl, S. Woltran, *Strong equivalence for argumentation semantics based on conflict-free
+  sets*, ECSQARU 2011.
+* R. Baumann, C. Spanring, *A study of unrestricted abstract argumentation frameworks*, IJCAI 2017.
 -/
 
 @[expose] public section
@@ -107,7 +114,10 @@ theorem not_isStable_of_loop {F : AF (Fin 2)} (h0 : F.Attacks 0 0) (h1 : ¬F.Att
 
 /-- The fresh argument in `AF.stableKernel_eq_iff_stronglyEquivalent` is needed: over the universe
 `{0, 1}`, `onlyLoop` and `loopAndFree` are strongly equivalent under stable semantics, but their
-s-kernels differ, since they do not have the same arguments. -/
+s-kernels differ, since they do not have the same arguments.
+Baumann, Spanring (2017), Example 3, for the universe `{0, 1}` and `c = 1`.
+
+Deviation: the paper assumes an infinite universe. -/
 theorem stronglyEquivalent_stable_stableKernel_ne :
     onlyLoop.StronglyEquivalent Semantics.stable loopAndFree ∧
       onlyLoop.stableKernel ≠ loopAndFree.stableKernel := by
@@ -132,6 +142,60 @@ theorem stronglyEquivalent_stable_stableKernel_ne :
     intro h
     have h1 : (1 : Fin 2) ∈ onlyLoop.stableKernel.args := by rw [h]; exact mem_univ 1
     simp [onlyLoop] at h1
+
+/-- The fresh argument in `AF.stableKernel_eq_iff_stronglyEquivalent_stage` is needed: over the
+universe `{0, 1}`, the frameworks `0 → 1, 1 → 1` and `1 → 1, 1 → 0` are strongly equivalent under
+stage semantics, but their s-kernels differ.
+Gaggl, Woltran (2011), Example 4, with the arguments `a, b` numbered `0, 1`.
+
+The paper keeps the universe unrestricted and only adds frameworks `H` with the arguments `a` and
+`b`. Here every `H` is of this form, since there are no other arguments. -/
+theorem stronglyEquivalent_stage_stableKernel_ne :
+    (ofList 2 [(0, 1), (1, 1)]).StronglyEquivalent Semantics.stage (ofList 2 [(1, 1), (1, 0)]) ∧
+      (ofList 2 [(0, 1), (1, 1)]).stableKernel ≠ (ofList 2 [(1, 1), (1, 0)]).stableKernel := by
+  constructor
+  · intro H
+    -- Let `K` be a framework in which `1` attacks itself. A conflict-free set does not contain `1`.
+    have hsub {K : AF (Fin 2)} (h1 : K.Attacks 1 1) {T : Set (Fin 2)} (hT : K.IsConflictFree T) :
+        T ⊆ {0} := by
+      intro x hx
+      fin_cases x
+      · rfl
+      · exact absurd h1 (hT.not_attacks 1 hx 1 hx)
+    -- So the only stage extension of `K` is `{0}` if this set is conflict-free, and `∅` otherwise.
+    have hstage {K : AF (Fin 2)} (h1 : K.Attacks 1 1) (h0 : 0 ∈ K.args) (E : Set (Fin 2)) :
+        K.IsStage E ↔ (K.Attacks 0 0 ∧ E = ∅) ∨ (¬K.Attacks 0 0 ∧ E = {0}) := by
+      -- Distinguish whether `0` attacks itself, and simplify the claim accordingly.
+      by_cases h00 : K.Attacks 0 0 <;>
+        simp only [h00, true_and, false_and, or_false, false_or, not_true_eq_false,
+          not_false_eq_true]
+      · -- `0` attacks itself as well, so `∅` is the only conflict-free set.
+        have hempty {T : Set (Fin 2)} (hT : K.IsConflictFree T) : T = ∅ :=
+          (subset_singleton_iff_eq.1 (hsub h1 hT)).resolve_right
+            fun h ↦ hT.not_attacks 0 (h ▸ rfl) 0 (h ▸ rfl) h00
+        refine ⟨fun hE ↦ hempty hE.isConflictFree, ?_⟩
+        rintro rfl
+        exact ⟨isAdmissible_empty.isConflictFree, fun T hT _ ↦ by rw [hempty hT]⟩
+      · -- `{0}` is conflict-free and contains every conflict-free set.
+        have hcf : K.IsConflictFree {0} :=
+          ⟨singleton_subset_iff.2 h0, by rintro _ rfl _ rfl; exact h00⟩
+        constructor
+        · -- A stage extension is a maximal conflict-free set, hence `{0}`.
+          exact fun hE ↦ hE.isNaive.eq_of_subset hcf (hsub h1 hE.isConflictFree)
+        · rintro rfl
+          exact ⟨hcf, fun T hT _ ↦ range_mono (hsub h1 hT)⟩
+    -- In both unions `1` attacks itself, and `0` attacks itself iff it does so in `H`.
+    ext E
+    rw [Semantics.mem_stage, Semantics.mem_stage,
+      hstage (sup_attacks.2 (Or.inl (by simp))) (Or.inl (mem_univ 0)),
+      hstage (sup_attacks.2 (Or.inl (by simp))) (Or.inl (mem_univ 0))]
+    simp
+  · -- The attack `(0, 1)` is kept in the first s-kernel, since `0` does not attack itself.
+    intro h
+    have h01 : (ofList 2 [(0, 1), (1, 1)]).stableKernel.Attacks 0 1 := by
+      simp [stableKernel_attacks]
+    rw [h] at h01
+    simp [stableKernel_attacks] at h01
 
 /-- Equivalence does not imply strong equivalence: neither `0 → 0` nor the same framework with a
 further self-attacking argument `1` has a stable extension, but they can be told apart by adding

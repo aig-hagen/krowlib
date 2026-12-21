@@ -8,11 +8,11 @@ module
 public import Krowlib.FormalArgumentation.AF.Equivalence.Basic
 
 /-!
-# Strong equivalence under stable semantics
+# Strong equivalence under stable and stage semantics
 
-Attacks from a self-attacking argument to other arguments never matter for stable extensions, no
-matter how the framework is extended. Removing them gives the s-kernel, and two frameworks are
-strongly equivalent under stable semantics iff their s-kernels are equal.
+Attacks from a self-attacking argument to other arguments never matter for stable and stage
+extensions, no matter how the framework is extended. Removing them gives the s-kernel, and two
+frameworks are strongly equivalent under stable or stage semantics iff their s-kernels are equal.
 
 ## Main definitions
 
@@ -26,11 +26,16 @@ strongly equivalent under stable semantics iff their s-kernels are equal.
   frameworks are extended by the same framework. Oikarinen, Woltran (2011), Lemma 2.
 * `AF.stableKernel_eq_iff_stronglyEquivalent`: two frameworks have the same s-kernel iff they are
   strongly equivalent under stable semantics. Oikarinen, Woltran (2011), Theorem 1.
+* `AF.stableKernel_eq_iff_stronglyEquivalent_stage`: the same for stage semantics.
+  Gaggl, Woltran (2011), Theorem 2.
 
 ## References
 
 * E. Oikarinen, S. Woltran, *Characterizing strong equivalence for argumentation frameworks*,
   Artificial Intelligence 175 (2011).
+* S. A. Gaggl, S. Woltran, *Strong equivalence for argumentation semantics based on conflict-free
+  sets*, ECSQARU 2011.
+* R. Baumann, C. Spanring, *A study of unrestricted abstract argumentation frameworks*, IJCAI 2017.
 -/
 
 @[expose] public section
@@ -206,15 +211,17 @@ theorem args_subset_of_stronglyEquivalent_stable
 /-- For arguments `a` and `b` there is a framework `H` that reveals the attack `(a, b)`: for every
 framework `K` with the arguments `A`, the set `{a}` is stable in `K ⊔ H` iff `a` does not attack
 itself in `K`, and `a = b` or `a` attacks `b` in `K`. This covers the case
-`A(F) = A(G)` in the paper's proof of Theorem 1.
+`A(F) = A(G)` in the paper's proof of Theorem 1. The arguments and attacks of
+`H` are only described for stage semantics (`AF.stableKernel_eq_iff_stronglyEquivalent_stage`).
 
 The paper uses the same `H`, but treats `a = b` and `a ≠ b` one after the other; stating both as one
 equivalence avoids repeating the argument for `F` and `G`. -/
 theorem exists_isStable_singleton_sup_iff {A : Set U} (ha : a ∈ A) (hb : b ∈ A) :
-    ∃ H : AF U, ∀ K : AF U, K.args = A →
+    ∃ H : AF U, H.args = A ∧ (∀ x y, H.Attacks x y → x = a) ∧ ∀ K : AF U, K.args = A →
       ((K ⊔ H).IsStable {a} ↔ ¬K.Attacks a a ∧ (a = b ∨ K.Attacks a b)) := by
   -- In `H`, `a` attacks every argument except `a` and `b`.
-  refine ⟨⟨A, {(x, c) : U × U | x = a ∧ c ∈ A \ {a, b}}, ?_⟩, fun K hK ↦ ?_⟩
+  refine ⟨⟨A, {(x, c) : U × U | x = a ∧ c ∈ A \ {a, b}}, ?_⟩, rfl, fun _ _ h ↦ h.1,
+    fun K hK ↦ ?_⟩
   · rintro ⟨x, c⟩ ⟨rfl, hc⟩
     exact ⟨ha, hc.1⟩
   constructor
@@ -242,7 +249,8 @@ theorem exists_isStable_singleton_sup_iff {A : Set U} (ha : a ∈ A) (hb : b ∈
 
 /-- Two frameworks with the same arguments have the same s-kernel if they agree, for all arguments
 `a` and `b`, on whether `a` does not attack itself, and `a = b` or `a` attacks `b`. This is used for
-`AF.stableKernel_eq_iff_stronglyEquivalent`. -/
+`AF.stableKernel_eq_iff_stronglyEquivalent` and
+`AF.stableKernel_eq_iff_stronglyEquivalent_stage`. -/
 theorem stableKernel_eq_of_forall_iff (hargs : F.args = G.args)
     (hreveal : ∀ a ∈ F.args, ∀ b ∈ F.args, (¬F.Attacks a a ∧ (a = b ∨ F.Attacks a b)) ↔
       (¬G.Attacks a a ∧ (a = b ∨ G.Attacks a b))) : F.stableKernel = G.stableKernel := by
@@ -268,9 +276,9 @@ theorem stableKernel_eq_of_forall_iff (hargs : F.args = G.args)
 /-- Two frameworks have the same s-kernel iff they are strongly equivalent under stable semantics.
 Oikarinen, Woltran (2011), Theorem 1.
 
-Deviation: the paper only considers finite frameworks, for which it can always choose a fresh
-argument. Here frameworks may be infinite, so the theorem assumes that some element of `U` is an
-argument of neither `F` nor `G`. Only the direction from right to left needs this. -/
+Note: the paper only considers finite frameworks, for which it can always choose a fresh
+argument. Here, the theorem assumes that some element of `U` is an
+argument of neither `F` nor `G`, as in Baumann, Spanring (2017). -/
 theorem stableKernel_eq_iff_stronglyEquivalent (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args) :
     F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stable G := by
   -- "⇒" is shown above and needs no fresh argument. "⇐": let `F` and `G` be strongly equivalent.
@@ -285,8 +293,92 @@ theorem stableKernel_eq_iff_stronglyEquivalent (hfresh : ∃ c, c ∉ F.args ∧
   have hreveal {a b : U} (ha : a ∈ F.args) (hb : b ∈ F.args) :
       (¬F.Attacks a a ∧ (a = b ∨ F.Attacks a b)) ↔
         (¬G.Attacks a a ∧ (a = b ∨ G.Attacks a b)) := by
-    obtain ⟨H, hH⟩ := exists_isStable_singleton_sup_iff ha hb
+    obtain ⟨H, -, -, hH⟩ := exists_isStable_singleton_sup_iff ha hb
     rw [← hH F rfl, ← hH G hargs.symm, ← Semantics.mem_stable, ← Semantics.mem_stable, h H]
   exact stableKernel_eq_of_forall_iff hargs fun _ ha _ hb ↦ hreveal ha hb
+
+/-! ### Stage semantics -/
+
+/-- Frameworks with the same s-kernel are strongly equivalent under stage semantics. Unlike the full
+characterization `AF.stableKernel_eq_iff_stronglyEquivalent_stage`, this needs no fresh argument.
+Gaggl, Woltran (2011), Theorem 2, "if". -/
+theorem stronglyEquivalent_stage_of_stableKernel_eq (h : F.stableKernel = G.stableKernel) :
+    F.StronglyEquivalent Semantics.stage G := by
+  intro H
+  ext E
+  -- Every framework `K` has the same stage extensions as its s-kernel.
+  have hker (K : AF U) : K.stableKernel.IsStage E ↔ K.IsStage E := by
+    -- A conflict-free set has the same range in `K` and in its s-kernel.
+    have hrange {T : Set U} (hT : K.IsConflictFree T) : T⊕_(K.stableKernel) = T⊕_K := by
+      rw [AF.range, AF.range, hT.attacked_stableKernel]
+    -- The conflict-free sets are also the same.
+    simp only [IsStage, MaximalFor, isConflictFree_stableKernel_iff]
+    -- So compare the ranges of `E` and of any other conflict-free set `T`.
+    refine and_congr_right fun hE ↦ forall_congr' fun T ↦ imp_congr_right fun hT ↦ ?_
+    rw [hrange hE, hrange hT]
+  -- Go from `F ⊔ H` to its s-kernel, which is the one of `G ⊔ H`, and back to `G ⊔ H`.
+  rw [Semantics.mem_stage, Semantics.mem_stage, ← hker,
+    stableKernel_sup_eq_of_stableKernel_eq h H, hker]
+
+/-- Two frameworks have the same s-kernel iff they are strongly equivalent under stage semantics.
+Gaggl, Woltran (2011), Theorem 2.
+
+Note: as for stable semantics, frameworks may be infinite here, so the theorem assumes that
+there is a fresh argument, as in Baumann, Spanring (2017).
+
+The paper's proof has an error: its `H` contains the attack `(a, a)`, so `{a}` is not conflict-free.
+Here `H` leaves out this attack. -/
+theorem stableKernel_eq_iff_stronglyEquivalent_stage (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args) :
+    F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stage G := by
+  -- "⇒" is shown above and needs no fresh argument. "⇐": let `F` and `G` be strongly equivalent.
+  refine ⟨stronglyEquivalent_stage_of_stableKernel_eq, fun h ↦ ?_⟩
+  obtain ⟨c, hcF, -⟩ := hfresh
+  -- If all arguments except `x` attack themselves and `{x}` is admissible, it is a stage extension:
+  -- every conflict-free set is contained in `{x}`.
+  have hstage (K : AF U) (x : U) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
+      (hadm : K.IsAdmissible {x}) : {x} ∈ Semantics.stage K := by
+    refine ⟨hadm.isConflictFree, fun T hT _ ↦ range_mono fun d hd ↦ ?_⟩
+    by_contra hdx
+    exact hT.not_attacks d hd d hd (hself d (hT.subset_args hd) hdx)
+  -- So `F` and `G` have the same arguments.
+  have hargs : F.args = G.args :=
+    (args_subset_of_stronglyEquivalent hstage h).antisymm
+      (args_subset_of_stronglyEquivalent hstage ((stronglyEquivalent_equivalence _).symm h))
+  -- `C` adds the fresh argument `c`, which attacks all arguments of `F` and `G`.
+  let C : AF U := ⟨insert c F.args, {(x, d) : U × U | x = c ∧ d ∈ F.args}, by
+    rintro ⟨x, d⟩ ⟨rfl, hd⟩
+    exact ⟨mem_insert _ _, mem_insert_of_mem _ hd⟩⟩
+  -- It remains to compare the attacks of `F` and `G` from `a` to `b`.
+  refine stableKernel_eq_of_forall_iff hargs fun a ha b hb ↦ ?_
+  have hac : a ≠ c := fun hac ↦ hcF (hac ▸ ha)
+  -- `H` is the framework that reveals the attack `(a, b)` for stable semantics.
+  obtain ⟨H, hHA, hHa, hH⟩ := exists_isStable_singleton_sup_iff
+    (mem_insert_of_mem c ha) (mem_insert_of_mem c hb)
+  -- Together with `C`, it also reveals this attack for stage semantics.
+  have hreveal (K : AF U) (hK : K.args = F.args) :
+      (K ⊔ (C ⊔ H)).IsStage {a} ↔ ¬K.Attacks a a ∧ (a = b ∨ K.Attacks a b) := by
+    have hKC : (K ⊔ C).args = insert c F.args := by simp [C, hK]
+    -- `C` adds no attacks from `a`.
+    have hatt (d : U) : (K ⊔ C).Attacks a d ↔ K.Attacks a d :=
+      sup_attacks.trans (or_iff_left fun h ↦ hac h.1)
+    -- `{c}` is conflict-free: `c` is not an argument of `K`, and does not attack itself in `C` or
+    -- `H`.
+    have hcc : ¬(K ⊔ C ⊔ H).Attacks c c := by
+      rintro ((h | h) | h)
+      · exact hcF (hK ▸ (K.att_subset h).1)
+      · exact hcF h.2
+      · exact hac (hHa c c h).symm
+    -- It is even stable, since `c` attacks all other arguments in `C`.
+    have hc : (K ⊔ C ⊔ H).IsStable {c} := by
+      refine ⟨⟨singleton_subset_iff.2 (Or.inl (Or.inr (mem_insert _ _))), ?_⟩, fun d hd hdc ↦ ?_⟩
+      · rintro _ rfl _ rfl
+        exact hcc
+      · have hdA : d ∈ insert c F.args := hd.elim (fun h ↦ hKC ▸ h) fun h ↦ hHA ▸ h
+        exact ⟨c, rfl, Or.inl (Or.inr ⟨rfl, hdA.resolve_left hdc⟩)⟩
+    -- So the stage extensions are the stable extensions, for which `H` reveals the attack.
+    rw [← sup_assoc, isStage_iff_isStable ⟨_, hc⟩, hH _ hKC, hatt, hatt]
+  -- Use strong equivalence for `C ⊔ H`.
+  rw [← hreveal F rfl, ← hreveal G hargs.symm, ← Semantics.mem_stage, ← Semantics.mem_stage,
+    h (C ⊔ H)]
 
 end AF
