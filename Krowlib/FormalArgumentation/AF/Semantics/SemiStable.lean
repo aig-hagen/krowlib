@@ -110,8 +110,8 @@ theorem IsStable.isSemiStable (hst : F.IsStable E) : F.IsSemiStable E := by
   -- `E⊕ ⊆ E'⊕` implies `E'⊕ ⊆ E⊕`.
   unfold IsSemiStable MaximalFor
   constructor
-  -- Part 1: `E` is a complete extension.
-  · exact hst.isComplete
+  -- Part 1: `E` is a preferred and therefore a complete extension.
+  · exact hst.isPreferred.isComplete
   -- Part 2: the range of `E` is maximal.
   · intro E' hco' _hsub
     -- The assumption `_hsub : E⊕ ⊆ E'⊕` is not needed: the range of `E` is all of `F.args`,
@@ -158,7 +158,7 @@ theorem isSemiStable_iff_isStable (h : ∃ S, F.IsStable S) :
     have hadm : F.IsAdmissible E := hco.isAdmissible
     have hcf : F.IsConflictFree E := hadm.isConflictFree
     -- The stable extension `S` is complete, and its range is the set of all arguments.
-    have hcoS : F.IsComplete S := hS.isComplete
+    have hcoS : F.IsComplete S := hS.isPreferred.isComplete
     have hrangeS : S⊕_F = F.args := hS.range_eq_args
     -- The range of `E` is contained in the range of `S`, because the latter is all of `F.args`.
     have hES : E⊕_F ⊆ S⊕_F := by

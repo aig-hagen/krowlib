@@ -6,7 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Decidable
-public import Krowlib.FormalArgumentation.AF.Semantics.Basic
+public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 
 /-!
 # The conflict-freeness, defence and admissibility principles
@@ -29,7 +29,7 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
   admissibility implies conflict-freeness and defence. van der Torre, Vesic (2018), Observation 1.
 * `AF.Semantics.admissibility_iff`: admissibility is the conjunction of conflict-freeness and
   defence.
-* `AF.Semantics.Admissibility.of_subset`: admissibility carries over to every semantics with fewer
+* `AF.Semantics.Admissibility.of_le`: admissibility carries over to every semantics with fewer
   extensions.
 * Complete, grounded, preferred, stable, semi-stable, ideal and eager semantics satisfy
   admissibility, hence also conflict-freeness and defence. Baroni, Giacomin (2007), Table 1; for
@@ -98,7 +98,7 @@ theorem admissibility_iff : σ.Admissibility ↔ σ.ConflictFreeness ∧ σ.Defe
 /-! ### Semantics satisfying admissibility -/
 
 /-- If every `σ`-extension is a `τ`-extension and `τ` satisfies admissibility, then so does `σ`. -/
-theorem Admissibility.of_subset {τ : Semantics U} (hτ : τ.Admissibility) (h : ∀ F, σ F ⊆ τ F) :
+theorem Admissibility.of_le {τ : Semantics U} (hτ : τ.Admissibility) (h : σ ≤ τ) :
     σ.Admissibility :=
   fun F E hE ↦ hτ F E (h F hE)
 
@@ -109,27 +109,27 @@ theorem complete_admissibility : (complete : Semantics U).Admissibility :=
 
 /-- Grounded semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem grounded_admissibility : (grounded : Semantics U).Admissibility :=
-  complete_admissibility.of_subset fun _ _ hgr ↦ hgr.isComplete
+  complete_admissibility.of_le grounded_le_complete
 
 /-- Preferred semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem preferred_admissibility : (preferred : Semantics U).Admissibility :=
-  complete_admissibility.of_subset fun _ _ hpr ↦ hpr.isComplete
-
-/-- Stable semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
-theorem stable_admissibility : (stable : Semantics U).Admissibility :=
-  complete_admissibility.of_subset fun _ _ hst ↦ hst.isComplete
+  complete_admissibility.of_le preferred_le_complete
 
 /-- Semi-stable semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem semiStable_admissibility : (semiStable : Semantics U).Admissibility :=
-  complete_admissibility.of_subset fun _ _ hss ↦ hss.isComplete
+  preferred_admissibility.of_le semiStable_le_preferred
+
+/-- Stable semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
+theorem stable_admissibility : (stable : Semantics U).Admissibility :=
+  semiStable_admissibility.of_le stable_le_semiStable
 
 /-- Ideal semantics satisfies admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem ideal_admissibility : (ideal : Semantics U).Admissibility :=
-  complete_admissibility.of_subset fun _ _ hid ↦ hid.isComplete
+  complete_admissibility.of_le ideal_le_complete
 
 /-- Eager semantics satisfies admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem eager_admissibility : (eager : Semantics U).Admissibility :=
-  complete_admissibility.of_subset fun _ _ hea ↦ hea.isComplete
+  complete_admissibility.of_le eager_le_complete
 
 /-! ### Naive and stage semantics -/
 

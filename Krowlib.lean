@@ -14,6 +14,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Grounded
 public import Krowlib.FormalArgumentation.AF.Semantics.Ideal
 public import Krowlib.FormalArgumentation.AF.Semantics.Eager
 public import Krowlib.FormalArgumentation.AF.Semantics.Basic
+public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 public import Krowlib.FormalArgumentation.AF.Semantics.Acceptance
 public import Krowlib.FormalArgumentation.AF.Semantics.Reduct
 public import Krowlib.FormalArgumentation.AF.Decidable

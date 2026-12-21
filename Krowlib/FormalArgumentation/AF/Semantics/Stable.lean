@@ -20,7 +20,6 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Preferred
 * `AF.isStable_iff`: `E` is stable iff `E` is the set of arguments not attacked by `E`.
   Dung (1995), Lemma 14.
 * `AF.IsStable.isPreferred`: every stable extension is preferred. Dung (1995), Lemma 15.
-* `AF.IsStable.isComplete`: every stable extension is complete.
 * `AF.IsStable.range_eq_args`: the range of a stable extension is the set of all arguments.
 
 ## References
@@ -89,11 +88,6 @@ theorem IsStable.isPreferred (hst : F.IsStable E) : F.IsPreferred E := by
   by_contra haE
   obtain ⟨b, hb, hba⟩ := hst.mem_attacked a (hT.isConflictFree.subset_args haT) haE
   exact hT.isConflictFree.not_attacks b (hET hb) a haT hba
-
-/-- Every stable extension is a complete extension: it is preferred (Dung (1995), Lemma 15), and
-preferred extensions are complete (Dung (1995), Theorem 25(1)). -/
-theorem IsStable.isComplete (hst : F.IsStable E) : F.IsComplete E :=
-  hst.isPreferred.isComplete
 
 /-- The range of a stable extension is the set of all arguments of `F`. This is used to compare
 stable with semi-stable extensions, and for the reduct. -/

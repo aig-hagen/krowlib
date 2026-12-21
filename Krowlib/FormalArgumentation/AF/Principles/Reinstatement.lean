@@ -6,7 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Decidable
-public import Krowlib.FormalArgumentation.AF.Semantics.Basic
+public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 
 /-!
 # The reinstatement and CF-reinstatement principles
@@ -24,7 +24,7 @@ Reinstatement is the counterpart of defence: an extension contains every argumen
 
 * `AF.Semantics.Reinstatement.cfReinstatement`: reinstatement implies CF-reinstatement.
   van der Torre, Vesic (2018), Observation 5.
-* `AF.Semantics.Reinstatement.of_subset`: reinstatement carries over to every semantics with fewer
+* `AF.Semantics.Reinstatement.of_le`: reinstatement carries over to every semantics with fewer
   extensions.
 * Complete, grounded, preferred, stable, semi-stable, ideal and eager semantics satisfy
   reinstatement, hence also CF-reinstatement. Baroni, Giacomin (2007), Table 1; for ideal
@@ -73,7 +73,7 @@ theorem Reinstatement.cfReinstatement (h : σ.Reinstatement) : σ.CFReinstatemen
 /-! ### Semantics satisfying reinstatement -/
 
 /-- If every `σ`-extension is a `τ`-extension and `τ` satisfies reinstatement, then so does `σ`. -/
-theorem Reinstatement.of_subset {τ : Semantics U} (hτ : τ.Reinstatement) (h : ∀ F, σ F ⊆ τ F) :
+theorem Reinstatement.of_le {τ : Semantics U} (hτ : τ.Reinstatement) (h : σ ≤ τ) :
     σ.Reinstatement :=
   fun F E hE ↦ hτ F E (h F hE)
 
@@ -84,27 +84,27 @@ theorem complete_reinstatement : (complete : Semantics U).Reinstatement :=
 
 /-- Grounded semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem grounded_reinstatement : (grounded : Semantics U).Reinstatement :=
-  complete_reinstatement.of_subset fun _ _ hgr ↦ hgr.isComplete
+  complete_reinstatement.of_le grounded_le_complete
 
 /-- Preferred semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem preferred_reinstatement : (preferred : Semantics U).Reinstatement :=
-  complete_reinstatement.of_subset fun _ _ hpr ↦ hpr.isComplete
-
-/-- Stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
-theorem stable_reinstatement : (stable : Semantics U).Reinstatement :=
-  complete_reinstatement.of_subset fun _ _ hst ↦ hst.isComplete
+  complete_reinstatement.of_le preferred_le_complete
 
 /-- Semi-stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
 theorem semiStable_reinstatement : (semiStable : Semantics U).Reinstatement :=
-  complete_reinstatement.of_subset fun _ _ hss ↦ hss.isComplete
+  preferred_reinstatement.of_le semiStable_le_preferred
+
+/-- Stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
+theorem stable_reinstatement : (stable : Semantics U).Reinstatement :=
+  semiStable_reinstatement.of_le stable_le_semiStable
 
 /-- Ideal semantics satisfies reinstatement. Baroni, Giacomin (2007), Proposition 48. -/
 theorem ideal_reinstatement : (ideal : Semantics U).Reinstatement :=
-  complete_reinstatement.of_subset fun _ _ hid ↦ hid.isComplete
+  complete_reinstatement.of_le ideal_le_complete
 
 /-- Eager semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
 theorem eager_reinstatement : (eager : Semantics U).Reinstatement :=
-  complete_reinstatement.of_subset fun _ _ hea ↦ hea.isComplete
+  complete_reinstatement.of_le eager_le_complete
 
 /-! ### Admissible semantics -/
 
@@ -150,6 +150,6 @@ theorem stage_not_reinstatement : ¬(stage : Semantics (Fin 3)).Reinstatement :=
 /-- Naive semantics does not satisfy reinstatement: otherwise stage semantics would satisfy it too,
 since stage extensions are naive. van der Torre, Vesic (2018), Table 1. -/
 theorem naive_not_reinstatement : ¬(naive : Semantics (Fin 3)).Reinstatement :=
-  fun h ↦ stage_not_reinstatement (h.of_subset fun _ _ hstg ↦ hstg.isNaive)
+  fun h ↦ stage_not_reinstatement (h.of_le stage_le_naive)
 
 end AF.Semantics

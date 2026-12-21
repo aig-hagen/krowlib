@@ -23,6 +23,7 @@ Treating semantics as values lets acceptance and principles be stated once for a
   `AF.Semantics.grounded`, `AF.Semantics.stable`, `AF.Semantics.semiStable`, `AF.Semantics.naive`,
   `AF.Semantics.stage`, `AF.Semantics.ideal`, `AF.Semantics.eager`: the library semantics as
   `AF.Semantics U` values.
+* The order on semantics: `σ ≤ τ` if every `σ`-extension of a framework is also a `τ`-extension.
 
 ## Implementation notes
 
@@ -64,6 +65,15 @@ instance {U : Type*} : CoeFun (AF.Semantics U) fun _ ↦ AF U → Set (Set U) :=
 namespace AF.Semantics
 
 variable {U : Type*} {F : AF U} {E : Set U}
+
+/-- Semantics are ordered by their extensions: `σ ≤ τ` if every `σ`-extension of a framework is also
+a `τ`-extension. -/
+instance : PartialOrder (Semantics U) :=
+  -- This is the inclusion order on the sets of extensions, for all frameworks at once.
+  PartialOrder.lift (fun σ F ↦ σ F) fun _ _ h ↦ Semantics.ext h
+
+/-- `σ ≤ τ` iff for every framework all `σ`-extensions are `τ`-extensions. -/
+theorem le_iff {σ τ : Semantics U} : σ ≤ τ ↔ ∀ F, σ F ⊆ τ F := Iff.rfl
 
 /-- Admissible semantics as a `Semantics U`. -/
 def admissible : Semantics U where

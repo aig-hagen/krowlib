@@ -6,7 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Decidable
-public import Krowlib.FormalArgumentation.AF.Semantics.Basic
+public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 
 /-!
 # The naivety principle
@@ -18,7 +18,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 
 ## Main results
 
-* `AF.Semantics.Naivety.of_subset`: naivety carries over to every semantics with fewer extensions.
+* `AF.Semantics.Naivety.of_le`: naivety carries over to every semantics with fewer extensions.
 * Naive, stage and stable semantics satisfy naivety. van der Torre, Vesic (2018), Table 1.
 * Grounded, semi-stable, preferred, complete, ideal, eager and admissible semantics do not satisfy
   naivety. van der Torre, Vesic (2018), Table 1, except for admissible semantics.
@@ -48,7 +48,7 @@ variable {σ}
 /-! ### Semantics satisfying naivety -/
 
 /-- If every `σ`-extension is a `τ`-extension and `τ` satisfies naivety, then so does `σ`. -/
-theorem Naivety.of_subset {τ : Semantics U} (hτ : τ.Naivety) (h : ∀ F, σ F ⊆ τ F) : σ.Naivety :=
+theorem Naivety.of_le {τ : Semantics U} (hτ : τ.Naivety) (h : σ ≤ τ) : σ.Naivety :=
   fun F E hE ↦ hτ F E (h F hE)
 
 /-- Naive semantics satisfies naivety. van der Torre, Vesic (2018), Table 1. -/
@@ -58,11 +58,11 @@ theorem naive_naivety : (naive : Semantics U).Naivety :=
 
 /-- Stage semantics satisfies naivety. van der Torre, Vesic (2018), Table 1. -/
 theorem stage_naivety : (stage : Semantics U).Naivety :=
-  naive_naivety.of_subset fun _ _ hstg ↦ hstg.isNaive
+  naive_naivety.of_le stage_le_naive
 
 /-- Stable semantics satisfies naivety. van der Torre, Vesic (2018), Table 1. -/
 theorem stable_naivety : (stable : Semantics U).Naivety :=
-  stage_naivety.of_subset fun _ _ hst ↦ hst.isStage
+  stage_naivety.of_le stable_le_stage
 
 /-! ### Semantics not satisfying naivety -/
 
@@ -105,16 +105,16 @@ theorem eager_not_naivety : ¬(eager : Semantics (Fin 3)).Naivety := by
 /-- Preferred semantics does not satisfy naivety: otherwise semi-stable semantics would satisfy it
 too. van der Torre, Vesic (2018), Table 1. -/
 theorem preferred_not_naivety : ¬(preferred : Semantics (Fin 3)).Naivety :=
-  fun h ↦ semiStable_not_naivety (h.of_subset fun _ _ hss ↦ hss.isPreferred)
+  fun h ↦ semiStable_not_naivety (h.of_le semiStable_le_preferred)
 
 /-- Complete semantics does not satisfy naivety: otherwise preferred semantics would satisfy it too.
 van der Torre, Vesic (2018), Table 1. -/
 theorem complete_not_naivety : ¬(complete : Semantics (Fin 3)).Naivety :=
-  fun h ↦ preferred_not_naivety (h.of_subset fun _ _ hpr ↦ hpr.isComplete)
+  fun h ↦ preferred_not_naivety (h.of_le preferred_le_complete)
 
 /-- Admissible semantics does not satisfy naivety: otherwise complete semantics would satisfy it
 too. -/
 theorem admissible_not_naivety : ¬(admissible : Semantics (Fin 3)).Naivety :=
-  fun h ↦ complete_not_naivety (h.of_subset fun _ _ hco ↦ hco.isAdmissible)
+  fun h ↦ complete_not_naivety (h.of_le complete_le_admissible)
 
 end AF.Semantics
