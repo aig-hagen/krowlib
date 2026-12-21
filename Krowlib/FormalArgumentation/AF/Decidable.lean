@@ -5,8 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Semantics.Grounded
-public import Krowlib.FormalArgumentation.AF.Semantics.SemiStable
+public import Krowlib.FormalArgumentation.AF.Semantics.Eager
 public import Krowlib.FormalArgumentation.AF.Semantics.Stage
 public import Mathlib.Data.Fintype.Powerset
 
@@ -21,14 +20,15 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * `AF.ofList n atts`: the AF with arguments `0, …, n - 1` and the attacks in the list `atts`.
 * `AF.decidableIsConflictFree`, `AF.decidableIsAdmissible`, `AF.decidableIsComplete`,
   `AF.decidableIsStable`, `AF.decidableIsPreferred`, `AF.decidableIsGrounded`,
-  `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`: the semantics are
-  decidable for finite AFs.
+  `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`,
+  `AF.decidableIsIdeal`, `AF.decidableIsEager`: the semantics are decidable for finite AFs.
 
 ## Main results
 
 * `AF.isPreferred_iff_forall_finset`, `AF.isGrounded_iff_forall_finset`,
   `AF.isSemiStable_iff_forall_finset`, `AF.isNaive_iff_forall_finset`,
-  `AF.isStage_iff_forall_finset`: over a finite universe it is enough to compare with finite sets,
+  `AF.isStage_iff_forall_finset`, `AF.isIdeal_iff_forall_finset`,
+  `AF.isEager_iff_forall_finset`: over a finite universe it is enough to compare with finite sets,
   which can be enumerated.
 
 ## Implementation notes
@@ -39,10 +39,10 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * A statement about every set `E : Set (Fin n)`, such as "`{1, 3}` is the only semi-stable
   extension", is first turned into one about finite sets: `lift E to Finset (Fin n) using
   E.toFinite`, then `norm_cast`, `revert E` and `decide`.
-* The instances for grounded, preferred, semi-stable, naive and stage go through all sets of
-  arguments, so their running time grows exponentially. With default options `decide` works for
-  about 6 arguments; larger examples need a higher `maxRecDepth`. `native_decide` is not used, since
-  it also trusts the compiler.
+* The instances for grounded, preferred, semi-stable, naive, stage, ideal and eager go through all
+  sets of arguments, so their running time grows exponentially. With default options `decide` works
+  for about 6 arguments; larger examples need a higher `maxRecDepth`. `native_decide` is not used,
+  since it also trusts the compiler.
 -/
 
 @[expose] public section
@@ -164,6 +164,58 @@ theorem isStage_iff_forall_finset :
     lift T to Finset U using T.toFinite
     exact hmax T hT hET
 
+/-- Over a finite universe, `E` is ideal iff it is admissible, contained in every preferred finite
+set, and contains every admissible finite set with this property that contains `E`. Used to decide
+`IsIdeal`. -/
+theorem isIdeal_iff_forall_finset :
+    F.IsIdeal E ↔
+      (F.IsAdmissible E ∧ ∀ P : Finset U, F.IsPreferred P → E ⊆ P) ∧
+        ∀ T : Finset U, F.IsAdmissible T → E ⊆ T →
+          (∀ P : Finset U, F.IsPreferred P → (T : Set U) ⊆ P) → (T : Set U) ⊆ E := by
+  -- It is enough to check the preferred finite sets, since every set over a finite universe is
+  -- finite.
+  have hfin : ∀ S : Set U,
+      (∀ P, F.IsPreferred P → S ⊆ P) ↔ ∀ P : Finset U, F.IsPreferred P → S ⊆ P := by
+    refine fun S ↦ ⟨fun h P ↦ h P, fun h P hP ↦ ?_⟩
+    lift P to Finset U using P.toFinite
+    exact h P hP
+  constructor
+  · -- "⇒": a finite set is in particular a set.
+    intro hE
+    exact ⟨⟨hE.isAdmissible, (hfin E).1 hE.prop.2⟩,
+      fun T hT hET hTP ↦ hE.le_of_ge ⟨hT, (hfin T).2 hTP⟩ hET⟩
+  · -- "⇐": every set over a finite universe is a finite set.
+    rintro ⟨⟨hadm, hsub⟩, hmax⟩
+    refine ⟨⟨hadm, (hfin E).2 hsub⟩, fun T hT hET ↦ ?_⟩
+    lift T to Finset U using T.toFinite
+    exact hmax T hT.1 hET ((hfin T).1 hT.2)
+
+/-- Over a finite universe, `E` is eager iff it is admissible, contained in every semi-stable finite
+set, and contains every admissible finite set with this property that contains `E`. Used to decide
+`IsEager`. -/
+theorem isEager_iff_forall_finset :
+    F.IsEager E ↔
+      (F.IsAdmissible E ∧ ∀ P : Finset U, F.IsSemiStable P → E ⊆ P) ∧
+        ∀ T : Finset U, F.IsAdmissible T → E ⊆ T →
+          (∀ P : Finset U, F.IsSemiStable P → (T : Set U) ⊆ P) → (T : Set U) ⊆ E := by
+  -- It is enough to check the semi-stable finite sets, since every set over a finite universe is
+  -- finite.
+  have hfin : ∀ S : Set U,
+      (∀ P, F.IsSemiStable P → S ⊆ P) ↔ ∀ P : Finset U, F.IsSemiStable P → S ⊆ P := by
+    refine fun S ↦ ⟨fun h P ↦ h P, fun h P hP ↦ ?_⟩
+    lift P to Finset U using P.toFinite
+    exact h P hP
+  constructor
+  · -- "⇒": a finite set is in particular a set.
+    intro hE
+    exact ⟨⟨hE.isAdmissible, (hfin E).1 hE.prop.2⟩,
+      fun T hT hET hTP ↦ hE.le_of_ge ⟨hT, (hfin T).2 hTP⟩ hET⟩
+  · -- "⇐": every set over a finite universe is a finite set.
+    rintro ⟨⟨hadm, hsub⟩, hmax⟩
+    refine ⟨⟨hadm, (hfin E).2 hsub⟩, fun T hT hET ↦ ?_⟩
+    lift T to Finset U using T.toFinite
+    exact hmax T hT.1 hET ((hfin T).1 hT.2)
+
 end Finset
 
 /-! ### Decidable instances
@@ -243,6 +295,30 @@ instance decidableIsStage : Decidable (F.IsStage S) :=
   decidable_of_iff (F.IsConflictFree S ∧ ∀ T : Finset U, F.IsConflictFree T →
     (∀ a ∈ S⊕_F, a ∈ (T : Set U)⊕_F) → ∀ a ∈ (T : Set U)⊕_F, a ∈ S⊕_F)
     isStage_iff_forall_finset.symm
+
+/-- Being contained in every preferred finite set is decidable. Used to decide `IsIdeal`. -/
+instance : Decidable (∀ P : Finset U, F.IsPreferred P → ∀ a ∈ S, a ∈ (P : Set U)) := inferInstance
+
+/-- Being the ideal extension is decidable: compare with every finite set. -/
+instance decidableIsIdeal : Decidable (F.IsIdeal S) :=
+  decidable_of_iff ((F.IsAdmissible S ∧
+      ∀ P : Finset U, F.IsPreferred P → ∀ a ∈ S, a ∈ (P : Set U)) ∧
+    ∀ T : Finset U, F.IsAdmissible T → (∀ a ∈ S, a ∈ (T : Set U)) →
+      (∀ P : Finset U, F.IsPreferred P → ∀ a ∈ (T : Set U), a ∈ (P : Set U)) →
+        ∀ a ∈ (T : Set U), a ∈ S)
+    isIdeal_iff_forall_finset.symm
+
+/-- Being contained in every semi-stable finite set is decidable. Used to decide `IsEager`. -/
+instance : Decidable (∀ P : Finset U, F.IsSemiStable P → ∀ a ∈ S, a ∈ (P : Set U)) := inferInstance
+
+/-- Being an eager extension is decidable: compare with every finite set. -/
+instance decidableIsEager : Decidable (F.IsEager S) :=
+  decidable_of_iff ((F.IsAdmissible S ∧
+      ∀ P : Finset U, F.IsSemiStable P → ∀ a ∈ S, a ∈ (P : Set U)) ∧
+    ∀ T : Finset U, F.IsAdmissible T → (∀ a ∈ S, a ∈ (T : Set U)) →
+      (∀ P : Finset U, F.IsSemiStable P → ∀ a ∈ (T : Set U), a ∈ (P : Set U)) →
+        ∀ a ∈ (T : Set U), a ∈ S)
+    isEager_iff_forall_finset.symm
 
 end Decidable
 

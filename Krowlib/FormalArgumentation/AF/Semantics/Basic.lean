@@ -5,8 +5,7 @@ Authors: Lars Bengel, Jonas Klein
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Semantics.Grounded
-public import Krowlib.FormalArgumentation.AF.Semantics.SemiStable
+public import Krowlib.FormalArgumentation.AF.Semantics.Eager
 public import Krowlib.FormalArgumentation.AF.Semantics.Stage
 
 /-!
@@ -21,8 +20,9 @@ Treating semantics as values lets acceptance and principles be stated once for a
   assigning to each framework `F` a set of subsets of `F.args`. `σ F` is the set of extensions of
   `F` under `σ`. van der Torre, Vesic (2018), Definition 2.3.
 * `AF.Semantics.admissible`, `AF.Semantics.complete`, `AF.Semantics.preferred`,
-  `AF.Semantics.grounded`, `AF.Semantics.stable`, `AF.Semantics.semiStable`,
-  `AF.Semantics.naive`, `AF.Semantics.stage`: the library semantics as `AF.Semantics U` values.
+  `AF.Semantics.grounded`, `AF.Semantics.stable`, `AF.Semantics.semiStable`, `AF.Semantics.naive`,
+  `AF.Semantics.stage`, `AF.Semantics.ideal`, `AF.Semantics.eager`: the library semantics as
+  `AF.Semantics U` values.
 
 ## Implementation notes
 
@@ -105,6 +105,16 @@ def stage : Semantics U where
   extensions F := {E | F.IsStage E}
   subset_args _ _ h := h.isConflictFree.subset_args
 
+/-- Ideal semantics as a `Semantics U`. -/
+def ideal : Semantics U where
+  extensions F := {E | F.IsIdeal E}
+  subset_args _ _ h := h.isAdmissible.isConflictFree.subset_args
+
+/-- Eager semantics as a `Semantics U`. -/
+def eager : Semantics U where
+  extensions F := {E | F.IsEager E}
+  subset_args _ _ h := h.isAdmissible.isConflictFree.subset_args
+
 /-- The extensions under admissible semantics are the admissible sets. -/
 @[simp] theorem mem_admissible : E ∈ admissible F ↔ F.IsAdmissible E := Iff.rfl
 /-- The extensions under complete semantics are the complete extensions. -/
@@ -121,5 +131,9 @@ def stage : Semantics U where
 @[simp] theorem mem_naive : E ∈ naive F ↔ F.IsNaive E := Iff.rfl
 /-- The extensions under stage semantics are the stage extensions. -/
 @[simp] theorem mem_stage : E ∈ stage F ↔ F.IsStage E := Iff.rfl
+/-- The only extension under ideal semantics is the ideal extension. -/
+@[simp] theorem mem_ideal : E ∈ ideal F ↔ F.IsIdeal E := Iff.rfl
+/-- The extensions under eager semantics are the eager extensions. -/
+@[simp] theorem mem_eager : E ∈ eager F ↔ F.IsEager E := Iff.rfl
 
 end AF.Semantics
