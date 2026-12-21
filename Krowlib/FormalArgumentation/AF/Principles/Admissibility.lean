@@ -9,7 +9,7 @@ public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 
 /-!
-# The conflict-freeness, defence and admissibility principles
+# The conflict-freeness, defence, admissibility and strong admissibility principles
 
 A principle is a property that a semantics may or may not satisfy. It is formalized as a predicate
 on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
@@ -22,6 +22,8 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
   van der Torre, Vesic (2018), Principle 3.
 * `AF.Semantics.Admissibility σ`: every extension is admissible.
   van der Torre, Vesic (2018), Principle 4.
+* `AF.Semantics.StrongAdmissibility σ`: every extension strongly defends its members.
+  Baroni, Giacomin (2007), Definition 14.
 
 ## Main results
 
@@ -36,6 +38,12 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
   eager semantics van der Torre, Vesic (2018), Table 1.
 * Naive and stage semantics satisfy conflict-freeness, but neither defence nor admissibility.
   van der Torre, Vesic (2018), Table 1.
+* `AF.Semantics.strongAdmissibility_iff_le`: `σ` satisfies strong admissibility iff all its
+  extensions are strongly admissible.
+* `AF.Semantics.StrongAdmissibility.admissibility`: strong admissibility implies admissibility.
+  van der Torre, Vesic (2018), Observation 2.
+* Grounded and strongly admissible semantics satisfy strong admissibility, all other semantics do
+  not. Baroni, Giacomin (2007), Table 1; van der Torre, Vesic (2018), Table 1.
 
 ## Implementation notes
 
@@ -76,6 +84,10 @@ def Defence : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ E, F.Defends E a
 van der Torre, Vesic (2018), Principle 4; Baroni, Giacomin (2007), Definition 12. -/
 def Admissibility : Prop := ∀ F, ∀ E ∈ σ F, F.IsAdmissible E
 
+/-- `σ` satisfies the strong admissibility principle: every extension strongly defends each of its
+members. Baroni, Giacomin (2007), Definition 14. -/
+def StrongAdmissibility : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ E, F.StronglyDefends E a
+
 variable {σ}
 
 /-! ### Relations between the principles -/
@@ -94,6 +106,16 @@ right is van der Torre, Vesic (2018), Observation 1; the converse is not stated 
 immediate from the definition of admissible sets. -/
 theorem admissibility_iff : σ.Admissibility ↔ σ.ConflictFreeness ∧ σ.Defence :=
   ⟨fun h ↦ ⟨h.conflictFreeness, h.defence⟩, fun h F E hE ↦ ⟨h.1 F E hE, h.2 F E hE⟩⟩
+
+/-- `σ` satisfies strong admissibility iff all its extensions are strongly admissible. -/
+theorem strongAdmissibility_iff_le : σ.StrongAdmissibility ↔ σ ≤ stronglyAdmissible :=
+  -- Extensions are sets of arguments, so only strong defence is left to compare.
+  ⟨fun h F E hE ↦ ⟨σ.subset_args F E hE, h F E hE⟩, fun h F _ hE ↦ (h F hE).stronglyDefends⟩
+
+/-- Strong admissibility implies admissibility. van der Torre, Vesic (2018), Observation 2. -/
+theorem StrongAdmissibility.admissibility (h : σ.StrongAdmissibility) : σ.Admissibility :=
+  -- Every extension is strongly admissible, and strongly admissible sets are admissible.
+  fun F _ hE ↦ (strongAdmissibility_iff_le.1 h F hE).isAdmissible
 
 /-! ### Semantics satisfying admissibility -/
 
@@ -166,5 +188,71 @@ theorem stage_not_admissibility : ¬(stage : Semantics (Fin 3)).Admissibility :=
 van der Torre, Vesic (2018), Table 1. -/
 theorem naive_not_admissibility : ¬(naive : Semantics (Fin 3)).Admissibility :=
   fun h ↦ naive_not_defence h.defence
+
+/-! ### Semantics satisfying strong admissibility -/
+
+/-- If every `σ`-extension is a `τ`-extension and `τ` satisfies strong admissibility, then so does
+`σ`. -/
+theorem StrongAdmissibility.of_le {τ : Semantics U} (hτ : τ.StrongAdmissibility) (h : σ ≤ τ) :
+    σ.StrongAdmissibility :=
+  fun F E hE ↦ hτ F E (h F hE)
+
+/-- Strongly admissible semantics satisfies strong admissibility. -/
+theorem stronglyAdmissible_strongAdmissibility :
+    (stronglyAdmissible : Semantics U).StrongAdmissibility :=
+  -- Strongly admissible sets strongly defend their members by definition.
+  fun _ _ h ↦ h.stronglyDefends
+
+/-- Grounded semantics satisfies strong admissibility. Baroni, Giacomin (2007), Proposition 49. -/
+theorem grounded_strongAdmissibility : (grounded : Semantics U).StrongAdmissibility :=
+  stronglyAdmissible_strongAdmissibility.of_le grounded_le_stronglyAdmissible
+
+/-! ### Semantics not satisfying strong admissibility -/
+
+/-- Stable semantics does not satisfy strong admissibility: in `0 ⇄ 1`, the stable extension `{0}`
+does not strongly defend `0` against `1`. Baroni, Giacomin (2007), Table 1. -/
+theorem stable_not_strongAdmissibility : ¬(stable : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ twoCycle_not_le.1 (strongAdmissibility_iff_le.1 h)
+
+/-- Semi-stable semantics does not satisfy strong admissibility. Baroni, Giacomin (2007),
+Table 1. -/
+theorem semiStable_not_strongAdmissibility :
+    ¬(semiStable : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ stable_not_strongAdmissibility (h.of_le stable_le_semiStable)
+
+/-- Preferred semantics does not satisfy strong admissibility. Baroni, Giacomin (2007),
+Table 1. -/
+theorem preferred_not_strongAdmissibility : ¬(preferred : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ semiStable_not_strongAdmissibility (h.of_le semiStable_le_preferred)
+
+/-- Complete semantics does not satisfy strong admissibility. Baroni, Giacomin (2007),
+Table 1. -/
+theorem complete_not_strongAdmissibility : ¬(complete : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ preferred_not_strongAdmissibility (h.of_le preferred_le_complete)
+
+/-- Admissible semantics does not satisfy strong admissibility. -/
+theorem admissible_not_strongAdmissibility :
+    ¬(admissible : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ complete_not_strongAdmissibility (h.of_le complete_le_admissible)
+
+/-- Stage semantics does not satisfy strong admissibility. van der Torre, Vesic (2018),
+Table 1. -/
+theorem stage_not_strongAdmissibility : ¬(stage : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ stable_not_strongAdmissibility (h.of_le stable_le_stage)
+
+/-- Naive semantics does not satisfy strong admissibility. van der Torre, Vesic (2018),
+Table 1. -/
+theorem naive_not_strongAdmissibility : ¬(naive : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ stage_not_strongAdmissibility (h.of_le stage_le_naive)
+
+/-- Ideal semantics does not satisfy strong admissibility: in `0 → 0, 0 ⇄ 1`, the ideal extension
+`{1}` does not strongly defend `1` against `0`. Baroni, Giacomin (2007), Table 1. -/
+theorem ideal_not_strongAdmissibility : ¬(ideal : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ selfAttacker_twoCycle_not_le.2.2.1 (strongAdmissibility_iff_le.1 h)
+
+/-- Eager semantics does not satisfy strong admissibility: in `0 → 0, 0 ⇄ 1`, the eager extension
+`{1}` does not strongly defend `1` against `0`. van der Torre, Vesic (2018), Table 1. -/
+theorem eager_not_strongAdmissibility : ¬(eager : Semantics (Fin 2)).StrongAdmissibility :=
+  fun h ↦ selfAttacker_twoCycle_not_le.2.2.2 (strongAdmissibility_iff_le.1 h)
 
 end AF.Semantics

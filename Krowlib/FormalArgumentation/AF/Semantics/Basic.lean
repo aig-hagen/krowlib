@@ -7,6 +7,7 @@ module
 
 public import Krowlib.FormalArgumentation.AF.Semantics.Eager
 public import Krowlib.FormalArgumentation.AF.Semantics.Stage
+public import Krowlib.FormalArgumentation.AF.Semantics.StronglyAdmissible
 
 /-!
 # Semantics as objects
@@ -21,8 +22,8 @@ Treating semantics as values lets acceptance and principles be stated once for a
   `F` under `σ`. van der Torre, Vesic (2018), Definition 2.3.
 * `AF.Semantics.admissible`, `AF.Semantics.complete`, `AF.Semantics.preferred`,
   `AF.Semantics.grounded`, `AF.Semantics.stable`, `AF.Semantics.semiStable`, `AF.Semantics.naive`,
-  `AF.Semantics.stage`, `AF.Semantics.ideal`, `AF.Semantics.eager`: the library semantics as
-  `AF.Semantics U` values.
+  `AF.Semantics.stage`, `AF.Semantics.ideal`, `AF.Semantics.eager`,
+  `AF.Semantics.stronglyAdmissible`: the library semantics as `AF.Semantics U` values.
 * The order on semantics: `σ ≤ τ` if every `σ`-extension of a framework is also a `τ`-extension.
 
 ## Implementation notes
@@ -125,6 +126,11 @@ def eager : Semantics U where
   extensions F := {E | F.IsEager E}
   subset_args _ _ h := h.isAdmissible.isConflictFree.subset_args
 
+/-- Strongly admissible semantics as a `Semantics U`. -/
+def stronglyAdmissible : Semantics U where
+  extensions F := {E | F.IsStronglyAdmissible E}
+  subset_args _ _ h := h.subset_args
+
 /-- The extensions under admissible semantics are the admissible sets. -/
 @[simp] theorem mem_admissible : E ∈ admissible F ↔ F.IsAdmissible E := Iff.rfl
 /-- The extensions under complete semantics are the complete extensions. -/
@@ -145,5 +151,8 @@ def eager : Semantics U where
 @[simp] theorem mem_ideal : E ∈ ideal F ↔ F.IsIdeal E := Iff.rfl
 /-- The extensions under eager semantics are the eager extensions. -/
 @[simp] theorem mem_eager : E ∈ eager F ↔ F.IsEager E := Iff.rfl
+/-- The extensions under strongly admissible semantics are the strongly admissible sets. -/
+@[simp] theorem mem_stronglyAdmissible :
+    E ∈ stronglyAdmissible F ↔ F.IsStronglyAdmissible E := Iff.rfl
 
 end AF.Semantics

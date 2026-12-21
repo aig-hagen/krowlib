@@ -23,9 +23,11 @@ for all inclusions that do not hold.
 * `AF.Semantics.ideal_le_complete`: Dung, Mancarella, Toni (2007), Theorem 2.1(ii).
 * `AF.Semantics.eager_le_complete`: Caminada (2007), Theorem 4.
 * `AF.Semantics.complete_le_admissible`: Dung (1995), Definition 23.
+* `AF.Semantics.grounded_le_stronglyAdmissible`: Baroni, Giacomin (2007), Proposition 49.
+* `AF.Semantics.stronglyAdmissible_le_admissible`: Caminada (2014), Theorem 2.
 * `AF.Semantics.stable_le_stage`, `AF.Semantics.stage_le_naive`: Gaggl, Woltran (2011),
   Equation (1).
-* `AF.Semantics.admissible_not_le_complete`, `AF.Semantics.naive_not_le_stage`,
+* `AF.Semantics.stronglyAdmissible_not_le_complete`, `AF.Semantics.naive_not_le_stage`,
   `AF.Semantics.twoCycle_not_le`, `AF.Semantics.selfAttacker_not_le`,
   `AF.Semantics.selfAttacker_twoCycle_not_le`, `AF.Semantics.twoCycle_threeCycle_not_le`: no other
   inclusions hold, except those that follow by transitivity.
@@ -47,6 +49,9 @@ for all inclusions that do not hold.
   Intelligence 171 (2007).
 * M. Caminada, *Comparing two unique extension semantics for formal argumentation: ideal and eager*,
   BNAIC 2007.
+* P. Baroni, M. Giacomin, *On principle-based evaluation of extension-based argumentation
+  semantics*, Artificial Intelligence 171 (2007).
+* M. Caminada, *Strong Admissibility Revisited*, COMMA 2014.
 * S. A. Gaggl, S. Woltran, *Strong equivalence for argumentation semantics based on conflict-free
   sets*, ECSQARU 2011.
 -/
@@ -87,6 +92,14 @@ theorem eager_le_complete : (eager : Semantics U) ≤ complete :=
 theorem complete_le_admissible : (complete : Semantics U) ≤ admissible :=
   fun _ _ hco ↦ hco.isAdmissible
 
+/-- The grounded extension is strongly admissible. Baroni, Giacomin (2007), Proposition 49. -/
+theorem grounded_le_stronglyAdmissible : (grounded : Semantics U) ≤ stronglyAdmissible :=
+  fun _ _ hgr ↦ hgr.isStronglyAdmissible
+
+/-- Every strongly admissible set is admissible. Caminada (2014), Theorem 2. -/
+theorem stronglyAdmissible_le_admissible : (stronglyAdmissible : Semantics U) ≤ admissible :=
+  fun _ _ h ↦ h.isAdmissible
+
 /-- Every stable extension is a stage extension. Gaggl, Woltran (2011), Equation (1). -/
 theorem stable_le_stage : (stable : Semantics U) ≤ stage :=
   fun _ _ hst ↦ hst.isStage
@@ -97,13 +110,14 @@ theorem stage_le_naive : (stage : Semantics U) ≤ naive :=
 
 /-! ### Non-inclusions -/
 
-/-- Admissible sets need not be complete: if `0` is the only argument and not attacked, then `∅` is
-admissible, but it defends `0`. -/
-theorem admissible_not_le_complete : ¬(admissible : Semantics (Fin 1)) ≤ complete := by
-  -- `∅` is admissible, but not complete.
-  have hadm : (ofList 1 []).IsAdmissible ∅ := by decide
+/-- Strongly admissible sets need not be complete: if `0` is the only argument and not attacked,
+then `∅` is strongly admissible, but it defends `0`. -/
+theorem stronglyAdmissible_not_le_complete :
+    ¬(stronglyAdmissible : Semantics (Fin 1)) ≤ complete := by
+  -- `∅` is strongly admissible, but not complete.
+  have hsa : (ofList 1 []).IsStronglyAdmissible ∅ := by decide
   have hco : ¬(ofList 1 []).IsComplete ∅ := by decide
-  exact fun h ↦ hco (h _ hadm)
+  exact fun h ↦ hco (h _ hsa)
 
 /-- Naive extensions need not be stage extensions: in `0 → 1`, `{1}` is naive, but `{0}` has a
 larger range. -/
@@ -114,18 +128,19 @@ theorem naive_not_le_stage : ¬(naive : Semantics (Fin 2)) ≤ stage := by
   exact fun h ↦ hstg (h _ hna)
 
 /-- Non-inclusions shown by `0 ⇄ 1`, the Nixon diamond of Dung (1995), Example 9. The stable
-extensions are `{0}` and `{1}`, while `∅` is the grounded, the ideal and the eager extension. -/
+extensions are `{0}` and `{1}`, while `∅` is the grounded, the ideal and the eager extension, and
+the only strongly admissible set. -/
 theorem twoCycle_not_le :
-    ¬(stable : Semantics (Fin 2)) ≤ grounded ∧
+    ¬(stable : Semantics (Fin 2)) ≤ stronglyAdmissible ∧
       ¬(stable : Semantics (Fin 2)) ≤ ideal ∧
       ¬(stable : Semantics (Fin 2)) ≤ eager ∧
       ¬(grounded : Semantics (Fin 2)) ≤ preferred ∧
       ¬(ideal : Semantics (Fin 2)) ≤ preferred ∧
       ¬(eager : Semantics (Fin 2)) ≤ preferred := by
-  -- `{0}` is stable, but not grounded, ideal or eager. For `∅` it is the other way round, and `∅`
-  -- is not preferred.
+  -- `{0}` is stable, but not strongly admissible, ideal or eager. `∅` is grounded, ideal and eager,
+  -- but not preferred.
   have hst : (ofList 2 [(0, 1), (1, 0)]).IsStable {0} := by decide
-  have hgr₀ : ¬(ofList 2 [(0, 1), (1, 0)]).IsGrounded {0} := by decide
+  have hsa₀ : ¬(ofList 2 [(0, 1), (1, 0)]).IsStronglyAdmissible {0} := by decide
   have hid₀ : ¬(ofList 2 [(0, 1), (1, 0)]).IsIdeal {0} := by decide
   have hea₀ : ¬(ofList 2 [(0, 1), (1, 0)]).IsEager {0} := by decide
   have hgr : (ofList 2 [(0, 1), (1, 0)]).IsGrounded ∅ := by decide
@@ -133,7 +148,7 @@ theorem twoCycle_not_le :
   have hea : (ofList 2 [(0, 1), (1, 0)]).IsEager ∅ := by decide
   have hpr : ¬(ofList 2 [(0, 1), (1, 0)]).IsPreferred ∅ := by decide
   -- Each inclusion would carry the extension over to the other semantics.
-  exact ⟨fun h ↦ hgr₀ (h _ hst),
+  exact ⟨fun h ↦ hsa₀ (h _ hst),
     fun h ↦ hid₀ (h _ hst),
     fun h ↦ hea₀ (h _ hst),
     fun h ↦ hpr (h _ hgr),
@@ -164,25 +179,26 @@ theorem selfAttacker_not_le :
     fun h ↦ hna (h _ hid),
     fun h ↦ hna (h _ hea)⟩
 
-/-- Non-inclusions shown by `0 → 0, 0 ⇄ 1`. The grounded extension is `∅`, while `{1}` is the ideal
-and the eager extension. Caminada (2007), Figure 2, with the arguments `A, B` numbered `1, 0`. -/
+/-- Non-inclusions shown by `0 → 0, 0 ⇄ 1`. The grounded extension and only strongly admissible set
+is `∅`, while `{1}` is the ideal and the eager extension.
+Caminada (2007), Figure 2, with the arguments `A, B` numbered `1, 0`. -/
 theorem selfAttacker_twoCycle_not_le :
     ¬(grounded : Semantics (Fin 2)) ≤ ideal ∧
       ¬(grounded : Semantics (Fin 2)) ≤ eager ∧
-      ¬(ideal : Semantics (Fin 2)) ≤ grounded ∧
-      ¬(eager : Semantics (Fin 2)) ≤ grounded := by
-  -- `∅` is grounded, but not ideal or eager. For `{1}` it is the other way round.
+      ¬(ideal : Semantics (Fin 2)) ≤ stronglyAdmissible ∧
+      ¬(eager : Semantics (Fin 2)) ≤ stronglyAdmissible := by
+  -- `∅` is grounded, but not ideal or eager. `{1}` is ideal and eager, but not strongly admissible.
   have hgr : (ofList 2 [(0, 0), (0, 1), (1, 0)]).IsGrounded ∅ := by decide
   have hid₀ : ¬(ofList 2 [(0, 0), (0, 1), (1, 0)]).IsIdeal ∅ := by decide
   have hea₀ : ¬(ofList 2 [(0, 0), (0, 1), (1, 0)]).IsEager ∅ := by decide
   have hid : (ofList 2 [(0, 0), (0, 1), (1, 0)]).IsIdeal {1} := by decide
   have hea : (ofList 2 [(0, 0), (0, 1), (1, 0)]).IsEager {1} := by decide
-  have hgr₁ : ¬(ofList 2 [(0, 0), (0, 1), (1, 0)]).IsGrounded {1} := by decide
+  have hsa₁ : ¬(ofList 2 [(0, 0), (0, 1), (1, 0)]).IsStronglyAdmissible {1} := by decide
   -- Each inclusion would carry the extension over to the other semantics.
   exact ⟨fun h ↦ hid₀ (h _ hgr),
     fun h ↦ hea₀ (h _ hgr),
-    fun h ↦ hgr₁ (h _ hid),
-    fun h ↦ hgr₁ (h _ hea)⟩
+    fun h ↦ hsa₁ (h _ hid),
+    fun h ↦ hsa₁ (h _ hea)⟩
 
 /-- Non-inclusions shown by `0 ⇄ 1 → 2 → 3 → 4 → 2`. The preferred extensions are `{0}` and
 `{1, 3}`, but only `{1, 3}` is semi-stable. So the ideal extension is `∅`, while the eager extension
