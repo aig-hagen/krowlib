@@ -7,6 +7,7 @@ module
 
 public import Krowlib.FormalArgumentation.AF.Semantics.Eager
 public import Krowlib.FormalArgumentation.AF.Semantics.Stage
+public import Krowlib.FormalArgumentation.AF.Semantics.StronglyAdmissible
 public import Mathlib.Data.Fintype.Powerset
 
 /-!
@@ -21,7 +22,8 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * `AF.decidableIsConflictFree`, `AF.decidableIsAdmissible`, `AF.decidableIsComplete`,
   `AF.decidableIsStable`, `AF.decidableIsPreferred`, `AF.decidableIsGrounded`,
   `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`,
-  `AF.decidableIsIdeal`, `AF.decidableIsEager`: the semantics are decidable for finite AFs.
+  `AF.decidableIsIdeal`, `AF.decidableIsEager`, `AF.decidableIsStronglyAdmissible`: the semantics
+  are decidable for finite AFs.
 
 ## Main results
 
@@ -39,10 +41,10 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * A statement about every set `E : Set (Fin n)`, such as "`{1, 3}` is the only semi-stable
   extension", is first turned into one about finite sets: `lift E to Finset (Fin n) using
   E.toFinite`, then `norm_cast`, `revert E` and `decide`.
-* The instances for grounded, preferred, semi-stable, naive, stage, ideal and eager go through all
-  sets of arguments, so their running time grows exponentially. With default options `decide` works
-  for about 6 arguments; larger examples need a higher `maxRecDepth`. `native_decide` is not used,
-  since it also trusts the compiler.
+* The instances for grounded, preferred, semi-stable, naive, stage, ideal, eager and strongly
+  admissible sets go through all sets of arguments, so their running time grows exponentially. With
+  default options `decide` works for about 6 arguments; larger examples need a higher
+  `maxRecDepth`. `native_decide` is not used, since it also trusts the compiler.
 -/
 
 @[expose] public section
@@ -319,6 +321,18 @@ instance decidableIsEager : Decidable (F.IsEager S) :=
       (∀ P : Finset U, F.IsSemiStable P → ∀ a ∈ (T : Set U), a ∈ (P : Set U)) →
         ∀ a ∈ (T : Set U), a ∈ S)
     isEager_iff_forall_finset.symm
+
+/-- Strong admissibility is decidable: check whether `S` is the grounded extension of the
+restriction of `F` to `S` and the attackers of `S`. -/
+instance decidableIsStronglyAdmissible : Decidable (F.IsStronglyAdmissible S) :=
+  -- An argument of the restriction is an argument of `F` that is in `S` or attacks some member.
+  letI : DecidablePred (· ∈ (F ↓ S ∪ S⁻_F).args) := fun a ↦
+    inferInstanceAs (Decidable (a ∈ F.args ∧ (a ∈ S ∨ ∃ b, b ∈ S ∧ F.Attacks a b)))
+  -- An attack of the restriction is an attack of `F` between such arguments.
+  letI : DecidableRel (F ↓ S ∪ S⁻_F).Attacks := fun a b ↦
+    inferInstanceAs (Decidable (F.Attacks a b ∧ (a ∈ S ∨ ∃ c, c ∈ S ∧ F.Attacks a c) ∧
+      (b ∈ S ∨ ∃ c, c ∈ S ∧ F.Attacks b c)))
+  decidable_of_iff ((F ↓ S ∪ S⁻_F).IsGrounded S) isStronglyAdmissible_iff_isGrounded_restrict.symm
 
 end Decidable
 
