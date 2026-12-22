@@ -31,8 +31,8 @@ equivalent if this remains true whenever both are extended by the same framework
 * Both notions are written `F.Equivalent σ G` and `F.StronglyEquivalent σ G`.
 * The union `F ∪ H` of the paper is the supremum `F ⊔ H` in the order on frameworks.
 * `H` ranges over the frameworks with arguments in `U`. If the arguments of `F` and `G` exhaust `U`,
-  then `H` cannot contain any further argument. Theorems that need such a fresh argument assume
-  that there is one.
+  then `H` cannot contain any further argument. Theorems that need such fresh arguments assume
+  that there are enough of them.
 * The characterizations by kernels come from papers that only consider finite frameworks. Baumann,
   Spanring (2017) states them for infinite ones, without proof. Where such a theorem needs an extra
   assumption or a different proof, its docstring says so.
@@ -76,18 +76,19 @@ theorem StronglyEquivalent.equivalent (h : F.StronglyEquivalent σ G) : F.Equiva
   have hbot := h ⊥
   rwa [sup_bot_eq, sup_bot_eq] at hbot
 
-/-- Suppose that whenever all arguments except `x` attack themselves and `{x}` is admissible, `{x}`
+/-- Suppose that whenever all arguments except `x` attack themselves and nothing attacks `x`, `{x}`
 is a `σ`-extension. If `F` and `G` are strongly equivalent under `σ`, then every argument of `F` is
 one of `G`. This is used for the characterizations of strong equivalence by kernels. It covers the
-case `A(F) ≠ A(G)` in the paper's proof for the a-kernel (`AF.admissibleKernel_tfae`).
+case `A(F) ≠ A(G)` in the paper's proofs for the a-kernel (`AF.admissibleKernel_tfae`) and the
+g-kernel (`AF.groundedKernel_tfae`).
 
 For `a ∈ A(F) \ A(G)` the paper adds only the argument `a`. This needs a `σ`-extension of `G ⊔ H` to
 exist, which may fail for semi-stable semantics if `G` is infinite (Baumann, Spanring (2017), covers
 this case, but omits the proof). So here `H` also lets all other arguments attack themselves, which
 makes `{a}` a `σ`-extension of `G ⊔ H`. -/
 theorem args_subset_of_stronglyEquivalent
-    (hσ : ∀ (K : AF U) (x : U), (∀ c ∈ K.args, c ≠ x → K.Attacks c c) → K.IsAdmissible {x} →
-      {x} ∈ σ K)
+    (hσ : ∀ (K : AF U) (x : U), x ∈ K.args → (∀ c ∈ K.args, c ≠ x → K.Attacks c c) →
+      (∀ c, ¬K.Attacks c x) → {x} ∈ σ K)
     (h : F.StronglyEquivalent σ G) : F.args ⊆ G.args := by
   intro a haF
   by_contra haG
@@ -113,14 +114,8 @@ theorem args_subset_of_stronglyEquivalent
     · exact haG (G.att_subset hca).2
     · exact hcB.2 rfl
     · exact hca
-  -- So `{a}` is admissible, and hence a `σ`-extension of `G ⊔ (H ⊔ A)`.
-  have hadm : (G ⊔ (H ⊔ A)).IsAdmissible {a} := by
-    refine ⟨⟨singleton_subset_iff.2 (Or.inr (Or.inr rfl)), ?_⟩, ?_⟩
-    · rintro c - _ rfl
-      exact hnot c
-    · rintro _ rfl c hca
-      exact absurd hca (hnot c)
-  have hmem := hσ _ a hself hadm
+  -- So `{a}` is a `σ`-extension of `G ⊔ (H ⊔ A)`.
+  have hmem := hσ _ a (Or.inr (Or.inr rfl)) hself hnot
   -- By strong equivalence, it is one of `F ⊔ (H ⊔ A) = F ⊔ H`, and hence of `G ⊔ H`.
   rw [← h (H ⊔ A), hF, h H] at hmem
   -- But `a` is not an argument of `G ⊔ H`.

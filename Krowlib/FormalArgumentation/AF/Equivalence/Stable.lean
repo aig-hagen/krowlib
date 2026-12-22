@@ -333,11 +333,13 @@ theorem stableKernel_eq_iff_stronglyEquivalent_stage (hfresh : ∃ c, c ∉ F.ar
   -- "⇒" is shown above and needs no fresh argument. "⇐": let `F` and `G` be strongly equivalent.
   refine ⟨stronglyEquivalent_stage_of_stableKernel_eq, fun h ↦ ?_⟩
   obtain ⟨c, hcF, -⟩ := hfresh
-  -- If all arguments except `x` attack themselves and `{x}` is admissible, it is a stage extension:
-  -- every conflict-free set is contained in `{x}`.
-  have hstage (K : AF U) (x : U) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
-      (hadm : K.IsAdmissible {x}) : {x} ∈ Semantics.stage K := by
-    refine ⟨hadm.isConflictFree, fun T hT _ ↦ range_mono fun d hd ↦ ?_⟩
+  -- If all arguments except `x` attack themselves and nothing attacks `x`, then `{x}` is a stage
+  -- extension: it is conflict-free, and every conflict-free set is contained in `{x}`.
+  have hstage (K : AF U) (x : U) (hx : x ∈ K.args) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
+      (hnot : ∀ c, ¬K.Attacks c x) : {x} ∈ Semantics.stage K := by
+    refine ⟨⟨singleton_subset_iff.2 hx, ?_⟩, fun T hT _ ↦ range_mono fun d hd ↦ ?_⟩
+    · rintro _ rfl _ rfl
+      exact hnot _
     by_contra hdx
     exact hT.not_attacks d hd d hd (hself d (hT.subset_args hd) hdx)
   -- So `F` and `G` have the same arguments.

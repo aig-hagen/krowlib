@@ -6,6 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Equivalence.Stable
+public import Krowlib.FormalArgumentation.AF.Equivalence.Standard
 public import Mathlib.Data.List.TFAE
 import Mathlib.Tactic.TFAE
 
@@ -116,7 +117,14 @@ theorem stableKernel_eq_of_admissibleKernel_eq (h : F.admissibleKernel = G.admis
     rw [admissibleKernel_attacks, admissibleKernel_attacks] at hab
     rw [stableKernel_attacks, stableKernel_attacks]
     have ha := hself a
-    tauto
+    by_cases haa : F.Attacks a a
+    · -- If `a` attacks itself in `F`, then also in `G`, and only the self-attack is kept.
+      by_cases heq : a = b
+      · subst heq
+        simp [haa, ha.1 haa]
+      · simp [heq, haa, ha.1 haa]
+    · -- Otherwise `a` attacks itself in neither, and both kernels keep the attack `(a, b)`.
+      simpa [haa, ha.not.1 haa] using hab
 
 /-! ### The a-kernel has the same extensions -/
 
@@ -459,10 +467,15 @@ equivalent under `σ` have the same a-kernel. Oikarinen, Woltran (2011), Theorem
 "(f) ⇒ (a)". -/
 theorem admissibleKernel_eq_of_stronglyEquivalent (hσ : σ.FollowsUniquePreferred)
     (h : F.StronglyEquivalent σ G) : F.admissibleKernel = G.admissibleKernel := by
-  -- If all arguments except `x` attack themselves and `{x}` is admissible, it is a `σ`-extension.
-  have hσ' (K : AF U) (x : U) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
-      (hadm : K.IsAdmissible {x}) : {x} ∈ σ K :=
-    (singleton_mem_iff_isAdmissible hσ hself).2 hadm
+  -- If all arguments except `x` attack themselves and nothing attacks `x`, then `{x}` is
+  -- admissible, and hence a `σ`-extension.
+  have hσ' (K : AF U) (x : U) (hx : x ∈ K.args) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
+      (hnot : ∀ c, ¬K.Attacks c x) : {x} ∈ σ K := by
+    refine (singleton_mem_iff_isAdmissible hσ hself).2 ⟨⟨singleton_subset_iff.2 hx, ?_⟩, ?_⟩
+    · rintro _ rfl _ rfl
+      exact hnot _
+    · rintro _ rfl c hc
+      exact (hnot c hc).elim
   -- So `F` and `G` have the same arguments.
   have hargs : F.args = G.args :=
     (args_subset_of_stronglyEquivalent hσ' h).antisymm
@@ -501,7 +514,14 @@ theorem admissibleKernel_eq_of_stronglyEquivalent (hσ : σ.FollowsUniquePreferr
         have h₁ := hattack ha hb hab
         have h₂ := hcounter a hb
         rw [admissibleKernel_attacks, admissibleKernel_attacks]
-        tauto
+        by_cases haa : F.Attacks a a
+        · by_cases hbb : F.Attacks b b
+          · -- If `a` and `b` attack themselves, `(a, b)` is removed in both a-kernels.
+            simp [hab, haa, hbb, hselfa.1 haa, hselfb.1 hbb]
+          · -- If only `a` attacks itself, `(a, b)` is kept iff `b` does not counterattack.
+            simpa [hab, haa, hbb, hselfa.1 haa, hselfb.not.1 hbb, not_imp] using h₂.not
+        · -- If `a` does not attack itself, `(a, b)` is kept iff it is an attack.
+          simpa [hab, haa, hselfa.not.1 haa] using h₁
     · -- Only arguments attack each other.
       exact iff_of_false (fun hF ↦ hmem (F.admissibleKernel.att_subset hF))
         (fun hG ↦ hmem (hargs ▸ G.admissibleKernel.att_subset hG))
@@ -535,21 +555,13 @@ theorem admissibleKernel_tfae (F G : AF U) : List.TFAE [
     ext E
     rw [Semantics.mem_semiStable, Semantics.mem_semiStable, ← isSemiStable_admissibleKernel_iff,
       admissibleKernel_sup_eq_of_admissibleKernel_eq h H, isSemiStable_admissibleKernel_iff]
-  tfae_have 2 → 4 := by
+  tfae_have 2 → 4 :=
     -- Preferred extensions are the maximal admissible sets, so they are the same if the admissible
     -- sets are.
-    intro h H
-    have hadm : (F ⊔ H).IsAdmissible = (G ⊔ H).IsAdmissible :=
-      funext fun E ↦ propext (Set.ext_iff.1 (h H) E)
-    ext E
-    rw [Semantics.mem_preferred, Semantics.mem_preferred, IsPreferred, IsPreferred, hadm]
-  tfae_have 2 → 5 := by
+    fun h H ↦ Equivalent.preferred_of_admissible (h H)
+  tfae_have 2 → 5 :=
     -- Ideal extensions are defined by admissible sets, in part through the preferred extensions.
-    intro h H
-    have hadm : (F ⊔ H).IsAdmissible = (G ⊔ H).IsAdmissible :=
-      funext fun E ↦ propext (Set.ext_iff.1 (h H) E)
-    ext E
-    simp only [Semantics.mem_ideal, IsIdeal, IsPreferred, hadm]
+    fun h H ↦ Equivalent.ideal_of_admissible (h H)
   tfae_have 1 → 6 := by
     -- The same argument as for semi-stable extensions.
     intro h H
