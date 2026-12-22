@@ -27,7 +27,7 @@ namespace AF.Examples
 
 /-- The odd cycle `0 → 1 → 2 → 0`. van der Torre, Vesic (2018), Figure 1, with the arguments
 `a, b, c` numbered `0, 1, 2`. -/
-abbrev threeCycle : AF (Fin 3) := .ofList 3 [(0, 1), (1, 2), (2, 0)]
+abbrev threeCycle : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
 
 /-- `{0}` is a naive extension of the cycle `0 → 1 → 2 → 0`: both other arguments are in conflict
 with `0`. -/

@@ -114,17 +114,21 @@ theorem stage_le_naive : (stage : Semantics U) ≤ naive :=
 then `∅` is strongly admissible, but it defends `0`. -/
 theorem stronglyAdmissible_not_le_complete :
     ¬(stronglyAdmissible : Semantics (Fin 1)) ≤ complete := by
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
   -- `∅` is strongly admissible, but not complete.
-  have hsa : (ofList 1 []).IsStronglyAdmissible ∅ := by decide
-  have hco : ¬(ofList 1 []).IsComplete ∅ := by decide
+  have hsa : F.IsStronglyAdmissible ∅ := by decide
+  have hco : ¬F.IsComplete ∅ := by decide
   exact fun h ↦ hco (h _ hsa)
 
 /-- Naive extensions need not be stage extensions: in `0 → 1`, `{1}` is naive, but `{0}` has a
 larger range. -/
 theorem naive_not_le_stage : ¬(naive : Semantics (Fin 2)) ≤ stage := by
+  -- The framework `0 → 1`.
+  let F : AF (Fin 2) := AF({0, 1}, {(0, 1)})
   -- `{1}` is naive, but not a stage extension.
-  have hna : (ofList 2 [(0, 1)]).IsNaive {1} := by decide
-  have hstg : ¬(ofList 2 [(0, 1)]).IsStage {1} := by decide
+  have hna : F.IsNaive {1} := by decide
+  have hstg : ¬F.IsStage {1} := by decide
   exact fun h ↦ hstg (h _ hna)
 
 /-- Non-inclusions shown by `0 ⇄ 1`, the Nixon diamond of Dung (1995), Example 9. The stable
@@ -137,16 +141,18 @@ theorem twoCycle_not_le :
       ¬(grounded : Semantics (Fin 2)) ≤ preferred ∧
       ¬(ideal : Semantics (Fin 2)) ≤ preferred ∧
       ¬(eager : Semantics (Fin 2)) ≤ preferred := by
+  -- The mutual attack `0 ⇄ 1`.
+  let F : AF (Fin 2) := AF({0, 1}, {(0, 1), (1, 0)})
   -- `{0}` is stable, but not strongly admissible, ideal or eager. `∅` is grounded, ideal and eager,
   -- but not preferred.
-  have hst : (ofList 2 [(0, 1), (1, 0)]).IsStable {0} := by decide
-  have hsa₀ : ¬(ofList 2 [(0, 1), (1, 0)]).IsStronglyAdmissible {0} := by decide
-  have hid₀ : ¬(ofList 2 [(0, 1), (1, 0)]).IsIdeal {0} := by decide
-  have hea₀ : ¬(ofList 2 [(0, 1), (1, 0)]).IsEager {0} := by decide
-  have hgr : (ofList 2 [(0, 1), (1, 0)]).IsGrounded ∅ := by decide
-  have hid : (ofList 2 [(0, 1), (1, 0)]).IsIdeal ∅ := by decide
-  have hea : (ofList 2 [(0, 1), (1, 0)]).IsEager ∅ := by decide
-  have hpr : ¬(ofList 2 [(0, 1), (1, 0)]).IsPreferred ∅ := by decide
+  have hst : F.IsStable {0} := by decide
+  have hsa₀ : ¬F.IsStronglyAdmissible {0} := by decide
+  have hid₀ : ¬F.IsIdeal {0} := by decide
+  have hea₀ : ¬F.IsEager {0} := by decide
+  have hgr : F.IsGrounded ∅ := by decide
+  have hid : F.IsIdeal ∅ := by decide
+  have hea : F.IsEager ∅ := by decide
+  have hpr : ¬F.IsPreferred ∅ := by decide
   -- Each inclusion would carry the extension over to the other semantics.
   exact ⟨fun h ↦ hsa₀ (h _ hst),
     fun h ↦ hid₀ (h _ hst),
@@ -163,15 +169,17 @@ theorem selfAttacker_not_le :
       ¬(grounded : Semantics (Fin 2)) ≤ naive ∧
       ¬(ideal : Semantics (Fin 2)) ≤ naive ∧
       ¬(eager : Semantics (Fin 2)) ≤ naive := by
+  -- The framework `0 → 1` in which `0` attacks itself.
+  let F : AF (Fin 2) := AF({0, 1}, {(0, 0), (0, 1)})
   -- `{1}` is a stage extension, but not admissible. `∅` is an extension under the other semantics,
   -- but not naive.
-  have hstg : (ofList 2 [(0, 0), (0, 1)]).IsStage {1} := by decide
-  have hadm : ¬(ofList 2 [(0, 0), (0, 1)]).IsAdmissible {1} := by decide
-  have hss : (ofList 2 [(0, 0), (0, 1)]).IsSemiStable ∅ := by decide
-  have hgr : (ofList 2 [(0, 0), (0, 1)]).IsGrounded ∅ := by decide
-  have hid : (ofList 2 [(0, 0), (0, 1)]).IsIdeal ∅ := by decide
-  have hea : (ofList 2 [(0, 0), (0, 1)]).IsEager ∅ := by decide
-  have hna : ¬(ofList 2 [(0, 0), (0, 1)]).IsNaive ∅ := by decide
+  have hstg : F.IsStage {1} := by decide
+  have hadm : ¬F.IsAdmissible {1} := by decide
+  have hss : F.IsSemiStable ∅ := by decide
+  have hgr : F.IsGrounded ∅ := by decide
+  have hid : F.IsIdeal ∅ := by decide
+  have hea : F.IsEager ∅ := by decide
+  have hna : ¬F.IsNaive ∅ := by decide
   -- Each inclusion would carry the extension over to the other semantics.
   exact ⟨fun h ↦ hadm (h _ hstg),
     fun h ↦ hna (h _ hss),
@@ -187,13 +195,15 @@ theorem selfAttacker_twoCycle_not_le :
       ¬(grounded : Semantics (Fin 2)) ≤ eager ∧
       ¬(ideal : Semantics (Fin 2)) ≤ stronglyAdmissible ∧
       ¬(eager : Semantics (Fin 2)) ≤ stronglyAdmissible := by
+  -- The mutual attack `0 ⇄ 1` in which `0` attacks itself.
+  let F : AF (Fin 2) := AF({0, 1}, {(0, 0), (0, 1), (1, 0)})
   -- `∅` is grounded, but not ideal or eager. `{1}` is ideal and eager, but not strongly admissible.
-  have hgr : (ofList 2 [(0, 0), (0, 1), (1, 0)]).IsGrounded ∅ := by decide
-  have hid₀ : ¬(ofList 2 [(0, 0), (0, 1), (1, 0)]).IsIdeal ∅ := by decide
-  have hea₀ : ¬(ofList 2 [(0, 0), (0, 1), (1, 0)]).IsEager ∅ := by decide
-  have hid : (ofList 2 [(0, 0), (0, 1), (1, 0)]).IsIdeal {1} := by decide
-  have hea : (ofList 2 [(0, 0), (0, 1), (1, 0)]).IsEager {1} := by decide
-  have hsa₁ : ¬(ofList 2 [(0, 0), (0, 1), (1, 0)]).IsStronglyAdmissible {1} := by decide
+  have hgr : F.IsGrounded ∅ := by decide
+  have hid₀ : ¬F.IsIdeal ∅ := by decide
+  have hea₀ : ¬F.IsEager ∅ := by decide
+  have hid : F.IsIdeal {1} := by decide
+  have hea : F.IsEager {1} := by decide
+  have hsa₁ : ¬F.IsStronglyAdmissible {1} := by decide
   -- Each inclusion would carry the extension over to the other semantics.
   exact ⟨fun h ↦ hid₀ (h _ hgr),
     fun h ↦ hea₀ (h _ hgr),
@@ -207,17 +217,16 @@ theorem twoCycle_threeCycle_not_le :
     ¬(preferred : Semantics (Fin 5)) ≤ semiStable ∧
       ¬(ideal : Semantics (Fin 5)) ≤ eager ∧
       ¬(eager : Semantics (Fin 5)) ≤ ideal := by
+  -- The framework `0 ⇄ 1 → 2 → 3 → 4 → 2`.
+  let F : AF (Fin 5) := AF({0, 1, 2, 3, 4}, {(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)})
   -- `{0}` is preferred, but not semi-stable. `∅` is ideal, but not eager, and `{1, 3}` is eager,
   -- but not ideal.
-  have hpr : (ofList 5 [(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)]).IsPreferred {0} := by
-    decide
-  have hss : ¬(ofList 5 [(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)]).IsSemiStable {0} := by
-    decide
-  have hid : (ofList 5 [(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)]).IsIdeal ∅ := by decide
-  have hea₀ : ¬(ofList 5 [(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)]).IsEager ∅ := by decide
-  have hea : (ofList 5 [(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)]).IsEager {1, 3} := by decide
-  have hid₁ : ¬(ofList 5 [(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)]).IsIdeal {1, 3} := by
-    decide
+  have hpr : F.IsPreferred {0} := by decide
+  have hss : ¬F.IsSemiStable {0} := by decide
+  have hid : F.IsIdeal ∅ := by decide
+  have hea₀ : ¬F.IsEager ∅ := by decide
+  have hea : F.IsEager {1, 3} := by decide
+  have hid₁ : ¬F.IsIdeal {1, 3} := by decide
   -- Each inclusion would carry the extension over to the other semantics.
   exact ⟨fun h ↦ hss (h _ hpr),
     fun h ↦ hea₀ (h _ hid),

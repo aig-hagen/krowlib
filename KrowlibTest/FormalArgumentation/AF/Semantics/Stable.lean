@@ -24,7 +24,7 @@ namespace AF.Examples
 open Set
 
 /-- A single self-attacking argument `0 → 0`. -/
-abbrev selfLoop : AF (Fin 1) := .ofList 1 [(0, 0)]
+abbrev selfLoop : AF (Fin 1) := AF({0}, {(0, 0)})
 
 /-- In `0 → 1 → 2`, `{0, 2}` is stable: it attacks the only other argument `1`. -/
 theorem chain_isStable_zero_two : chain.IsStable {0, 2} := by

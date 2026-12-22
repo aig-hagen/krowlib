@@ -31,16 +31,13 @@ namespace AF.Examples
 open Set
 
 /-- The chain `0 → 1 → 2`. -/
-abbrev chain : AF (Fin 3) := .ofList 3 [(0, 1), (1, 2)]
+abbrev chain : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2)})
 
 /-- The mutual attack `0 ⇄ 1`. -/
-abbrev twoCycle : AF (Fin 2) := .ofList 2 [(0, 1), (1, 0)]
+abbrev twoCycle : AF (Fin 2) := AF({0, 1}, {(0, 1), (1, 0)})
 
 /-- A single unattacked argument `0` in `Fin 2`; `1` is not an argument. -/
-def lone : AF (Fin 2) where
-  args := {0}
-  att := ∅
-  att_subset := by simp
+def lone : AF (Fin 2) := AF({0}, ∅)
 
 /-- In `0 → 1 → 2`, `{0}` attacks only `1`. -/
 theorem chain_attacked_zero : ({0} : Set (Fin 3))⁺_chain = {1} := by
@@ -65,11 +62,11 @@ theorem twoCycle_attacked_zero : ({0} : Set (Fin 2))⁺_twoCycle = {1} := by
 
 /-- The union of `0 → 1` and `1 → 0` is the mutual attack. -/
 theorem sup_eq_twoCycle :
-    (⟨univ, {(0, 1)}, by simp⟩ ⊔ ⟨univ, {(1, 0)}, by simp⟩ : AF (Fin 2)) = twoCycle := by
+    (AF({0, 1}, {(0, 1)}) ⊔ AF({0, 1}, {(1, 0)}) : AF (Fin 2)) = twoCycle := by
   ext x
   · -- Both sides have all arguments.
-    simp
+    fin_cases x <;> simp
   · -- The attacks of the union are `0 → 1` and `1 → 0`.
-    simp [ofList, or_comm]
+    simp [or_comm]
 
 end AF.Examples

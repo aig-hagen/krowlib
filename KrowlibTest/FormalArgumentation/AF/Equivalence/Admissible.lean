@@ -61,16 +61,10 @@ theorem stronglyEquivalent_stable_not_admissible :
 
 /-- The framework `0 → 0, 0 → 1, 1 → 0`, in which `1` defends itself against the self-attacking `0`.
 Oikarinen, Woltran (2011), Example 10 (`G`), with the arguments `a, b` numbered `0, 1`. -/
-def loopMutual : AF ℕ where
-  args := {0, 1}
-  att := {(0, 0), (0, 1), (1, 0)}
-  att_subset := by simp [insert_subset_iff]
+def loopMutual : AF ℕ := AF({0, 1}, {(0, 0), (0, 1), (1, 0)})
 
 /-- The framework `0 → 0, 1 → 0`. Oikarinen, Woltran (2011), Example 10 (`G^aκ`). -/
-def loopAttacked : AF ℕ where
-  args := {0, 1}
-  att := {(0, 0), (1, 0)}
-  att_subset := by simp [insert_subset_iff]
+def loopAttacked : AF ℕ := AF({0, 1}, {(0, 0), (1, 0)})
 
 /-- The a-kernel of `0 → 0, 0 → 1, 1 → 0` is `0 → 0, 1 → 0`.
 Oikarinen, Woltran (2011), Example 10. -/
@@ -141,8 +135,8 @@ Compare Oikarinen, Woltran (2011), Example 8. -/
 theorem equivalent_not_stronglyEquivalent_admissible :
     ∃ F G : AF ℕ, F.Equivalent Semantics.admissible G ∧
       ¬F.StronglyEquivalent Semantics.admissible G := by
-  let F : AF ℕ := ⟨{0}, {(0, 0)}, by simp⟩
-  let G : AF ℕ := ⟨{0, 1}, {(0, 0), (1, 1)}, by simp [insert_subset_iff]⟩
+  let F : AF ℕ := AF({0}, {(0, 0)})
+  let G : AF ℕ := AF({0, 1}, {(0, 0), (1, 1)})
   -- If all arguments attack themselves, then only `∅` is admissible.
   have hempty {K : AF ℕ} (hself : ∀ a ∈ K.args, K.Attacks a a) (E : Set ℕ) :
       K.IsAdmissible E ↔ E = ∅ := by

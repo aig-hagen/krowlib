@@ -130,12 +130,14 @@ theorem stable_meaninglessReduct : (stable : Semantics U).MeaninglessReduct := b
 theorem admissible_not_meaninglessReduct :
     ¬(admissible : Semantics (Fin 1)).MeaninglessReduct := by
   intro h
-  have hempty : (ofList 1 []).IsAdmissible ∅ := by decide
-  have hzero : {0} ∈ admissible (ofList 1 []) := by
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
+  have hempty : F.IsAdmissible ∅ := by decide
+  have hzero : {0} ∈ admissible F := by
     rw [mem_admissible]
     decide
   -- `F ^ ∅ = F`, so meaningless reduct yields the contradiction `{0} = ∅`.
-  have hF : admissible (ofList 1 []) = {∅} := by simpa using h _ ∅ hempty
+  have hF : admissible F = {∅} := by simpa using h _ ∅ hempty
   rw [hF] at hzero
   exact (singleton_nonempty 0).ne_empty hzero
 
@@ -232,11 +234,13 @@ Baumann, Brewka, Ulbricht (2022), Example 6.5, with the arguments `a₁, a₂, a
 `0, 1, 2`. -/
 theorem naive_not_modularization : ¬(naive : Semantics (Fin 3)).Modularization := by
   intro h
-  have hzero : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive {0} := by decide
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hzero : F.IsNaive {0} := by decide
   -- The only argument of the reduct is `2`, which does not attack itself.
-  have htwo : (ofList 3 [(0, 1), (1, 2), (2, 0)] ^ ({0} : Set (Fin 3))).IsNaive {2} := by decide
+  have htwo : (F ^ ({0} : Set (Fin 3))).IsNaive {2} := by decide
   -- Modularization yields that `{0, 2}` is naive, but it is not conflict-free.
-  have hunion : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ({0} ∪ {2}) := h _ {0} hzero {2} htwo
+  have hunion : F.IsNaive ({0} ∪ {2}) := h _ {0} hzero {2} htwo
   exact absurd hunion (by decide)
 
 end AF.Semantics

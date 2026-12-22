@@ -92,23 +92,22 @@ isomorphism, but maps the extension `{0}` to `{1}`. -/
 theorem onlyZero_not_languageIndependence : ¬onlyZero.LanguageIndependence := by
   intro h
   have hm : IsIsomorphism (Equiv.swap (0 : Fin 2) 1) twoCycle twoCycle := by
-    refine ⟨(Equiv.swap 0 1).bijective.bijOn_univ, fun a _ b _ ↦ ?_⟩
+    -- All elements of the universe are arguments.
+    have hargs : twoCycle.args = univ := by ext x; fin_cases x <;> simp
+    refine ⟨hargs ▸ (Equiv.swap 0 1).bijective.bijOn_univ, fun a _ b _ ↦ ?_⟩
     rw [twoCycle_attacks_iff, twoCycle_attacks_iff]
     simp
   have h0 : (twoCycle.args ∩ {0} : Set (Fin 2)) ∈ onlyZero twoCycle := rfl
   rw [h _ _ _ hm] at h0
   obtain ⟨E, hE, hE0⟩ := h0
   obtain rfl : E = twoCycle.args ∩ {0} := hE
-  have h1 : (1 : Fin 2) ∈ twoCycle.args ∩ {0} := hE0 ▸ ⟨0, ⟨mem_univ 0, rfl⟩, by simp⟩
+  have h1 : (1 : Fin 2) ∈ twoCycle.args ∩ {0} := hE0 ▸ ⟨0, ⟨by simp, rfl⟩, by simp⟩
   simp at h1
 
 /-! ### Different universes -/
 
 /-- The mutual attack `5 ⇄ 7` over `ℕ`. -/
-def natCycle : AF ℕ where
-  args := {5, 7}
-  att := {(5, 7), (7, 5)}
-  att_subset := by simp [insert_subset_iff]
+def natCycle : AF ℕ := AF({5, 7}, {(5, 7), (7, 5)})
 
 /-- Renaming `0` to `5` and `1` to `7` is an isomorphism from `0 ⇄ 1` to `5 ⇄ 7`. -/
 theorem natCycle_isIsomorphism :
@@ -117,13 +116,13 @@ theorem natCycle_isIsomorphism :
   · fin_cases i <;> simp [natCycle]
   · fin_cases i <;> fin_cases j <;> simp at hij ⊢
   · rcases hn with rfl | rfl
-    · exact ⟨0, mem_univ 0, by simp⟩
-    · exact ⟨1, mem_univ 1, by simp⟩
-  · fin_cases i <;> fin_cases j <;> simp [ofList, natCycle, attacks_iff]
+    · exact ⟨0, by simp, by simp⟩
+    · exact ⟨1, by simp, by simp⟩
+  · fin_cases i <;> fin_cases j <;> simp [natCycle, attacks_iff]
 
 /-- `{5}` is admissible in `5 ⇄ 7`, since `{0}` is admissible in `0 ⇄ 1`. -/
 theorem natCycle_isAdmissible : natCycle.IsAdmissible {5} := by
-  simpa using (natCycle_isIsomorphism.isAdmissible_image_iff (subset_univ _)).2
+  simpa using (natCycle_isIsomorphism.isAdmissible_image_iff (by simp)).2
     twoCycle_isAdmissible_zero
 
 end AF.Examples

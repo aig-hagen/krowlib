@@ -68,7 +68,7 @@ without running Lean. This applies to `Krowlib/` and `KrowlibTest/` alike.
 
 | What | Required documentation |
 | --- | --- |
-| Declarations | Every `def`, `abbrev`, `structure`, `inductive`, `class`, `instance`, `theorem`, `lemma`, `example` and `notation` has a docstring `/-- … -/`, including `@[simp]` lemmas and helper declarations. Constructors and structure fields have their own docstrings |
+| Declarations | Every `def`, `abbrev`, `structure`, `inductive`, `class`, `instance`, `theorem`, `lemma`, `example` and `notation` has a docstring `/-- … -/`, including `@[simp]` lemmas and helper declarations. Constructors and structure fields have their own docstrings, except constructors that only name the elements of an example, such as its arguments (`inductive Arg \| a \| b \| c`) |
 | Definitions by cases | Each pattern-matching case that is not a literal transcription of the docstring gets a `--` comment |
 | Tactic proofs | Every tactic step, or short block of tactic lines that do one thing, is preceded by a `--` comment saying what it achieves mathematically ("Unfold the range and split into the two cases"), not which tactic runs. Every case of `induction`, `cases`, `rcases` and `·` bullets starts with a comment naming the case and the argument |
 | Term proofs | A term-mode proof is preceded by a comment giving the argument, e.g. `-- Holds by definition of `Satisfies`.` for `Iff.rfl` and `rfl` |
@@ -101,6 +101,8 @@ code token by token. `Krowlib/FormalArgumentation/AF/Basic.lean` (`range_mono`) 
   (restriction, reduct, expansion, union) return a structure of the same type, without subtypes.
 - **Computation:** `Prop`-valued definitions are primary. Concrete finite instances get decidable
   versions with bridging lemmas, so examples and counterexamples can be checked with `decide`.
+- **No `native_decide`:** it adds the result of compiled code as an axiom instead of having the
+  kernel check it. Use `decide` or `decide +kernel`; for exploration, use `#eval`.
 - **Negative results:** "`σ` does not satisfy `P`" is a theorem `<σ>_not_<P>` next to the positive
   results, stated for a concrete finite universe `Fin n`. Its proof names the counterexample and
   checks it with `decide`.

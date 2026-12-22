@@ -82,13 +82,10 @@ theorem selfLoop_not_credulouslyAccepted_stable_zero :
 not credulously accepted. -/
 theorem selfLoop_skepticallyAccepted_stable_zero :
     selfLoop.SkepticallyAccepted Semantics.stable 0 :=
-  ⟨mem_univ 0, fun E hE ↦ absurd hE (selfLoop_not_isStable E)⟩
+  ⟨by simp, fun E hE ↦ absurd hE (selfLoop_not_isStable E)⟩
 
 /-- A single self-attacking argument `0 → 0` inside `Fin 2`; `1` is not an argument. -/
-def loneSelfLoop : AF (Fin 2) where
-  args := {0}
-  att := {(0, 0)}
-  att_subset := by simp
+def loneSelfLoop : AF (Fin 2) := AF({0}, {(0, 0)})
 
 /-- `loneSelfLoop` has no stable extension. -/
 theorem loneSelfLoop_not_isStable (E : Set (Fin 2)) : ¬loneSelfLoop.IsStable E := by

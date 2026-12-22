@@ -53,17 +53,11 @@ example {U : Type*} [Infinite U] {F G : AF U} (hF : F.IsFinite) (hG : G.IsFinite
 
 /-- The framework `0 → 0, 0 → 1` in which the self-attacking `0` also attacks `1`.
 Oikarinen, Woltran (2011), Example 9, with the arguments `a, b` numbered `0, 1`. -/
-def loopAttack : AF ℕ where
-  args := {0, 1}
-  att := {(0, 0), (0, 1)}
-  att_subset := by simp [insert_subset_iff]
+def loopAttack : AF ℕ := AF({0, 1}, {(0, 0), (0, 1)})
 
 /-- The framework `0 → 0` with the further argument `1`.
 Oikarinen, Woltran (2011), Example 9 (`F^sκ`). -/
-def loopAlone : AF ℕ where
-  args := {0, 1}
-  att := {(0, 0)}
-  att_subset := by simp
+def loopAlone : AF ℕ := AF({0, 1}, {(0, 0)})
 
 /-- The s-kernel of `0 → 0, 0 → 1` is `0 → 0`. Oikarinen, Woltran (2011), Example 9. -/
 theorem loopAttack_stableKernel : loopAttack.stableKernel = loopAlone := by
@@ -89,16 +83,10 @@ example : loopAttack.StronglyEquivalent Semantics.stable loopAlone := by
     grind
 
 /-- The framework over `{0, 1}` whose only argument `0` attacks itself. -/
-def onlyLoop : AF (Fin 2) where
-  args := {0}
-  att := {(0, 0)}
-  att_subset := by simp
+def onlyLoop : AF (Fin 2) := AF({0}, {(0, 0)})
 
 /-- The framework over `{0, 1}` with the arguments `0` and `1`, in which only `0` attacks itself. -/
-def loopAndFree : AF (Fin 2) where
-  args := univ
-  att := {(0, 0)}
-  att_subset := by simp
+def loopAndFree : AF (Fin 2) := AF({0, 1}, {(0, 0)})
 
 /-- If `0` attacks itself and nothing else attacks `0`, there is no stable extension. -/
 theorem not_isStable_of_loop {F : AF (Fin 2)} (h0 : F.Attacks 0 0) (h1 : ¬F.Attacks 1 0)
@@ -140,8 +128,16 @@ theorem stronglyEquivalent_stable_stableKernel_ne :
           (by simpa [loopAndFree, attacks_iff] using h10) E)
   · -- `1` is an argument of `loopAndFree` only.
     intro h
-    have h1 : (1 : Fin 2) ∈ onlyLoop.stableKernel.args := by rw [h]; exact mem_univ 1
+    have h1 : (1 : Fin 2) ∈ onlyLoop.stableKernel.args := by rw [h]; simp [loopAndFree]
     simp [onlyLoop] at h1
+
+/-- The framework `0 → 1, 1 → 1`. Gaggl, Woltran (2011), Example 4, with the arguments `a, b`
+numbered `0, 1`. -/
+abbrev gaggl4F : AF (Fin 2) := AF({0, 1}, {(0, 1), (1, 1)})
+
+/-- The framework `1 → 1, 1 → 0`. Gaggl, Woltran (2011), Example 4, with the arguments `a, b`
+numbered `0, 1`. -/
+abbrev gaggl4G : AF (Fin 2) := AF({0, 1}, {(1, 1), (1, 0)})
 
 /-- The fresh argument in `AF.stableKernel_eq_iff_stronglyEquivalent_stage` is needed: over the
 universe `{0, 1}`, the frameworks `0 → 1, 1 → 1` and `1 → 1, 1 → 0` are strongly equivalent under
@@ -151,8 +147,8 @@ Gaggl, Woltran (2011), Example 4, with the arguments `a, b` numbered `0, 1`.
 The paper keeps the universe unrestricted and only adds frameworks `H` with the arguments `a` and
 `b`. Here every `H` is of this form, since there are no other arguments. -/
 theorem stronglyEquivalent_stage_stableKernel_ne :
-    (ofList 2 [(0, 1), (1, 1)]).StronglyEquivalent Semantics.stage (ofList 2 [(1, 1), (1, 0)]) ∧
-      (ofList 2 [(0, 1), (1, 1)]).stableKernel ≠ (ofList 2 [(1, 1), (1, 0)]).stableKernel := by
+    gaggl4F.StronglyEquivalent Semantics.stage gaggl4G ∧
+      gaggl4F.stableKernel ≠ gaggl4G.stableKernel := by
   constructor
   · intro H
     -- Let `K` be a framework in which `1` attacks itself. A conflict-free set does not contain `1`.
@@ -187,12 +183,12 @@ theorem stronglyEquivalent_stage_stableKernel_ne :
     -- In both unions `1` attacks itself, and `0` attacks itself iff it does so in `H`.
     ext E
     rw [Semantics.mem_stage, Semantics.mem_stage,
-      hstage (sup_attacks.2 (Or.inl (by simp))) (Or.inl (mem_univ 0)),
-      hstage (sup_attacks.2 (Or.inl (by simp))) (Or.inl (mem_univ 0))]
+      hstage (sup_attacks.2 (Or.inl (by simp))) (Or.inl (by simp)),
+      hstage (sup_attacks.2 (Or.inl (by simp))) (Or.inl (by simp))]
     simp
   · -- The attack `(0, 1)` is kept in the first s-kernel, since `0` does not attack itself.
     intro h
-    have h01 : (ofList 2 [(0, 1), (1, 1)]).stableKernel.Attacks 0 1 := by
+    have h01 : gaggl4F.stableKernel.Attacks 0 1 := by
       simp [stableKernel_attacks]
     rw [h] at h01
     simp [stableKernel_attacks] at h01
@@ -202,8 +198,8 @@ further self-attacking argument `1` has a stable extension, but they can be told
 attacks from a new argument. Compare Oikarinen, Woltran (2011), Example 8. -/
 theorem equivalent_not_stronglyEquivalent_stable :
     ∃ F G : AF ℕ, F.Equivalent Semantics.stable G ∧ ¬F.StronglyEquivalent Semantics.stable G := by
-  let F : AF ℕ := ⟨{0}, {(0, 0)}, by simp⟩
-  let G : AF ℕ := ⟨{0, 1}, {(0, 0), (1, 1)}, by simp [insert_subset_iff]⟩
+  let F : AF ℕ := AF({0}, {(0, 0)})
+  let G : AF ℕ := AF({0, 1}, {(0, 0), (1, 1)})
   refine ⟨F, G, ?_, fun h ↦ ?_⟩
   · ext E
     -- In both frameworks `0` attacks itself and has no other attacker.

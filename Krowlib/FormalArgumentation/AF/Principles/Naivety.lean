@@ -73,8 +73,10 @@ extension, but it is not naive. van der Torre, Vesic (2018), Table 1.
 The paper gives no counterexample. -/
 theorem grounded_not_naivety : ¬(grounded : Semantics (Fin 3)).Naivety := by
   intro h
-  have hgr : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsGrounded ∅ := by decide
-  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hgr : F.IsGrounded ∅ := by decide
+  have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hgr)
 
 /-- Semi-stable semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is a
@@ -83,24 +85,30 @@ semi-stable extension, but it is not naive. van der Torre, Vesic (2018), Table 1
 The paper gives no counterexample. -/
 theorem semiStable_not_naivety : ¬(semiStable : Semantics (Fin 3)).Naivety := by
   intro h
-  have hss : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsSemiStable ∅ := by decide
-  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hss : F.IsSemiStable ∅ := by decide
+  have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hss)
 
 /-- Ideal semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the ideal
 extension, but it is not naive. van der Torre, Vesic (2018), Table 1. -/
 theorem ideal_not_naivety : ¬(ideal : Semantics (Fin 3)).Naivety := by
   intro h
-  have hid : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsIdeal ∅ := by decide
-  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hid : F.IsIdeal ∅ := by decide
+  have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hid)
 
 /-- Eager semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the eager
 extension, but it is not naive. van der Torre, Vesic (2018), Table 1. -/
 theorem eager_not_naivety : ¬(eager : Semantics (Fin 3)).Naivety := by
   intro h
-  have hea : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsEager ∅ := by decide
-  have hna : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ∅ := by decide
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hea : F.IsEager ∅ := by decide
+  have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hea)
 
 /-- Preferred semantics does not satisfy naivety: otherwise semi-stable semantics would satisfy it

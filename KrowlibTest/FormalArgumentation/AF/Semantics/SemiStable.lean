@@ -40,7 +40,7 @@ open Set
 
 /-- `A = 0, B = 1, C = 2, D = 3` with attacks `A → A`, `A → C`, `B → C`, `C → D`.
 Caminada (2006), Example 1. -/
-abbrev caminada1 : AF (Fin 4) := .ofList 4 [(0, 0), (0, 2), (1, 2), (2, 3)]
+abbrev caminada1 : AF (Fin 4) := AF({0, 1, 2, 3}, {(0, 0), (0, 2), (1, 2), (2, 3)})
 
 /-- `{B, D}` is complete: `B` is unattacked and defends `D` against `C`. -/
 theorem caminada1_isComplete_one_three : caminada1.IsComplete {1, 3} := by
@@ -62,7 +62,8 @@ theorem caminada1_not_isStable_one_three : ¬caminada1.IsStable {1, 3} := by
 
 /-- `A = 0, B = 1, C = 2, D = 3, E = 4` with attacks `A ⇄ B`, `B → C` and the odd cycle
 `C → D → E → C`. Caminada (2006), Example 2. -/
-abbrev caminada2 : AF (Fin 5) := .ofList 5 [(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)]
+abbrev caminada2 : AF (Fin 5) :=
+  AF({0, 1, 2, 3, 4}, {(0, 1), (1, 0), (1, 2), (2, 3), (3, 4), (4, 2)})
 
 /-- `{B, D}` is stable: `B` attacks `A` and `C`, and `D` attacks `E`. -/
 theorem caminada2_isStable_one_three : caminada2.IsStable {1, 3} := by

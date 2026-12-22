@@ -172,8 +172,10 @@ extension, but it does not defend `0` against `2`.
 van der Torre, Vesic (2018), Table 1 and Figure 1. -/
 theorem stage_not_defence : ¬(stage : Semantics (Fin 3)).Defence := by
   intro h
-  have hstg : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsStage {0} := by decide
-  have hdef : ¬(ofList 3 [(0, 1), (1, 2), (2, 0)]).Defends {0} 0 := by decide
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hstg : F.IsStage {0} := by decide
+  have hdef : ¬F.Defends {0} 0 := by decide
   exact hdef (h _ {0} hstg 0 rfl)
 
 /-- Naive semantics does not satisfy defence: otherwise stage semantics would satisfy it too, since

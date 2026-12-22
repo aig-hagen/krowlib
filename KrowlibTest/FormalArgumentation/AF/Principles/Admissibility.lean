@@ -50,7 +50,7 @@ theorem selfDefending_defence_not_conflictFreeness :
     (selfDefending : Semantics (Fin 2)).Defence ∧
       ¬(selfDefending : Semantics (Fin 2)).ConflictFreeness := by
   refine ⟨fun _ _ h ↦ h.2, fun h ↦ twoCycle_not_isConflictFree_univ (h twoCycle univ ?_)⟩
-  refine ⟨subset_rfl, fun a _ b hba ↦ ?_⟩
+  refine ⟨by decide, fun a _ b hba ↦ ?_⟩
   rw [twoCycle_attacks_iff] at hba
   exact ⟨a, mem_univ a, (twoCycle_attacks_iff a b).2 hba.symm⟩
 

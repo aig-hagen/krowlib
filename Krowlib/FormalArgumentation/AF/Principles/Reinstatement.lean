@@ -115,11 +115,13 @@ the admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
 theorem admissible_not_cfReinstatement :
     ¬(admissible : Semantics (Fin 1)).CFReinstatement := by
   intro h
-  have hadm : (ofList 1 []).IsAdmissible ∅ := by decide
-  have hdef : (ofList 1 []).Defends ∅ 0 := by decide
-  have hcf : (ofList 1 []).IsConflictFree (∅ ∪ {0}) := by decide
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
+  have hadm : F.IsAdmissible ∅ := by decide
+  have hdef : F.Defends ∅ 0 := by decide
+  have hcf : F.IsConflictFree (∅ ∪ {0}) := by decide
   -- CF-reinstatement yields the contradiction `0 ∈ ∅`.
-  exact h _ ∅ hadm 0 (mem_univ 0) ⟨hdef, hcf⟩
+  exact h _ ∅ hadm 0 (by decide) ⟨hdef, hcf⟩
 
 /-- Admissible semantics does not satisfy reinstatement, since it does not satisfy
 CF-reinstatement. -/
@@ -131,11 +133,13 @@ argument `0`, the strongly admissible set `∅` defends `0`, and `{0}` is confli
 theorem stronglyAdmissible_not_cfReinstatement :
     ¬(stronglyAdmissible : Semantics (Fin 1)).CFReinstatement := by
   intro h
-  have hsa : (ofList 1 []).IsStronglyAdmissible ∅ := by decide
-  have hdef : (ofList 1 []).Defends ∅ 0 := by decide
-  have hcf : (ofList 1 []).IsConflictFree (∅ ∪ {0}) := by decide
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
+  have hsa : F.IsStronglyAdmissible ∅ := by decide
+  have hdef : F.Defends ∅ 0 := by decide
+  have hcf : F.IsConflictFree (∅ ∪ {0}) := by decide
   -- CF-reinstatement yields the contradiction `0 ∈ ∅`.
-  exact h _ ∅ hsa 0 (mem_univ 0) ⟨hdef, hcf⟩
+  exact h _ ∅ hsa 0 (by decide) ⟨hdef, hcf⟩
 
 /-- Strongly admissible semantics does not satisfy reinstatement, since it does not satisfy
 CF-reinstatement. -/
@@ -160,10 +164,12 @@ extension and defends `2` against `1`, but does not contain `2`.
 van der Torre, Vesic (2018), Table 1 and Figure 1. -/
 theorem stage_not_reinstatement : ¬(stage : Semantics (Fin 3)).Reinstatement := by
   intro h
-  have hstg : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsStage {0} := by decide
-  have hdef : (ofList 3 [(0, 1), (1, 2), (2, 0)]).Defends {0} 2 := by decide
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hstg : F.IsStage {0} := by decide
+  have hdef : F.Defends {0} 2 := by decide
   -- Reinstatement yields the contradiction `2 ∈ {0}`.
-  have hmem : (2 : Fin 3) ∈ ({0} : Set (Fin 3)) := h _ {0} hstg 2 (mem_univ 2) hdef
+  have hmem : (2 : Fin 3) ∈ ({0} : Set (Fin 3)) := h _ {0} hstg 2 (by decide) hdef
   simp at hmem
 
 /-- Naive semantics does not satisfy reinstatement: otherwise stage semantics would satisfy it too,

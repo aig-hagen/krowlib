@@ -73,8 +73,8 @@ since neither `0` nor `1` attacks `0`. -/
 theorem attackLoop_not_stronglyEquivalent :
     ∃ F G : AF ℕ, ¬F.StronglyEquivalent Semantics.grounded G ∧
       ¬F.StronglyEquivalent Semantics.stronglyAdmissible G := by
-  let F : AF ℕ := ⟨{0, 1}, {(0, 1), (1, 1)}, by simp [insert_subset_iff]⟩
-  let G : AF ℕ := ⟨{0, 1}, {(1, 1)}, by simp⟩
+  let F : AF ℕ := AF({0, 1}, {(0, 1), (1, 1)})
+  let G : AF ℕ := AF({0, 1}, {(1, 1)})
   -- `2` and `3` are fresh arguments.
   have hfresh : ∃ c e, c ≠ e ∧ c ∉ F.args ∧ c ∉ G.args ∧ e ∉ F.args ∧ e ∉ G.args :=
     ⟨2, 3, by simp [F, G]⟩

@@ -35,7 +35,7 @@ open Set
 
 /-- `a = 0, b = 1, c = 2, d = 3` with attacks `a → a`, `a ⇄ b` and `c ⇄ d`.
 Dung, Mancarella, Toni (2007), Example 2.1. -/
-abbrev dmt1 : AF (Fin 4) := .ofList 4 [(0, 0), (0, 1), (1, 0), (2, 3), (3, 2)]
+abbrev dmt1 : AF (Fin 4) := AF({0, 1, 2, 3}, {(0, 0), (0, 1), (1, 0), (2, 3), (3, 2)})
 
 /-- The ideal extension `{b}` is larger than the grounded extension `∅`.
 Dung, Mancarella, Toni (2007), Example 2.1. -/
@@ -48,7 +48,7 @@ theorem dmt1_isIdeal_one_isGrounded_empty : dmt1.IsIdeal {1} ∧ dmt1.IsGrounded
 /-- `a = 0, …, f = 5` with the attacks of `dmt1` and `c → e`, `d → e`, `e → f`.
 Dung, Mancarella, Toni (2007), Example 2.1. -/
 abbrev dmt2 : AF (Fin 6) :=
-  .ofList 6 [(0, 0), (0, 1), (1, 0), (2, 3), (3, 2), (2, 4), (3, 4), (4, 5)]
+  AF({0, 1, 2, 3, 4, 5}, {(0, 0), (0, 1), (1, 0), (2, 3), (3, 2), (2, 4), (3, 4), (4, 5)})
 
 /-- The ideal extension is `{b}`. Dung, Mancarella, Toni (2007), Example 2.1. -/
 theorem dmt2_isIdeal_one : dmt2.IsIdeal {1} := by

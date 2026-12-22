@@ -14,12 +14,12 @@ public import Mathlib.Data.Fintype.Powerset
 /-!
 # Checking finite argumentation frameworks with `decide`
 
-A constructor for concrete finite AFs, and `Decidable` instances for the semantics. With them,
+A notation for concrete finite AFs, and `Decidable` instances for the semantics. With them,
 statements such as "`{0}` is a preferred extension of `F`" are proved by `decide`.
 
 ## Main definitions
 
-* `AF.ofList n atts`: the AF with arguments `0, …, n - 1` and the attacks in the list `atts`.
+* Scoped notation `AF(A, R)`: the AF with arguments `A` and attacks `R`, as `F = (A, R)` in papers.
 * `AF.decidableIsConflictFree`, `AF.decidableIsAdmissible`, `AF.decidableIsComplete`,
   `AF.decidableIsStable`, `AF.decidableIsPreferred`, `AF.decidableIsGrounded`,
   `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`,
@@ -32,7 +32,11 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 
 * The definitions of the semantics stay as they are. The instances only say how to compute them.
 * Named examples are declared with `abbrev`, not `def`, so that `decide` finds the instances:
-  `abbrev F : AF (Fin 3) := .ofList 3 [(0, 1), (1, 2)]`.
+  `abbrev F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2)})`.
+* `AF(A, R)` proves `R ⊆ A × A` itself. This works if `A` and `R` list their elements, as in
+  `AF({a, b}, {(a, b)})`; otherwise use the constructor `AF.mk` and give the proof.
+* The instances for `AF(A, R)` search a list (`IsListed`). With Mathlib's instances for `{a, b, c}`,
+  statements about all extensions exceed Lean's size limit for instances.
 * A statement about every set `E : Set (Fin n)`, such as "`{1, 3}` is the only semi-stable
   extension", is proved by `decide +revert`, which first generalizes `E`.
 * The instances for equality, inclusion and maximality of sets and for quantifiers over sets are
@@ -51,33 +55,52 @@ open Set
 
 namespace AF
 
-/-! ### Frameworks from a list of attacks -/
+/-! ### Frameworks as pairs `(A, R)` -/
 
-/-- The AF with arguments `0, …, n - 1` and the attacks in the list `atts`. -/
-def ofList (n : ℕ) (atts : List (Fin n × Fin n)) : AF (Fin n) where
-  args := univ
-  att := {p | p ∈ atts}
-  -- Every element of `Fin n` is an argument.
-  att_subset := by simp
+/-- `AF(A, R)`: the framework with arguments `A` and attacks `R`, for example
+`AF({a, b, c}, {(a, b), (b, c)})`. That attacks only hold between arguments is proved
+automatically. -/
+scoped macro "AF(" A:term ", " R:term ")" : term =>
+  -- Check for each listed attack that both of its arguments are listed.
+  `(AF.mk $A $R (by first
+    | (simp [Set.insert_subset_iff]; done)
+    | fail "AF(A, R): could not prove R ⊆ A × A. Does every attack in R only use arguments in A?"))
 
-section OfList
+section Pair
 
-variable {n : ℕ} {atts : List (Fin n × Fin n)} {a b : Fin n}
+/-- `IsListed S l`: the set `S` consists of the elements of the list `l`. Lean finds `l` for a set
+written out as `{a, b, c}`. Helper for deciding the arguments and attacks of `AF(A, R)`. -/
+class IsListed {α : Type*} (S : Set α) (l : outParam (List α)) : Prop where
+  /-- `S` and `l` have the same elements. -/
+  mem_iff : ∀ a, a ∈ S ↔ a ∈ l
 
-/-- Every element of `Fin n` is an argument of `ofList n atts`. -/
-@[simp] theorem ofList_args : (ofList n atts).args = univ := rfl
+/-- The empty set is given by the empty list. -/
+instance {α : Type*} : IsListed (∅ : Set α) [] := ⟨by simp⟩
 
-/-- `a` attacks `b` in `ofList n atts` iff the pair `(a, b)` is in the list. -/
-@[simp] theorem ofList_attacks : (ofList n atts).Attacks a b ↔ (a, b) ∈ atts := Iff.rfl
+/-- `{a}` is given by the list `[a]`. -/
+instance {α : Type*} (a : α) : IsListed {a} [a] := ⟨by simp⟩
 
-/-- Being an argument of `ofList n atts` is decidable: it always holds. -/
-instance : DecidablePred (· ∈ (ofList n atts).args) := fun _ ↦ .isTrue trivial
+/-- Adding an element to a set adds it to the list. -/
+instance {α : Type*} (a : α) (S : Set α) (l : List α) [h : IsListed S l] :
+    IsListed (insert a S) (a :: l) := ⟨by simp [h.mem_iff]⟩
 
-/-- The attacks of `ofList n atts` are decidable by searching the list. -/
-instance : DecidableRel (ofList n atts).Attacks :=
-  fun a b ↦ inferInstanceAs (Decidable ((a, b) ∈ atts))
+variable {U : Type*} {A : Set U} {R : Set (U × U)} {h : R ⊆ A ×ˢ A}
 
-end OfList
+/-- `a` attacks `b` in `(A, R)` iff the pair `(a, b)` is in `R`. -/
+@[simp] theorem mk_attacks {a b : U} : (AF.mk A R h).Attacks a b ↔ (a, b) ∈ R := Iff.rfl
+
+-- Searching a list needs decidable equality.
+variable [DecidableEq U]
+
+/-- The arguments of `(A, R)` are decidable by searching the list of elements of `A`. -/
+instance {l : List U} [hA : IsListed A l] : DecidablePred (· ∈ (AF.mk A R h).args) :=
+  fun a ↦ decidable_of_iff (a ∈ l) (hA.mem_iff a).symm
+
+/-- The attacks of `(A, R)` are decidable by searching the list of elements of `R`. -/
+instance {l : List (U × U)} [hR : IsListed R l] : DecidableRel (AF.mk A R h).Attacks :=
+  fun a b ↦ decidable_of_iff ((a, b) ∈ l) (hR.mem_iff (a, b)).symm
+
+end Pair
 
 /-! ### Statements about sets
 

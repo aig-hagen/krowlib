@@ -60,7 +60,7 @@ theorem exchange_isGrounded : exchange.IsGrounded {0, 1} := by
   decide
 
 /-- The Nixon diamond `0 ⇄ 1`, with both `0` and `1` attacking `2` and `2 → 3`. -/
-abbrev twoCycleTail : AF (Fin 4) := .ofList 4 [(0, 1), (1, 0), (0, 2), (1, 2), (2, 3)]
+abbrev twoCycleTail : AF (Fin 4) := AF({0, 1, 2, 3}, {(0, 1), (1, 0), (0, 2), (1, 2), (2, 3)})
 
 /-- The intersection of all preferred extensions does not coincide with the grounded extension in
 general: in `twoCycleTail` the grounded extension is `∅`, but both preferred extensions `{0, 3}`

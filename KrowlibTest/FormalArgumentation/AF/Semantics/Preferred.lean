@@ -47,7 +47,7 @@ theorem chain_isPreferred_zero_two : chain.IsPreferred {0, 2} := by
 
 /-- The exchange between `I` and `A`, with the arguments `i₁ = 0`, `i₂ = 1` and `a = 2`, and the
 attacks `i₁ ⇄ a` and `i₂ → a`. Dung (1995), Example 3. -/
-abbrev exchange : AF (Fin 3) := .ofList 3 [(0, 2), (2, 0), (1, 2)]
+abbrev exchange : AF (Fin 3) := AF({0, 1, 2}, {(0, 2), (2, 0), (1, 2)})
 
 /-- The exchange has exactly one preferred extension, `{i₁, i₂}`. Dung (1995), Example 8. -/
 theorem exchange_isPreferred_iff {E : Set (Fin 3)} : exchange.IsPreferred E ↔ E = {0, 1} := by

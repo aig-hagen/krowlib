@@ -115,8 +115,10 @@ Baroni, Giacomin (2007), Table 1.
 The papers give no counterexample. -/
 theorem complete_not_iMaximality : ¬(complete : Semantics (Fin 2)).IMaximality := by
   intro h
-  have hempty : (ofList 2 [(0, 1), (1, 0)]).IsComplete ∅ := by decide
-  have hzero : (ofList 2 [(0, 1), (1, 0)]).IsComplete {0} := by decide
+  -- The mutual attack `0 ⇄ 1`.
+  let F : AF (Fin 2) := AF({0, 1}, {(0, 1), (1, 0)})
+  have hempty : F.IsComplete ∅ := by decide
+  have hzero : F.IsComplete {0} := by decide
   -- I-maximality yields the contradiction `∅ = {0}`.
   exact (singleton_nonempty 0).ne_empty (h _ ∅ hempty {0} hzero (empty_subset _)).symm
 
@@ -130,8 +132,10 @@ theorem admissible_not_iMaximality : ¬(admissible : Semantics (Fin 2)).IMaximal
 theorem stronglyAdmissible_not_iMaximality :
     ¬(stronglyAdmissible : Semantics (Fin 1)).IMaximality := by
   intro h
-  have hempty : (ofList 1 []).IsStronglyAdmissible ∅ := by decide
-  have hzero : (ofList 1 []).IsStronglyAdmissible {0} := by decide
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
+  have hempty : F.IsStronglyAdmissible ∅ := by decide
+  have hzero : F.IsStronglyAdmissible {0} := by decide
   -- I-maximality yields the contradiction `∅ = {0}`.
   exact (singleton_nonempty 0).ne_empty (h _ ∅ hempty {0} hzero (empty_subset _)).symm
 
