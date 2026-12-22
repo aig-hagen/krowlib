@@ -5,6 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Reduct
 public import Krowlib.FormalArgumentation.AF.Semantics.Eager
 public import Krowlib.FormalArgumentation.AF.Semantics.Stage
 public import Krowlib.FormalArgumentation.AF.Semantics.StronglyAdmissible
@@ -24,14 +25,8 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
   `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`,
   `AF.decidableIsIdeal`, `AF.decidableIsEager`, `AF.decidableIsStronglyAdmissible`: the semantics
   are decidable for finite AFs.
-
-## Main results
-
-* `AF.isPreferred_iff_forall_finset`, `AF.isGrounded_iff_forall_finset`,
-  `AF.isSemiStable_iff_forall_finset`, `AF.isNaive_iff_forall_finset`,
-  `AF.isStage_iff_forall_finset`, `AF.isIdeal_iff_forall_finset`,
-  `AF.isEager_iff_forall_finset`: over a finite universe it is enough to compare with finite sets,
-  which can be enumerated.
+* `AF.decidableForallSet`, `AF.decidableExistsSet`: over a finite universe, statements about all
+  sets of arguments and the existence of a set of arguments are decidable.
 
 ## Implementation notes
 
@@ -39,12 +34,15 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * Named examples are declared with `abbrev`, not `def`, so that `decide` finds the instances:
   `abbrev F : AF (Fin 3) := .ofList 3 [(0, 1), (1, 2)]`.
 * A statement about every set `E : Set (Fin n)`, such as "`{1, 3}` is the only semi-stable
-  extension", is first turned into one about finite sets: `lift E to Finset (Fin n) using
-  E.toFinite`, then `norm_cast`, `revert E` and `decide`.
+  extension", is proved by `decide +revert`, which first generalizes `E`.
+* The instances for equality, inclusion and maximality of sets and for quantifiers over sets are
+  not specific to AFs. They are `scoped`, so that they do not affect files outside this namespace.
+* Restrictions, reducts and unions of decidable frameworks are decidable, so `decide` also works
+  for `F ↓ S`, `F ^ S` and `F ⊔ G`.
 * The instances for grounded, preferred, semi-stable, naive, stage, ideal, eager and strongly
   admissible sets go through all sets of arguments, so their running time grows exponentially. With
-  default options `decide` works for about 6 arguments; larger examples need a higher
-  `maxRecDepth`. `native_decide` is not used, since it also trusts the compiler.
+  default options `decide` works for about 6 arguments and `decide +kernel` for about 10.
+  `native_decide` is not used, since it also trusts the compiler.
 -/
 
 @[expose] public section
@@ -81,152 +79,65 @@ instance : DecidableRel (ofList n atts).Attacks :=
 
 end OfList
 
-/-! ### Comparing with finite sets only -/
+/-! ### Statements about sets
 
-section Finset
+Over a finite universe every set is finite, so all sets can be enumerated. The instances are active
+in the namespace `AF` and after `open AF`. -/
 
-variable {U : Type*} [Finite U] {F : AF U} {E : Set U}
+section Set
 
-/-- Over a finite universe, `E` is preferred iff it is admissible and contains every admissible
-finite set that contains `E`. Used to decide `IsPreferred`. -/
-theorem isPreferred_iff_forall_finset :
-    F.IsPreferred E ↔
-      F.IsAdmissible E ∧ ∀ T : Finset U, F.IsAdmissible T → E ⊆ T → (T : Set U) ⊆ E := by
-  constructor
-  · -- "⇒": a finite set is in particular a set.
-    intro hpr
-    exact ⟨hpr.isAdmissible, fun T hT hET ↦ hpr.2 hT hET⟩
-  · -- "⇐": every set over a finite universe is a finite set.
-    rintro ⟨hadm, hmax⟩
-    refine ⟨hadm, fun T hT hET ↦ ?_⟩
-    lift T to Finset U using T.toFinite
-    exact hmax T hT hET
+variable {U : Type*} [Fintype U]
 
-/-- Over a finite universe, `E` is grounded iff it is complete and contained in every complete
-finite set. Used to decide `IsGrounded`. -/
-theorem isGrounded_iff_forall_finset :
-    F.IsGrounded E ↔ F.IsComplete E ∧ ∀ T : Finset U, F.IsComplete T → E ⊆ T := by
-  constructor
-  · -- "⇒": the grounded extension is the least complete extension (Dung 1995, Theorem 25(2)).
-    intro hgr
-    exact ⟨hgr.isComplete, fun T hT ↦ hgr.subset_of_isComplete hT⟩
-  · -- "⇐": take the grounded extension `G`, which is a finite set.
-    rintro ⟨hco, hmin⟩
-    obtain ⟨G, hgr⟩ := F.exists_isGrounded
-    lift G to Finset U using G.toFinite
-    -- `E` and `G` contain each other, so they are equal.
-    have hEG : E = G := (hmin G hgr.isComplete).antisymm (hgr.subset_of_isComplete hco)
-    rwa [hEG]
+/-- Equality of two sets with decidable membership is decidable: compare them on every element. -/
+scoped instance decidableSetEq {S T : Set U} [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] :
+    Decidable (S = T) :=
+  -- Two sets are equal iff they have the same elements.
+  decidable_of_iff (∀ a, a ∈ S ↔ a ∈ T) Set.ext_iff.symm
 
-/-- Over a finite universe, `E` is semi-stable iff it is complete and its range contains the range
-of every complete finite set whose range contains that of `E`. Used to decide `IsSemiStable`. -/
-theorem isSemiStable_iff_forall_finset :
-    F.IsSemiStable E ↔
-      F.IsComplete E ∧ ∀ T : Finset U, F.IsComplete T → E⊕_F ⊆ (T : Set U)⊕_F →
-        (T : Set U)⊕_F ⊆ E⊕_F := by
-  constructor
-  · -- "⇒": a finite set is in particular a set.
-    intro hss
-    exact ⟨hss.isComplete, fun T hT hET ↦ hss.2 hT hET⟩
-  · -- "⇐": every set over a finite universe is a finite set.
-    rintro ⟨hco, hmax⟩
-    refine ⟨hco, fun T hT hET ↦ ?_⟩
-    lift T to Finset U using T.toFinite
-    exact hmax T hT hET
+/-- Inclusion of two sets with decidable membership is decidable: check every element. -/
+scoped instance decidableSetSubset {S T : Set U} [DecidablePred (· ∈ S)]
+    [DecidablePred (· ∈ T)] : Decidable (S ⊆ T) :=
+  -- This is the definition of `S ⊆ T`.
+  inferInstanceAs (Decidable (∀ a, a ∈ S → a ∈ T))
 
-/-- Over a finite universe, `E` is naive iff it is conflict-free and contains every conflict-free
-finite set that contains `E`. Used to decide `IsNaive`. -/
-theorem isNaive_iff_forall_finset :
-    F.IsNaive E ↔
-      F.IsConflictFree E ∧ ∀ T : Finset U, F.IsConflictFree T → E ⊆ T → (T : Set U) ⊆ E := by
-  constructor
-  · -- "⇒": a finite set is in particular a set.
-    intro hna
-    exact ⟨hna.isConflictFree, fun T hT hET ↦ hna.2 hT hET⟩
-  · -- "⇐": every set over a finite universe is a finite set.
-    rintro ⟨hcf, hmax⟩
-    refine ⟨hcf, fun T hT hET ↦ ?_⟩
-    lift T to Finset U using T.toFinite
-    exact hmax T hT hET
+-- Enumerating the finite sets needs decidable equality.
+variable [DecidableEq U] {P : Set U → Prop} [∀ T : Finset U, Decidable (P T)]
 
-/-- Over a finite universe, `E` is a stage extension iff it is conflict-free and its range contains
-the range of every conflict-free finite set whose range contains that of `E`. Used to decide
-`IsStage`. -/
-theorem isStage_iff_forall_finset :
-    F.IsStage E ↔
-      F.IsConflictFree E ∧ ∀ T : Finset U, F.IsConflictFree T → E⊕_F ⊆ (T : Set U)⊕_F →
-        (T : Set U)⊕_F ⊆ E⊕_F := by
-  constructor
-  · -- "⇒": a finite set is in particular a set.
-    intro hstg
-    exact ⟨hstg.isConflictFree, fun T hT hET ↦ hstg.2 hT hET⟩
-  · -- "⇐": every set over a finite universe is a finite set.
-    rintro ⟨hcf, hmax⟩
-    refine ⟨hcf, fun T hT hET ↦ ?_⟩
-    lift T to Finset U using T.toFinite
-    exact hmax T hT hET
+/-- A statement about all sets is decidable: check every finite set. -/
+scoped instance decidableForallSet : Decidable (∀ S, P S) :=
+  -- Every set over a finite universe is a finite set.
+  decidable_of_iff (∀ T : Finset U, P T)
+    ⟨fun h S ↦ by lift S to Finset U using S.toFinite; exact h S, fun h T ↦ h T⟩
 
-/-- Over a finite universe, `E` is ideal iff it is admissible, contained in every preferred finite
-set, and contains every admissible finite set with this property that contains `E`. Used to decide
-`IsIdeal`. -/
-theorem isIdeal_iff_forall_finset :
-    F.IsIdeal E ↔
-      (F.IsAdmissible E ∧ ∀ P : Finset U, F.IsPreferred P → E ⊆ P) ∧
-        ∀ T : Finset U, F.IsAdmissible T → E ⊆ T →
-          (∀ P : Finset U, F.IsPreferred P → (T : Set U) ⊆ P) → (T : Set U) ⊆ E := by
-  -- It is enough to check the preferred finite sets, since every set over a finite universe is
-  -- finite.
-  have hfin : ∀ S : Set U,
-      (∀ P, F.IsPreferred P → S ⊆ P) ↔ ∀ P : Finset U, F.IsPreferred P → S ⊆ P := by
-    refine fun S ↦ ⟨fun h P ↦ h P, fun h P hP ↦ ?_⟩
-    lift P to Finset U using P.toFinite
-    exact h P hP
-  constructor
-  · -- "⇒": a finite set is in particular a set.
-    intro hE
-    exact ⟨⟨hE.isAdmissible, (hfin E).1 hE.prop.2⟩,
-      fun T hT hET hTP ↦ hE.le_of_ge ⟨hT, (hfin T).2 hTP⟩ hET⟩
-  · -- "⇐": every set over a finite universe is a finite set.
-    rintro ⟨⟨hadm, hsub⟩, hmax⟩
-    refine ⟨⟨hadm, (hfin E).2 hsub⟩, fun T hT hET ↦ ?_⟩
-    lift T to Finset U using T.toFinite
-    exact hmax T hT.1 hET ((hfin T).1 hT.2)
+/-- The existence of a set with a decidable property is decidable: search the finite sets. -/
+scoped instance decidableExistsSet : Decidable (∃ S, P S) :=
+  -- Every set over a finite universe is a finite set.
+  decidable_of_iff (∃ T : Finset U, P T)
+    ⟨fun ⟨T, h⟩ ↦ ⟨T, h⟩, fun ⟨S, h⟩ ↦ by lift S to Finset U using S.toFinite; exact ⟨S, h⟩⟩
 
-/-- Over a finite universe, `E` is eager iff it is admissible, contained in every semi-stable finite
-set, and contains every admissible finite set with this property that contains `E`. Used to decide
-`IsEager`. -/
-theorem isEager_iff_forall_finset :
-    F.IsEager E ↔
-      (F.IsAdmissible E ∧ ∀ P : Finset U, F.IsSemiStable P → E ⊆ P) ∧
-        ∀ T : Finset U, F.IsAdmissible T → E ⊆ T →
-          (∀ P : Finset U, F.IsSemiStable P → (T : Set U) ⊆ P) → (T : Set U) ⊆ E := by
-  -- It is enough to check the semi-stable finite sets, since every set over a finite universe is
-  -- finite.
-  have hfin : ∀ S : Set U,
-      (∀ P, F.IsSemiStable P → S ⊆ P) ↔ ∀ P : Finset U, F.IsSemiStable P → S ⊆ P := by
-    refine fun S ↦ ⟨fun h P ↦ h P, fun h P hP ↦ ?_⟩
-    lift P to Finset U using P.toFinite
-    exact h P hP
-  constructor
-  · -- "⇒": a finite set is in particular a set.
-    intro hE
-    exact ⟨⟨hE.isAdmissible, (hfin E).1 hE.prop.2⟩,
-      fun T hT hET hTP ↦ hE.le_of_ge ⟨hT, (hfin T).2 hTP⟩ hET⟩
-  · -- "⇐": every set over a finite universe is a finite set.
-    rintro ⟨⟨hadm, hsub⟩, hmax⟩
-    refine ⟨⟨hadm, (hfin E).2 hsub⟩, fun T hT hET ↦ ?_⟩
-    lift T to Finset U using T.toFinite
-    exact hmax T hT.1 hET ((hfin T).1 hT.2)
+/-- Being a maximal set with a decidable property is decidable: compare with every set. -/
+scoped instance decidableMaximal {S : Set U} [DecidablePred (· ∈ S)] [Decidable (P S)] :
+    Decidable (Maximal P S) :=
+  -- This is the definition of `Maximal`.
+  inferInstanceAs (Decidable (P S ∧ ∀ T, P T → S ⊆ T → T ⊆ S))
 
-end Finset
+/-- Being a set with a decidable property and maximal image under `f`, such as its range, is
+decidable: compare with the image of every set. -/
+scoped instance decidableMaximalFor {f : Set U → Set U} {S : Set U} [DecidablePred (· ∈ f S)]
+    [∀ T : Finset U, DecidablePred (· ∈ f T)] [Decidable (P S)] : Decidable (MaximalFor P f S) :=
+  -- This is the definition of `MaximalFor`.
+  inferInstanceAs (Decidable (P S ∧ ∀ T, P T → f S ⊆ f T → f T ⊆ f S))
 
-/-! ### Decidable instances
+end Set
+
+/-! ### Restriction, reduct and union
 
 For a finite universe, decidable arguments and attacks, and a set `S` with decidable membership. -/
 
 section Decidable
 
-variable {U : Type*} [Fintype U] (F : AF U) [DecidablePred (· ∈ F.args)] [DecidableRel F.Attacks]
+variable {U : Type*} [Fintype U] (F G : AF U) [DecidablePred (· ∈ F.args)]
+  [DecidableRel F.Attacks] [DecidablePred (· ∈ G.args)] [DecidableRel G.Attacks]
   (S : Set U) [DecidablePred (· ∈ S)]
 
 omit [DecidablePred (· ∈ F.args)] in
@@ -235,14 +146,56 @@ instance : DecidablePred (· ∈ S⁺_F) :=
   fun a ↦ inferInstanceAs (Decidable (∃ b, b ∈ S ∧ F.Attacks b a))
 
 omit [DecidablePred (· ∈ F.args)] in
+/-- Attacking `S` is decidable: search for an attacked member of `S`. -/
+instance : DecidablePred (· ∈ S⁻_F) :=
+  fun a ↦ inferInstanceAs (Decidable (∃ b, b ∈ S ∧ F.Attacks a b))
+
+omit [DecidablePred (· ∈ F.args)] in
 /-- Being in the range of `S` is decidable. -/
 instance : DecidablePred (· ∈ S⊕_F) :=
   fun a ↦ inferInstanceAs (Decidable (a ∈ S ∨ a ∈ S⁺_F))
+
+omit [Fintype U] [DecidableRel F.Attacks] in
+/-- Being an argument of the restriction `F ↓ S` is decidable. -/
+instance : DecidablePred (· ∈ (F ↓ S).args) :=
+  fun a ↦ inferInstanceAs (Decidable (a ∈ F.args ∧ a ∈ S))
+
+omit [Fintype U] [DecidablePred (· ∈ F.args)] in
+/-- The attacks of the restriction `F ↓ S` are decidable. -/
+instance : DecidableRel (F ↓ S).Attacks :=
+  fun a b ↦ inferInstanceAs (Decidable (F.Attacks a b ∧ a ∈ S ∧ b ∈ S))
+
+/-- Being an argument of the reduct `F ^ S` is decidable. -/
+instance : DecidablePred (· ∈ (F ^ S).args) :=
+  -- The reduct is the restriction to the arguments outside the range of `S`.
+  inferInstanceAs (DecidablePred (· ∈ (F ↓ (S⊕_F)ᶜ).args))
+
+omit [DecidablePred (· ∈ F.args)] in
+/-- The attacks of the reduct `F ^ S` are decidable. -/
+instance : DecidableRel (F ^ S).Attacks :=
+  -- The reduct is the restriction to the arguments outside the range of `S`.
+  inferInstanceAs (DecidableRel (F ↓ (S⊕_F)ᶜ).Attacks)
+
+omit [Fintype U] [DecidableRel F.Attacks] [DecidableRel G.Attacks] in
+/-- Being an argument of the union `F ⊔ G` is decidable. -/
+instance : DecidablePred (· ∈ (F ⊔ G).args) :=
+  fun a ↦ inferInstanceAs (Decidable (a ∈ F.args ∨ a ∈ G.args))
+
+omit [Fintype U] [DecidablePred (· ∈ F.args)] [DecidablePred (· ∈ G.args)] in
+/-- The attacks of the union `F ⊔ G` are decidable. -/
+instance : DecidableRel (F ⊔ G).Attacks :=
+  fun a b ↦ inferInstanceAs (Decidable (F.Attacks a b ∨ G.Attacks a b))
+
+/-! ### Semantics -/
 
 omit [DecidablePred (· ∈ F.args)] in
 /-- Defense of an argument is decidable: check every attacker. -/
 instance decidableDefends (a : U) : Decidable (F.Defends S a) :=
   inferInstanceAs (Decidable (∀ b, F.Attacks b a → b ∈ S⁺_F))
+
+/-- Being defended by `S` is decidable. -/
+instance : DecidablePred (· ∈ Γ_{F} S) :=
+  fun a ↦ inferInstanceAs (Decidable (a ∈ F.args ∧ F.Defends S a))
 
 /-- Conflict-freeness is decidable. -/
 instance decidableIsConflictFree : Decidable (F.IsConflictFree S) :=
@@ -268,70 +221,42 @@ instance decidableIsStable : Decidable (F.IsStable S) :=
     -- The two parts are the fields of the structure.
     ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
 
--- Membership in a finite set needs decidable equality.
+-- Enumerating the finite sets needs decidable equality.
 variable [DecidableEq U]
 
-/-- Being a preferred extension is decidable: compare with every finite set. -/
+/-- Being a preferred extension is decidable: compare with every set. -/
 instance decidableIsPreferred : Decidable (F.IsPreferred S) :=
-  decidable_of_iff (F.IsAdmissible S ∧ ∀ T : Finset U, F.IsAdmissible T →
-    (∀ a ∈ S, a ∈ (T : Set U)) → ∀ a ∈ (T : Set U), a ∈ S) isPreferred_iff_forall_finset.symm
+  inferInstanceAs (Decidable (Maximal F.IsAdmissible S))
 
-/-- Being the grounded extension is decidable: compare with every finite set. -/
+/-- Being the grounded extension is decidable: compare with every fixed point of `Γ`. -/
 instance decidableIsGrounded : Decidable (F.IsGrounded S) :=
-  decidable_of_iff (F.IsComplete S ∧ ∀ T : Finset U, F.IsComplete T → ∀ a ∈ S, a ∈ (T : Set U))
-    isGrounded_iff_forall_finset.symm
+  inferInstanceAs (Decidable (S = Γ_{F} S ∧ ∀ T, T = Γ_{F} T → S ⊆ T))
 
-/-- Being a semi-stable extension is decidable: compare with the range of every finite set. -/
+/-- Being a semi-stable extension is decidable: compare with the range of every set. -/
 instance decidableIsSemiStable : Decidable (F.IsSemiStable S) :=
-  decidable_of_iff (F.IsComplete S ∧ ∀ T : Finset U, F.IsComplete T →
-    (∀ a ∈ S⊕_F, a ∈ (T : Set U)⊕_F) → ∀ a ∈ (T : Set U)⊕_F, a ∈ S⊕_F)
-    isSemiStable_iff_forall_finset.symm
+  inferInstanceAs (Decidable (MaximalFor F.IsComplete F.range S))
 
-/-- Being a naive extension is decidable: compare with every finite set. -/
+/-- Being a naive extension is decidable: compare with every set. -/
 instance decidableIsNaive : Decidable (F.IsNaive S) :=
-  decidable_of_iff (F.IsConflictFree S ∧ ∀ T : Finset U, F.IsConflictFree T →
-    (∀ a ∈ S, a ∈ (T : Set U)) → ∀ a ∈ (T : Set U), a ∈ S) isNaive_iff_forall_finset.symm
+  inferInstanceAs (Decidable (Maximal F.IsConflictFree S))
 
-/-- Being a stage extension is decidable: compare with the range of every finite set. -/
+/-- Being a stage extension is decidable: compare with the range of every set. -/
 instance decidableIsStage : Decidable (F.IsStage S) :=
-  decidable_of_iff (F.IsConflictFree S ∧ ∀ T : Finset U, F.IsConflictFree T →
-    (∀ a ∈ S⊕_F, a ∈ (T : Set U)⊕_F) → ∀ a ∈ (T : Set U)⊕_F, a ∈ S⊕_F)
-    isStage_iff_forall_finset.symm
+  inferInstanceAs (Decidable (MaximalFor F.IsConflictFree F.range S))
 
-/-- Being contained in every preferred finite set is decidable. Used to decide `IsIdeal`. -/
-instance : Decidable (∀ P : Finset U, F.IsPreferred P → ∀ a ∈ S, a ∈ (P : Set U)) := inferInstance
-
-/-- Being the ideal extension is decidable: compare with every finite set. -/
+/-- Being the ideal extension is decidable: compare with every set. -/
 instance decidableIsIdeal : Decidable (F.IsIdeal S) :=
-  decidable_of_iff ((F.IsAdmissible S ∧
-      ∀ P : Finset U, F.IsPreferred P → ∀ a ∈ S, a ∈ (P : Set U)) ∧
-    ∀ T : Finset U, F.IsAdmissible T → (∀ a ∈ S, a ∈ (T : Set U)) →
-      (∀ P : Finset U, F.IsPreferred P → ∀ a ∈ (T : Set U), a ∈ (P : Set U)) →
-        ∀ a ∈ (T : Set U), a ∈ S)
-    isIdeal_iff_forall_finset.symm
+  inferInstanceAs (Decidable (Maximal (fun T ↦ F.IsAdmissible T ∧
+    ∀ P, F.IsPreferred P → T ⊆ P) S))
 
-/-- Being contained in every semi-stable finite set is decidable. Used to decide `IsEager`. -/
-instance : Decidable (∀ P : Finset U, F.IsSemiStable P → ∀ a ∈ S, a ∈ (P : Set U)) := inferInstance
-
-/-- Being an eager extension is decidable: compare with every finite set. -/
+/-- Being an eager extension is decidable: compare with every set. -/
 instance decidableIsEager : Decidable (F.IsEager S) :=
-  decidable_of_iff ((F.IsAdmissible S ∧
-      ∀ P : Finset U, F.IsSemiStable P → ∀ a ∈ S, a ∈ (P : Set U)) ∧
-    ∀ T : Finset U, F.IsAdmissible T → (∀ a ∈ S, a ∈ (T : Set U)) →
-      (∀ P : Finset U, F.IsSemiStable P → ∀ a ∈ (T : Set U), a ∈ (P : Set U)) →
-        ∀ a ∈ (T : Set U), a ∈ S)
-    isEager_iff_forall_finset.symm
+  inferInstanceAs (Decidable (Maximal (fun T ↦ F.IsAdmissible T ∧
+    ∀ P, F.IsSemiStable P → T ⊆ P) S))
 
 /-- Strong admissibility is decidable: check whether `S` is the grounded extension of the
 restriction of `F` to `S` and the attackers of `S`. -/
 instance decidableIsStronglyAdmissible : Decidable (F.IsStronglyAdmissible S) :=
-  -- An argument of the restriction is an argument of `F` that is in `S` or attacks some member.
-  letI : DecidablePred (· ∈ (F ↓ S ∪ S⁻_F).args) := fun a ↦
-    inferInstanceAs (Decidable (a ∈ F.args ∧ (a ∈ S ∨ ∃ b, b ∈ S ∧ F.Attacks a b)))
-  -- An attack of the restriction is an attack of `F` between such arguments.
-  letI : DecidableRel (F ↓ S ∪ S⁻_F).Attacks := fun a b ↦
-    inferInstanceAs (Decidable (F.Attacks a b ∧ (a ∈ S ∨ ∃ c, c ∈ S ∧ F.Attacks a c) ∧
-      (b ∈ S ∨ ∃ c, c ∈ S ∧ F.Attacks b c)))
   decidable_of_iff ((F ↓ S ∪ S⁻_F).IsGrounded S) isStronglyAdmissible_iff_isGrounded_restrict.symm
 
 end Decidable

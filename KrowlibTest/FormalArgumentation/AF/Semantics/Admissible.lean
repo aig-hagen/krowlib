@@ -55,8 +55,7 @@ theorem chain_defended_zero : chain.defended {0} = {0, 2} := by
 /-- In `0 ⇄ 1`, `a` attacks `b` iff `a ≠ b`. -/
 theorem twoCycle_attacks_iff (a b : Fin 2) : twoCycle.Attacks a b ↔ a ≠ b := by
   -- Check every pair of arguments.
-  revert a b
-  decide
+  decide +revert
 
 /-- Each side of the mutual attack defends itself. -/
 theorem twoCycle_isAdmissible_zero : twoCycle.IsAdmissible {0} := by

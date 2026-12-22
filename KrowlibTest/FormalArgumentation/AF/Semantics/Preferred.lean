@@ -51,11 +51,7 @@ abbrev exchange : AF (Fin 3) := .ofList 3 [(0, 2), (2, 0), (1, 2)]
 
 /-- The exchange has exactly one preferred extension, `{i₁, i₂}`. Dung (1995), Example 8. -/
 theorem exchange_isPreferred_iff {E : Set (Fin 3)} : exchange.IsPreferred E ↔ E = {0, 1} := by
-  -- `E` is a finite set, and there are only finitely many of them.
-  lift E to Finset (Fin 3) using E.toFinite
-  norm_cast
-  -- Check every finite set.
-  revert E
-  decide
+  -- Check every set of arguments.
+  decide +revert
 
 end AF.Examples

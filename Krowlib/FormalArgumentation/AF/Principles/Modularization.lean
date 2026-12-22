@@ -234,11 +234,7 @@ theorem naive_not_modularization : ¬(naive : Semantics (Fin 3)).Modularization 
   intro h
   have hzero : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive {0} := by decide
   -- The only argument of the reduct is `2`, which does not attack itself.
-  have hargs : (ofList 3 [(0, 1), (1, 2), (2, 0)] ^ ({0} : Set (Fin 3))).args = {2} := by
-    ext x
-    fin_cases x <;> simp
-  have htwo : (ofList 3 [(0, 1), (1, 2), (2, 0)] ^ ({0} : Set (Fin 3))).IsNaive {2} :=
-    ⟨⟨hargs.ge, by simp⟩, fun T hT _ ↦ hT.subset_args.trans hargs.le⟩
+  have htwo : (ofList 3 [(0, 1), (1, 2), (2, 0)] ^ ({0} : Set (Fin 3))).IsNaive {2} := by decide
   -- Modularization yields that `{0, 2}` is naive, but it is not conflict-free.
   have hunion : (ofList 3 [(0, 1), (1, 2), (2, 0)]).IsNaive ({0} ∪ {2}) := h _ {0} hzero {2} htwo
   exact absurd hunion (by decide)

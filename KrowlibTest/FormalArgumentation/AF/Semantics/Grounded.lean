@@ -76,14 +76,9 @@ theorem twoCycleTail_isGrounded_empty_sInter_isPreferred :
     have h₁ : a ∈ ({0, 3} : Set (Fin 4)) := ha {0, 3} (by decide)
     have h₂ : a ∈ ({1, 3} : Set (Fin 4)) := ha {1, 3} (by decide)
     clear ha
-    revert a
-    decide
-  · -- "⊇": every preferred extension contains `3`. Check every finite set.
-    have h : ∀ P : Finset (Fin 4), twoCycleTail.IsPreferred P →
-        (3 : Fin 4) ∈ (P : Set (Fin 4)) := by
-      decide
-    refine subset_sInter fun P hP ↦ ?_
-    lift P to Finset (Fin 4) using P.toFinite
-    simpa using h P hP
+    decide +revert
+  · -- "⊇": every preferred extension contains `3`. Check every set of arguments.
+    have h : ∀ P, twoCycleTail.IsPreferred P → {3} ⊆ P := by decide
+    exact subset_sInter h
 
 end AF.Examples

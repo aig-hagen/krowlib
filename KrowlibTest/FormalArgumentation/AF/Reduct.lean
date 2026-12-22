@@ -6,6 +6,7 @@ Authors: Lars Bengel
 module
 
 public import KrowlibTest.FormalArgumentation.AF.Basic
+public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Reduct
 import Mathlib.Tactic.FinCases
 
@@ -29,5 +30,11 @@ theorem chain_reduct_zero : chain ^ {0} = ⟨{2}, ∅, by simp⟩ := by
     simp only [reduct, restrict_att, mem_inter_iff, mem_prod, mem_compl_iff, mem_range,
       mem_singleton_iff, exists_eq_left, mem_empty_iff_false, iff_false, ← attacks_iff]
     fin_cases a <;> fin_cases b <;> simp
+
+/-- In the `{0}`-reduct of `0 → 1 → 2`, `{2}` is the only stable extension. -/
+theorem chain_reduct_zero_isStable_iff {E : Set (Fin 3)} :
+    (chain ^ ({0} : Set (Fin 3))).IsStable E ↔ E = {2} := by
+  -- Check every set of arguments.
+  decide +revert
 
 end AF.Examples

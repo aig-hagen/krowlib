@@ -33,12 +33,8 @@ open Set
 Verheij (1996), Figure 5, with the arguments `α₁, α₂, α₃` numbered `0, 1, 2`. -/
 theorem threeCycle_isStage_iff {E : Set (Fin 3)} :
     threeCycle.IsStage E ↔ E = {0} ∨ E = {1} ∨ E = {2} := by
-  -- `E` is a finite set, and there are only finitely many of them.
-  lift E to Finset (Fin 3) using E.toFinite
-  norm_cast
-  -- Check every finite set.
-  revert E
-  decide
+  -- Check every set of arguments.
+  decide +revert
 
 /-- Stage extensions need not be admissible: in the cycle `0 → 1 → 2 → 0`, `{0}` is a stage
 extension, but it does not defend `0` against `2`. Verheij (1996), Figure 5. -/

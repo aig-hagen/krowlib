@@ -24,12 +24,8 @@ open Set
 /-- `{0, 2}` is the only complete extension of `0 → 1 → 2`: the unattacked `0` is in every complete
 extension and defends `2` against `1`. -/
 theorem chain_isComplete_iff {E : Set (Fin 3)} : chain.IsComplete E ↔ E = {0, 2} := by
-  -- `E` is a finite set, and there are only finitely many of them.
-  lift E to Finset (Fin 3) using E.toFinite
-  norm_cast
-  -- Check every finite set.
-  revert E
-  decide
+  -- Check every set of arguments.
+  decide +revert
 
 /-- `{0}` is admissible but not complete in `0 → 1 → 2`: it defends `2` without containing it. -/
 theorem chain_not_isComplete_zero : ¬chain.IsComplete {0} := by

@@ -46,11 +46,8 @@ theorem chain_not_isStable_zero : ¬chain.IsStable {0} := by
 
 /-- A single self-attacking argument has no stable extension at all. -/
 theorem selfLoop_not_isStable (E : Set (Fin 1)) : ¬selfLoop.IsStable E := by
-  -- `E` is a finite set, and there are only finitely many of them.
-  lift E to Finset (Fin 1) using E.toFinite
-  -- Check every finite set.
-  revert E
-  decide
+  -- Check every set of arguments.
+  decide +revert
 
 /-- In `lone`, `{0}` is stable. It does not attack the non-argument `1`, and stability only asks
 for attacks on *arguments*; a definition without that guard would reject `{0}`. -/

@@ -28,6 +28,8 @@ The extensions of a framework depend only on its attacks, not on the names of it
   `AF.IsIsomorphism.isStronglyAdmissible_image_iff`: for an isomorphism `m` from `F` to `G`, the
   image `m '' S` is an extension of `G` iff `S` is an extension of `F`.
   Here `F` and `G` may live in different universes.
+* `AF.IsIsomorphism.maximalFor_image_iff`: the same for sets that are maximal with a property, which
+  covers all semantics defined by maximality.
 * `AF.Semantics.languageIndependence_of_image_iff`: it suffices that `m '' S` is an extension of `G`
   iff `S` is an extension of `F`, for every isomorphism `m` from `F` to `G`.
 * All widely used semantics satisfy language independence.
@@ -96,6 +98,31 @@ theorem isAdmissible_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     rintro _ ⟨a, ha, rfl⟩
     exact (hm.defends_image_iff hS (hS ha)).2 (hadm.defends a ha)
 
+/-! ### Maximal sets -/
+
+/-- Let `P` and `Q` be properties of sets of arguments of `F` and `G` that correspond to each other
+under `m`, and let `f` and `g` be operators on them that commute with `m`, such as the range. Then
+`m '' S` has maximal `g (m '' S)` among the sets with `Q` iff `S` has maximal `f S` among the sets
+with `P`. This is used for all semantics defined by maximality. -/
+theorem maximalFor_image_iff (hm : IsIsomorphism m F G) {P : Set U → Prop} {Q : Set V → Prop}
+    {f : Set U → Set U} {g : Set V → Set V} (hP : ∀ T, P T → T ⊆ F.args)
+    (hQ : ∀ T, Q T → T ⊆ G.args) (hPQ : ∀ T ⊆ F.args, Q (m '' T) ↔ P T)
+    (hf : ∀ T ⊆ F.args, f T ⊆ F.args) (hfg : ∀ T ⊆ F.args, g (m '' T) = m '' f T)
+    (hS : S ⊆ F.args) : MaximalFor Q g (m '' S) ↔ MaximalFor P f S := by
+  -- `m` preserves and reflects inclusions between the values of the operators.
+  have hsub : ∀ T ⊆ F.args, ∀ T' ⊆ F.args, g (m '' T) ⊆ g (m '' T') ↔ f T ⊆ f T' := by
+    intro T hT T' hT'
+    rw [hfg T hT, hfg T' hT', hm.image_subset_image_iff (hf T hT) (hf T' hT')]
+  constructor
+  · -- "⇒": compare `m '' S` with the image of a set `T` with `P`.
+    refine fun hmax ↦ ⟨(hPQ S hS).1 hmax.prop, fun T hT hST ↦ ?_⟩
+    have hTargs := hP T hT
+    exact (hsub T hTargs S hS).1 (hmax.2 ((hPQ T hTargs).2 hT) ((hsub S hS T hTargs).2 hST))
+  · -- "⇐": every set with `Q` is the image of a set `T` with `P`; compare `S` with `T`.
+    refine fun hmax ↦ ⟨(hPQ S hS).2 hmax.prop, fun T hT hST ↦ ?_⟩
+    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq (hQ T hT)
+    exact (hsub T hTargs S hS).2 (hmax.2 ((hPQ T hTargs).1 hT) ((hsub S hS T hTargs).1 hST))
+
 /-! ### Complete, grounded and preferred extensions -/
 
 /-- `m '' S` is complete in `G` iff `S` is complete in `F`. -/
@@ -133,15 +160,12 @@ theorem isGrounded_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
 /-- `m '' S` is preferred in `G` iff `S` is preferred in `F`. -/
 theorem isPreferred_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsPreferred (m '' S) ↔ F.IsPreferred S := by
-  constructor
-  · refine fun hpr ↦ ⟨(hm.isAdmissible_image_iff hS).1 hpr.isAdmissible, fun T hT hST ↦ ?_⟩
-    have hTargs := hT.isConflictFree.subset_args
-    exact (hm.image_subset_image_iff hTargs hS).1
-      (hpr.le_of_ge ((hm.isAdmissible_image_iff hTargs).2 hT) (image_mono hST))
-  · refine fun hpr ↦ ⟨(hm.isAdmissible_image_iff hS).2 hpr.isAdmissible, fun T hT hST ↦ ?_⟩
-    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.isConflictFree.subset_args
-    exact image_mono (hpr.le_of_ge ((hm.isAdmissible_image_iff hTargs).1 hT)
-      ((hm.image_subset_image_iff hS hTargs).1 hST))
+  -- Preferred extensions are the maximal admissible sets, and `m` preserves admissibility.
+  exact hm.maximalFor_image_iff (f := id) (g := id)
+    (fun _ h ↦ h.isConflictFree.subset_args)
+    (fun _ h ↦ h.isConflictFree.subset_args)
+    (fun _ hT ↦ hm.isAdmissible_image_iff hT)
+    (fun _ hT ↦ hT) (fun _ _ ↦ rfl) hS
 
 /-! ### Stable and semi-stable extensions -/
 
@@ -160,53 +184,34 @@ theorem isStable_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
 /-- `m '' S` is semi-stable in `G` iff `S` is semi-stable in `F`. -/
 theorem isSemiStable_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsSemiStable (m '' S) ↔ F.IsSemiStable S := by
-  constructor
-  · refine fun hss ↦ ⟨(hm.isComplete_image_iff hS).1 hss.isComplete, fun T hT hST ↦ ?_⟩
-    have hTargs := hT.isAdmissible.isConflictFree.subset_args
-    have hTS := hss.2 ((hm.isComplete_image_iff hTargs).2 hT)
-      (by rw [hm.range_image hS, hm.range_image hTargs]; exact image_mono hST)
-    rw [hm.range_image hS, hm.range_image hTargs] at hTS
-    exact (hm.image_subset_image_iff (range_subset_args hTargs) (range_subset_args hS)).1 hTS
-  · refine fun hss ↦ ⟨(hm.isComplete_image_iff hS).2 hss.isComplete, fun T hT hST ↦ ?_⟩
-    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.isAdmissible.isConflictFree.subset_args
-    rw [hm.range_image hS, hm.range_image hTargs] at hST ⊢
-    exact image_mono (hss.2 ((hm.isComplete_image_iff hTargs).1 hT)
-      ((hm.image_subset_image_iff (range_subset_args hS) (range_subset_args hTargs)).1 hST))
+  -- Semi-stable extensions are the complete extensions with maximal range.
+  exact hm.maximalFor_image_iff
+    (fun _ h ↦ h.isAdmissible.isConflictFree.subset_args)
+    (fun _ h ↦ h.isAdmissible.isConflictFree.subset_args)
+    (fun _ hT ↦ hm.isComplete_image_iff hT)
+    (fun _ hT ↦ range_subset_args hT) (fun _ hT ↦ hm.range_image hT) hS
 
 /-! ### Naive and stage extensions -/
 
 /-- `m '' S` is naive in `G` iff `S` is naive in `F`. -/
 theorem isNaive_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsNaive (m '' S) ↔ F.IsNaive S := by
-  constructor
-  · -- "⇒": the image of a conflict-free `T ⊇ S` is conflict-free, so it is contained in `m '' S`.
-    refine fun hna ↦ ⟨(hm.isConflictFree_image_iff hS).1 hna.isConflictFree, fun T hT hST ↦ ?_⟩
-    exact (hm.image_subset_image_iff hT.subset_args hS).1
-      (hna.le_of_ge ((hm.isConflictFree_image_iff hT.subset_args).2 hT) (image_mono hST))
-  · -- "⇐": a conflict-free set `T ⊇ m '' S` is itself the image of a conflict-free set.
-    refine fun hna ↦ ⟨(hm.isConflictFree_image_iff hS).2 hna.isConflictFree, fun T hT hST ↦ ?_⟩
-    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.subset_args
-    exact image_mono (hna.le_of_ge ((hm.isConflictFree_image_iff hTargs).1 hT)
-      ((hm.image_subset_image_iff hS hTargs).1 hST))
+  -- Naive extensions are the maximal conflict-free sets.
+  exact hm.maximalFor_image_iff (f := id) (g := id)
+    (fun _ h ↦ h.subset_args)
+    (fun _ h ↦ h.subset_args)
+    (fun _ hT ↦ hm.isConflictFree_image_iff hT)
+    (fun _ hT ↦ hT) (fun _ _ ↦ rfl) hS
 
 /-- `m '' S` is a stage extension of `G` iff `S` is a stage extension of `F`. -/
 theorem isStage_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :
     G.IsStage (m '' S) ↔ F.IsStage S := by
-  constructor
-  · -- "⇒": let `T` be conflict-free with a larger range. The range of its image is the image of its
-    -- range, so it is contained in the range of `m '' S`.
-    refine fun hstg ↦ ⟨(hm.isConflictFree_image_iff hS).1 hstg.isConflictFree, fun T hT hST ↦ ?_⟩
-    have hTargs := hT.subset_args
-    have hTS := hstg.2 ((hm.isConflictFree_image_iff hTargs).2 hT)
-      (by rw [hm.range_image hS, hm.range_image hTargs]; exact image_mono hST)
-    rw [hm.range_image hS, hm.range_image hTargs] at hTS
-    exact (hm.image_subset_image_iff (range_subset_args hTargs) (range_subset_args hS)).1 hTS
-  · -- "⇐": every conflict-free set of `G` is the image of a conflict-free set of `F`.
-    refine fun hstg ↦ ⟨(hm.isConflictFree_image_iff hS).2 hstg.isConflictFree, fun T hT hST ↦ ?_⟩
-    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.subset_args
-    rw [hm.range_image hS, hm.range_image hTargs] at hST ⊢
-    exact image_mono (hstg.2 ((hm.isConflictFree_image_iff hTargs).1 hT)
-      ((hm.image_subset_image_iff (range_subset_args hS) (range_subset_args hTargs)).1 hST))
+  -- Stage extensions are the conflict-free sets with maximal range.
+  exact hm.maximalFor_image_iff
+    (fun _ h ↦ h.subset_args)
+    (fun _ h ↦ h.subset_args)
+    (fun _ hT ↦ hm.isConflictFree_image_iff hT)
+    (fun _ hT ↦ range_subset_args hT) (fun _ hT ↦ hm.range_image hT) hS
 
 /-! ### Ideal and eager extensions -/
 
@@ -228,17 +233,11 @@ theorem maximal_forall_subset_image_iff (hm : IsIsomorphism m F G) {C : Set (Set
     · -- "⇐": every `P ∈ D` is the image of a member of `C`, which contains `T`.
       obtain ⟨P, hPargs, rfl⟩ := hm.exists_image_eq (hD P hP)
       exact image_mono (h P ((hCD P hPargs).1 hP))
-  constructor
-  · -- "⇒": the image of a set `T ⊇ S` with the property has it too, so it is contained in `m '' S`.
-    refine fun hmax ↦ ⟨(hiff S hS).1 hmax.prop, fun T hT hST ↦ ?_⟩
-    have hTargs := hT.1.isConflictFree.subset_args
-    exact (hm.image_subset_image_iff hTargs hS).1
-      (hmax.le_of_ge ((hiff T hTargs).2 hT) (image_mono hST))
-  · -- "⇐": a set `T ⊇ m '' S` with the property is itself the image of a set with the property.
-    refine fun hmax ↦ ⟨(hiff S hS).2 hmax.prop, fun T hT hST ↦ ?_⟩
-    obtain ⟨T, hTargs, rfl⟩ := hm.exists_image_eq hT.1.isConflictFree.subset_args
-    exact image_mono (hmax.le_of_ge ((hiff T hTargs).1 hT)
-      ((hm.image_subset_image_iff hS hTargs).1 hST))
+  -- So it also preserves and reflects maximality with respect to inclusion.
+  exact hm.maximalFor_image_iff (P := fun T ↦ F.IsAdmissible T ∧ ∀ P ∈ C, T ⊆ P)
+    (Q := fun T ↦ G.IsAdmissible T ∧ ∀ P ∈ D, T ⊆ P) (f := id) (g := id)
+    (fun _ h ↦ h.1.isConflictFree.subset_args) (fun _ h ↦ h.1.isConflictFree.subset_args) hiff
+    (fun _ hT ↦ hT) (fun _ _ ↦ rfl) hS
 
 /-- `m '' S` is the ideal extension of `G` iff `S` is the ideal extension of `F`. -/
 theorem isIdeal_image_iff (hm : IsIsomorphism m F G) (hS : S ⊆ F.args) :

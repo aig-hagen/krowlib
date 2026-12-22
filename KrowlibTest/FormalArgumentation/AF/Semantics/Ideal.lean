@@ -64,13 +64,9 @@ theorem dmt2_sInter_isPreferred : ⋂₀ {P | dmt2.IsPreferred P} = {1, 5} := by
     have h₁ : a ∈ ({1, 3, 5} : Set (Fin 6)) := ha {1, 3, 5} (by decide)
     have h₂ : a ∈ ({1, 2, 5} : Set (Fin 6)) := ha {1, 2, 5} (by decide)
     clear ha
-    revert a
-    decide
-  · -- "⊇": every preferred extension contains `b` and `f`. Check every finite set.
-    have h : ∀ P : Finset (Fin 6), dmt2.IsPreferred P →
-        ∀ a ∈ ({1, 5} : Set (Fin 6)), a ∈ (P : Set (Fin 6)) := by decide
-    refine subset_sInter fun P hP ↦ ?_
-    lift P to Finset (Fin 6) using P.toFinite
-    exact h P hP
+    decide +revert
+  · -- "⊇": every preferred extension contains `b` and `f`. Check every set of arguments.
+    have h : ∀ P, dmt2.IsPreferred P → {1, 5} ⊆ P := by decide
+    exact subset_sInter h
 
 end AF.Examples

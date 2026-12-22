@@ -71,12 +71,8 @@ theorem caminada2_isStable_one_three : caminada2.IsStable {1, 3} := by
 
 /-- `{B, D}` is the only semi-stable extension. Caminada (2006), Example 2. -/
 theorem caminada2_isSemiStable_iff {E : Set (Fin 5)} : caminada2.IsSemiStable E ↔ E = {1, 3} := by
-  -- `E` is a finite set, and there are only finitely many of them.
-  lift E to Finset (Fin 5) using E.toFinite
-  norm_cast
-  -- Check every finite set.
-  revert E
-  decide
+  -- Check every set of arguments.
+  decide +revert
 
 /-- `{A}` is preferred: `B` is attacked by `A`, and without `B` no argument of the odd cycle can be
 defended without a conflict. Caminada (2006), Example 2. -/

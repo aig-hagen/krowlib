@@ -37,12 +37,8 @@ open Set
 needs no defenders, and `2` needs `0`. -/
 theorem chain_isStronglyAdmissible_iff {S : Set (Fin 3)} :
     chain.IsStronglyAdmissible S ↔ S = ∅ ∨ S = {0} ∨ S = {0, 2} := by
-  -- `S` is a finite set, and there are only finitely many of them.
-  lift S to Finset (Fin 3) using S.toFinite
-  norm_cast
-  -- Check every finite set.
-  revert S
-  decide
+  -- Check every set of arguments.
+  decide +revert
 
 /-- In `0 ⇄ 1`, `{0}` is admissible but not strongly admissible: only `0` itself defends `0` against
 `1`. -/
