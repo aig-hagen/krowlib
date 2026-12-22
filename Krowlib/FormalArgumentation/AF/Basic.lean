@@ -44,12 +44,9 @@ attack relation `R ⊆ A × A` (Dung 1995).
   them as a relation for Mathlib's relation library.
 * The order has no top element: an AF on all of `U` with every attack has no argumentative
   meaning.
-* AFs may be finite or infinite. Most papers consider finite AFs over an infinite universe. This is
-  the special case `F.args.Finite` and `[Infinite U]`; theorems assume only what they need of it.
-  A result is stated without finiteness if the paper's proof works for it, possibly with small
-  changes; if it would need a substantially different proof, it assumes `F.args.Finite`.
-* Docstrings mention that a paper only considers finite AFs only where it makes a difference, as for
-  semi-stable extensions.
+* AFs may be infinite. Finite AFs (`F.IsFinite`) over an infinite universe (`[Infinite U]`), the
+  setting of most papers, are a special case; a theorem assumes `F.IsFinite` only if the paper's
+  proof needs it in an essential way.
 
 ## References
 

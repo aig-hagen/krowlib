@@ -6,6 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Semantics.Naive
+public import Krowlib.FormalArgumentation.AF.Classes.Finitary
 public import Krowlib.FormalArgumentation.AF.Semantics.Stable
 public import Mathlib.Data.Set.Finite.Lattice
 
@@ -28,7 +29,9 @@ public import Mathlib.Data.Set.Finite.Lattice
   coincide.
 * `AF.exists_isStage`: a stage extension exists if there is no infinite sequence of naive extensions
   with strictly increasing ranges.
-* `AF.exists_isStage_of_finite`: every finite framework has a stage extension.
+* `AF.IsFinitary.exists_isStage`: every finitary framework has a stage extension.
+  Baumann, Spanring (2015), Theorem 14.
+* `AF.IsFinite.exists_isStage`: every finite framework has a stage extension.
 
 ## References
 
@@ -36,6 +39,9 @@ public import Mathlib.Data.Set.Finite.Lattice
   stages*, NAIC 1996.
 * S. A. Gaggl, S. Woltran, *Strong equivalence for argumentation semantics based on conflict-free
   sets*, ECSQARU 2011.
+* R. Baumann, C. Spanring, *Infinite argumentation frameworks: on the existence and uniqueness of
+  extensions*, in: Advances in Knowledge Representation, Logic Programming, and Abstract
+  Argumentation, LNAI 9060 (2015).
 -/
 
 @[expose] public section
@@ -142,17 +148,16 @@ theorem exists_isStage
   -- The range grows from each member to the next, since `Q (n + 1) = next (Q n)`.
   simpa only [Q, Function.iterate_succ_apply'] using hnext (Q n)
 
+/-- Every finitary framework has a stage extension. Baumann, Spanring (2015), Theorem 14, second
+part. -/
+theorem IsFinitary.exists_isStage (hfin : F.IsFinitary) : ∃ E, F.IsStage E :=
+  -- Some conflict-free set has a maximal range among the conflict-free sets, by compactness; the
+  -- empty set is conflict-free.
+  hfin.exists_maximalFor_range isClosed_isConflictFree ⟨∅, isAdmissible_empty.isConflictFree⟩
+
 /-- Every finite framework has at least one stage extension. -/
-theorem exists_isStage_of_finite (hfin : F.args.Finite) : ∃ E, F.IsStage E := by
-  -- It is enough that there is no infinite sequence with strictly increasing ranges.
-  apply exists_isStage
-  rintro ⟨Q, hQ, hmono⟩
-  -- Naive extensions are subsets of the finite set `F.args`, so there are finitely many.
-  have hna : {E | F.IsNaive E}.Finite :=
-    hfin.finite_subsets.subset fun _ hna ↦ hna.isConflictFree.subset_args
-  -- The members of the sequence are pairwise different, since their ranges are.
-  have hinj : Function.Injective Q := fun m n h ↦ hmono.injective (by simp only [h])
-  -- So there would be infinitely many naive extensions.
-  exact infinite_of_injective_forall_mem hinj hQ hna
+theorem IsFinite.exists_isStage (hfin : F.IsFinite) : ∃ E, F.IsStage E :=
+  -- Finite frameworks are finitary.
+  hfin.isFinitary.exists_isStage
 
 end AF

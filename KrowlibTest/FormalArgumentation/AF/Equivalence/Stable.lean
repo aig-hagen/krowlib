@@ -45,7 +45,7 @@ open Set
 /-- For finite frameworks over an infinite universe, having the same s-kernel is the same as strong
 equivalence under stable semantics. These are the assumptions of Oikarinen, Woltran (2011),
 Theorem 1, except that the framework `H` in strong equivalence may be infinite here. -/
-example {U : Type*} [Infinite U] {F G : AF U} (hF : F.args.Finite) (hG : G.args.Finite) :
+example {U : Type*} [Infinite U] {F G : AF U} (hF : F.IsFinite) (hG : G.IsFinite) :
     F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stable G := by
   -- Some element of `U` is outside the finite set of all arguments of `F` and `G`.
   obtain ⟨c, hc⟩ := (hF.union hG).exists_notMem

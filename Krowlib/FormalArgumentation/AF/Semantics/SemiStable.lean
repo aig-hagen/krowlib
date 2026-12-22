@@ -5,6 +5,7 @@ Authors: Jonas Klein
 -/
 module
 
+public import Krowlib.FormalArgumentation.AF.Classes.Finitary
 public import Krowlib.FormalArgumentation.AF.Semantics.Stable
 public import Mathlib.Data.Set.Finite.Lattice
 
@@ -28,12 +29,18 @@ public import Mathlib.Data.Set.Finite.Lattice
   extensions coincide. Caminada (2006), Theorem 3.
 * `AF.exists_isSemiStable`: a semi-stable extension exists if there is no infinite sequence of
   preferred extensions with strictly increasing ranges. Caminada, Verheij (2010), Theorem 1.
-* `AF.exists_isSemiStable_of_finite`: every finite framework has a semi-stable extension.
+* `AF.IsFinitary.exists_isSemiStable`: every finitary framework has a semi-stable extension.
+  Weydert (2011), Theorem 5.1; Baumann, Spanring (2015), Theorem 14.
+* `AF.IsFinite.exists_isSemiStable`: every finite framework has a semi-stable extension.
 
 ## References
 
 * M. Caminada, *Semi-stable semantics*, COMMA 2006.
 * M. Caminada, B. Verheij, *On the existence of semi-stable extensions*, BNAIC 2010.
+* E. Weydert, *Semi-stable extensions for infinite frameworks*, BNAIC 2011.
+* R. Baumann, C. Spanring, *Infinite argumentation frameworks: on the existence and uniqueness of
+  extensions*, in: Advances in Knowledge Representation, Logic Programming, and Abstract
+  Argumentation, LNAI 9060 (2015).
 -/
 
 @[expose] public section
@@ -222,17 +229,18 @@ theorem exists_isSemiStable
   -- The range grows from each member to the next, since `Q (n + 1) = next (Q n)`.
   simpa only [Q, Function.iterate_succ_apply'] using hnext (Q n)
 
+/-- Every finitary framework has a semi-stable extension. Weydert (2011), Theorem 5.1;
+Baumann, Spanring (2015), Theorem 14, first part. -/
+theorem IsFinitary.exists_isSemiStable (hfin : F.IsFinitary) : ∃ E, F.IsSemiStable E := by
+  -- Some admissible set has a maximal range among the admissible sets, by compactness; the empty
+  -- set is admissible.
+  obtain ⟨E, hE⟩ := hfin.exists_maximalFor_range hfin.isClosed_isAdmissible ⟨∅, isAdmissible_empty⟩
+  -- These are the semi-stable extensions.
+  exact ⟨E, isSemiStable_iff_maximalFor_isAdmissible.2 hE⟩
+
 /-- Every finite framework has at least one semi-stable extension. -/
-theorem exists_isSemiStable_of_finite (hfin : F.args.Finite) : ∃ E, F.IsSemiStable E := by
-  -- By Theorem 1 it is enough that there is no infinite sequence with strictly increasing ranges.
-  apply exists_isSemiStable
-  rintro ⟨Q, hQ, hmono⟩
-  -- Preferred extensions are subsets of the finite set `F.args`, so there are finitely many.
-  have hpr : {E | F.IsPreferred E}.Finite :=
-    hfin.finite_subsets.subset fun _ hpr ↦ hpr.isAdmissible.isConflictFree.subset_args
-  -- The members of the sequence are pairwise different, since their ranges are.
-  have hinj : Function.Injective Q := fun m n h ↦ hmono.injective (by simp only [h])
-  -- So there would be infinitely many preferred extensions.
-  exact infinite_of_injective_forall_mem hinj hQ hpr
+theorem IsFinite.exists_isSemiStable (hfin : F.IsFinite) : ∃ E, F.IsSemiStable E :=
+  -- Finite frameworks are finitary.
+  hfin.isFinitary.exists_isSemiStable
 
 end AF

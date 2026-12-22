@@ -19,6 +19,13 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 public import Krowlib.FormalArgumentation.AF.Semantics.Acceptance
 public import Krowlib.FormalArgumentation.AF.Semantics.Reduct
 public import Krowlib.FormalArgumentation.AF.Decidable
+public import Krowlib.FormalArgumentation.AF.Classes.Finite
+public import Krowlib.FormalArgumentation.AF.Classes.Finitary
+public import Krowlib.FormalArgumentation.AF.Classes.WellFounded
+public import Krowlib.FormalArgumentation.AF.Classes.Coherent
+public import Krowlib.FormalArgumentation.AF.Classes.Controversial
+public import Krowlib.FormalArgumentation.AF.Classes.Cycles
+public import Krowlib.FormalArgumentation.AF.Classes.Bipartite
 public import Krowlib.FormalArgumentation.AF.Principles.Admissibility
 public import Krowlib.FormalArgumentation.AF.Principles.Reinstatement
 public import Krowlib.FormalArgumentation.AF.Principles.Naivety
