@@ -26,6 +26,8 @@ arbitrary logic, monotonic or not, following Brewka, Thimm, Ulbricht (2019), Sec
 * `Inconsistency.minStronglyInconsistent Con K` (`SI_min(K)`): the minimal strongly inconsistent
   subsets of `K`.
 * `Inconsistency.IsHittingSet 𝓜 S`: `S` has an element in common with every member of `𝓜`.
+* `Inconsistency.selfContradictory Con K` (`SC(K)`): the formulas of `K` that are inconsistent on
+  their own.
 * `Inconsistency.free Con K` (`Free(K)`), `Inconsistency.siFree Con K` (`Free_SI(K)`): the formulas
   of `K` in no minimal inconsistent, and in no minimal strongly inconsistent subset.
 
@@ -114,6 +116,10 @@ knowledge base here. -/
 def IsHittingSet (𝓜 : Set (Finset α)) (S : Finset α) : Prop :=
   ∀ M ∈ 𝓜, ∃ φ ∈ S, φ ∈ M
 
+/-- The self-contradictory formulas of `K`, written `SC(K)`: those that are inconsistent on their
+own. Thimm (2018), Section 3. -/
+def selfContradictory : Set α := {φ | φ ∈ K ∧ ¬Con {φ}}
+
 /-- The free formulas of `K`, written `Free(K)`: those in no minimal inconsistent subset.
 Brewka, Thimm, Ulbricht (2019), Definition 3.12; Thimm (2018), Definition 25. -/
 def free : Set α := K \ ⋃ M ∈ minInconsistent Con K, (M : Set α)
@@ -142,6 +148,44 @@ theorem mem_minStronglyInconsistent :
     M ∈ minStronglyInconsistent Con K ↔ Minimal (IsStronglyInconsistent Con K) M :=
   -- Holds by definition of `minStronglyInconsistent`.
   Iff.rfl
+
+/-! ### Basic properties of minimal inconsistent subsets -/
+
+/-- Whether a subset `M` of `K` is minimal inconsistent does not depend on the rest of `K`. Used to
+compare the minimal inconsistent subsets of different knowledge bases. -/
+theorem mem_minInconsistent_iff_self :
+    M ∈ minInconsistent Con K ↔ M ⊆ K ∧ M ∈ minInconsistent Con M :=
+  -- Minimality only concerns the subsets of `M`, which are subsets of `K` if `M` is.
+  ⟨fun hM ↦ ⟨(mem_minInconsistent.1 hM).prop.1, ⟨subset_rfl, (mem_minInconsistent.1 hM).prop.2⟩,
+      fun _ hH hHM ↦ (mem_minInconsistent.1 hM).2
+        ⟨hHM.trans (mem_minInconsistent.1 hM).prop.1, hH.2⟩ hHM⟩,
+    fun ⟨hMK, hM⟩ ↦ ⟨⟨hMK, (mem_minInconsistent.1 hM).prop.2⟩,
+      fun _ hH hHM ↦ (mem_minInconsistent.1 hM).2 ⟨hHM, hH.2⟩ hHM⟩⟩
+
+/-- A larger knowledge base has more minimal inconsistent subsets. Used for the postulates of
+inconsistency measures. -/
+theorem minInconsistent_mono {K' : Finset α} (h : K ⊆ K') :
+    minInconsistent Con K ⊆ minInconsistent Con K' := fun _ hM ↦
+  -- A minimal inconsistent subset of `K` is a subset of `K'`.
+  mem_minInconsistent_iff_self.2 ⟨(mem_minInconsistent_iff_self.1 hM).1.trans h,
+    (mem_minInconsistent_iff_self.1 hM).2⟩
+
+/-- A knowledge base has finitely many minimal inconsistent subsets. Used to count them. -/
+theorem finite_minInconsistent : (minInconsistent Con K).Finite :=
+  -- All of them are subsets of `K`, of which there are finitely many.
+  K.powerset.finite_toSet.subset fun _ hM ↦
+    Finset.mem_coe.2 (Finset.mem_powerset.2 (mem_minInconsistent.1 hM).prop.1)
+
+/-- If `∅` is consistent, disjoint knowledge bases have no minimal inconsistent subset in common.
+Used for super-additivity of inconsistency measures. -/
+theorem disjoint_minInconsistent [DecidableEq α] {K' : Finset α} (hempty : Con ∅)
+    (h : K ∩ K' = ∅) : Disjoint (minInconsistent Con K) (minInconsistent Con K') := by
+  -- A common minimal inconsistent subset is a subset of `K ∩ K' = ∅`, but `∅` is consistent.
+  refine Set.disjoint_left.2 fun M hM hM' ↦ (mem_minInconsistent.1 hM).prop.2 ?_
+  have hsub := Finset.subset_inter (mem_minInconsistent.1 hM).prop.1
+    (mem_minInconsistent.1 hM').prop.1
+  rw [h, Finset.subset_empty] at hsub
+  simpa [hsub] using hempty
 
 /-! ### Existence of conflicts and of maximal consistent subsets -/
 
@@ -314,6 +358,21 @@ end Duality
 
 /-! ### Free formulas -/
 
+/-- A formula of `K` is free iff it is in no minimal inconsistent subset. -/
+theorem mem_free : φ ∈ free Con K ↔ φ ∈ K ∧ ∀ M ∈ minInconsistent Con K, φ ∉ M := by
+  -- Unfold the definition of `free`.
+  simp only [free, Set.mem_sdiff, Set.mem_iUnion, Finset.mem_coe, not_exists]
+
+/-- Removing a free formula does not change the minimal inconsistent subsets. Used for free-formula
+independence of inconsistency measures. -/
+theorem minInconsistent_erase_of_mem_free [DecidableEq α] (hφ : φ ∈ free Con K) :
+    minInconsistent Con (K.erase φ) = minInconsistent Con K := by
+  refine subset_antisymm (minInconsistent_mono (Finset.erase_subset _ _)) fun M hM ↦ ?_
+  -- A minimal inconsistent subset of `K` does not contain `φ`, so it is a subset of `K \ {φ}`.
+  obtain ⟨hMK, hM'⟩ := mem_minInconsistent_iff_self.1 hM
+  exact mem_minInconsistent_iff_self.2
+    ⟨Finset.subset_erase.2 ⟨hMK, (mem_free.1 hφ).2 M hM⟩, hM'⟩
+
 /-- The formulas in no minimal strongly inconsistent subset are the formulas in all maximal
 consistent subsets. This holds in every logic. Brewka, Thimm, Ulbricht (2019), Corollary 3.13.
 
@@ -464,6 +523,14 @@ instance decidableMemMinStronglyInconsistent : Decidable (M ∈ minStronglyIncon
     (IsStronglyInconsistent Con K M ∧ ∀ H ∈ M.ssubsets, ¬IsStronglyInconsistent Con K H) <| by
     -- A set is minimal with a property iff no proper subset has it.
     simp only [mem_minStronglyInconsistent, minimal_iff_forall_lt, Finset.mem_ssubsets]
+
+/-- The minimal inconsistent subsets as a computable finite set. Used to compute the values of
+inconsistency measures. -/
+theorem coe_filter_minInconsistent :
+    (K.powerset.filter (· ∈ minInconsistent Con K) : Set (Finset α)) = minInconsistent Con K := by
+  -- All minimal inconsistent subsets are subsets of `K`.
+  ext M
+  simpa using fun hM : M ∈ minInconsistent Con K ↦ (mem_minInconsistent.1 hM).prop.1
 
 end Decidable
 

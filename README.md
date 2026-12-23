@@ -19,7 +19,7 @@ A Lean 4 library for knowledge representation and reasoning formalisms, built on
 | `Krowlib/Logic/` | Propositional, first-order (via Mathlib), second-order logic, and MSO over words | In progress |
 | `Krowlib/DescriptionLogic/` | Description logics EL and ALC: shared semantics, completion for EL, finite model property and decidability of ALC | In progress |
 | `Krowlib/AnswerSetProgramming/` | Logic programs and answer set semantics | Planned |
-| `Krowlib/InconsistencyManagement/` | Conflicts in knowledge bases of arbitrary logics: minimal inconsistent and maximal consistent subsets, hitting set dualities; inconsistency measures planned | In progress |
+| `Krowlib/InconsistencyManagement/` | Conflicts in knowledge bases of arbitrary logics (minimal inconsistent and maximal consistent subsets, hitting set dualities), inconsistency measures and rationality postulates | In progress |
 
 ## Building
 
