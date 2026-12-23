@@ -5,18 +5,17 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Semantics.Basic
+public import Krowlib.FormalArgumentation.AF.Equivalence.Standard
 
 /-!
-# Standard and strong equivalence
+# Strong equivalence
 
-Two frameworks are (standard) equivalent under a semantics if they have the same extensions, and
-strongly equivalent if this remains true whenever both are extended by the same framework. So
-strongly equivalent frameworks can replace each other inside any larger framework.
+Two frameworks are strongly equivalent under a semantics if they have the same extensions, and this
+remains true whenever both are extended by the same framework. So they can replace each other inside
+any larger framework.
 
-This file defines both notions for an arbitrary semantics. The other files of this folder are:
+This file defines strong equivalence for an arbitrary semantics. The other files of this folder are:
 
-* `Standard.lean`: relations between standard equivalence under different semantics.
 * `Stable.lean`, `Admissible.lean`, `Grounded.lean`, `Complete.lean`: characterizations of strong
   equivalence by kernels. A kernel of `F` removes the attacks that never matter for a semantics, no
   matter how `F` is extended, and two frameworks are strongly equivalent iff their kernels are
@@ -25,7 +24,6 @@ This file defines both notions for an arbitrary semantics. The other files of th
 
 ## Main definitions
 
-* `AF.Equivalent σ F G`: `F` and `G` have the same `σ`-extensions.
 * `AF.StronglyEquivalent σ F G`: `F ⊔ H` and `G ⊔ H` have the same `σ`-extensions for
   every `H`. Oikarinen, Woltran (2011), Definition 2.
 
@@ -68,10 +66,6 @@ open Set
 namespace AF
 
 variable {U : Type*} {σ : Semantics U} {F G : AF U}
-
-/-- `F` and `G` are (standard) equivalent under `σ`: they have the same `σ`-extensions. This
-compares the two frameworks as they are, without extending them. -/
-def Equivalent (σ : Semantics U) (F G : AF U) : Prop := σ F = σ G
 
 /-- `F` and `G` are strongly equivalent under `σ`: for every framework `H`, the frameworks `F ⊔ H`
 and `G ⊔ H` have the same `σ`-extensions. So `F` can be replaced by `G` inside any larger framework.

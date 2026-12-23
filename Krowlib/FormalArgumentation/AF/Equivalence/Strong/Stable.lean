@@ -5,7 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Equivalence.Basic
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Basic
 
 /-!
 # Strong equivalence under stable and stage semantics

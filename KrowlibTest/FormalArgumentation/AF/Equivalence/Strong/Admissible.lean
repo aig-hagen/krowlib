@@ -5,8 +5,8 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Equivalence.Admissible
-public import KrowlibTest.FormalArgumentation.AF.Equivalence.Stable
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Admissible
+public import KrowlibTest.FormalArgumentation.AF.Equivalence.Strong.Stable
 
 /-!
 # Sanity checks for strong equivalence under admissible, preferred, semi-stable, ideal and

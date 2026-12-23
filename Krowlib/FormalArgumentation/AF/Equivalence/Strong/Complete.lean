@@ -5,8 +5,8 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Equivalence.Admissible
-public import Krowlib.FormalArgumentation.AF.Equivalence.Grounded
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Admissible
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Grounded
 
 /-!
 # Strong equivalence under complete semantics

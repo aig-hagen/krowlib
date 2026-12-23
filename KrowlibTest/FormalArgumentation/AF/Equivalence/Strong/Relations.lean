@@ -5,8 +5,8 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Equivalence.Relations
-public import KrowlibTest.FormalArgumentation.AF.Equivalence.Grounded
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Relations
+public import KrowlibTest.FormalArgumentation.AF.Equivalence.Strong.Grounded
 
 /-!
 # Sanity checks for the relations between strong equivalence under different semantics

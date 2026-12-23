@@ -6,7 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Classes.Cycles
-public import Krowlib.FormalArgumentation.AF.Equivalence.Complete
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Complete
 
 /-!
 # Relations between strong equivalence under different semantics

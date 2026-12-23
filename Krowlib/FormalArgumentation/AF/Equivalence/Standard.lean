@@ -6,15 +6,20 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Decidable
-public import Krowlib.FormalArgumentation.AF.Equivalence.Basic
+public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 
 /-!
-# Standard equivalence under different semantics
+# Standard equivalence
 
-If the extensions under one semantics are determined by those under another, then frameworks that
-are equivalent under the second are also equivalent under the first. Counterexamples show that no
-other relations hold between stable, admissible, preferred, complete, grounded, ideal, semi-stable
-and eager semantics.
+Two frameworks are (standard) equivalent under a semantics if they have the same extensions. If the
+extensions under one semantics are determined by those under another, then frameworks that are
+equivalent under the second are also equivalent under the first. Counterexamples show that no other
+relations hold between stable, admissible, preferred, complete, grounded, ideal, semi-stable and
+eager semantics.
+
+## Main definitions
+
+* `AF.Equivalent σ F G`: `F` and `G` have the same `σ`-extensions.
 
 ## Main results
 
@@ -62,6 +67,10 @@ open Set
 namespace AF
 
 variable {U : Type*} {F G : AF U}
+
+/-- `F` and `G` are (standard) equivalent under `σ`: they have the same `σ`-extensions. This
+compares the two frameworks as they are, without extending them. -/
+def Equivalent (σ : Semantics U) (F G : AF U) : Prop := σ F = σ G
 
 /-! ### Relations between the semantics -/
 

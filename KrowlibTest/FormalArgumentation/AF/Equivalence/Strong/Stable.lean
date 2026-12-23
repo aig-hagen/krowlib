@@ -6,7 +6,7 @@ Authors: Lars Bengel
 module
 
 public import Krowlib.FormalArgumentation.AF.Decidable
-public import Krowlib.FormalArgumentation.AF.Equivalence.Stable
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Stable
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.FinCases

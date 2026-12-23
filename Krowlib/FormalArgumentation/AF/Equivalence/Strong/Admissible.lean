@@ -5,8 +5,7 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Equivalence.Stable
-public import Krowlib.FormalArgumentation.AF.Equivalence.Standard
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Stable
 public import Mathlib.Data.List.TFAE
 import Mathlib.Tactic.TFAE
 

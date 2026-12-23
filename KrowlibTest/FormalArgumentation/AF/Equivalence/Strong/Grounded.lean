@@ -5,8 +5,8 @@ Authors: Lars Bengel
 -/
 module
 
-public import Krowlib.FormalArgumentation.AF.Equivalence.Grounded
-public import KrowlibTest.FormalArgumentation.AF.Equivalence.Admissible
+public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Grounded
+public import KrowlibTest.FormalArgumentation.AF.Equivalence.Strong.Admissible
 
 /-!
 # Sanity checks for strong equivalence under grounded semantics and for strongly admissible sets
