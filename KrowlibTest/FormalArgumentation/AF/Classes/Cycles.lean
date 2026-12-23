@@ -11,11 +11,11 @@ public import KrowlibTest.FormalArgumentation.AF.Semantics.Stable
 public import Krowlib.FormalArgumentation.AF.Classes.Cycles
 
 /-!
-# Sanity checks for acyclic and odd-cycle-free frameworks
+# Sanity checks for acyclic, odd-cycle-free and self-loop free frameworks
 
 The chain `0 → 1 → 2` is acyclic. The infinite chain `⋯ → 2 → 1 → 0` is acyclic but not
 well-founded, so `AF.IsAcyclic.isWellFounded` needs finiteness. A self-attacking argument and the
-cycle `0 → 1 → 2 → 0` are odd cycles.
+cycle `0 → 1 → 2 → 0` are odd cycles; only the latter is self-loop free.
 -/
 
 @[expose] public section
@@ -58,5 +58,16 @@ theorem selfLoop_not_isOddCycleFree : ¬selfLoop.IsOddCycleFree :=
 theorem threeCycle_not_isOddCycleFree : ¬threeCycle.IsOddCycleFree :=
   -- Walking backwards from `2`: `1` attacks `2`, `0` attacks `1` and `2` attacks `0`.
   not_not.2 ⟨2, Fin.rev, ⟨Fin.rev_injective, by decide⟩, by decide⟩
+
+/-- The cycle `0 → 1 → 2 → 0` is self-loop free. -/
+theorem threeCycle_isSelfLoopFree : threeCycle.IsSelfLoopFree := by
+  -- Check every argument.
+  unfold IsSelfLoopFree
+  decide
+
+/-- A framework with a self-attacking argument is not self-loop free. -/
+theorem selfLoop_not_isSelfLoopFree : ¬selfLoop.IsSelfLoopFree :=
+  -- `0` attacks itself.
+  fun h ↦ h 0 (by decide)
 
 end AF.Examples

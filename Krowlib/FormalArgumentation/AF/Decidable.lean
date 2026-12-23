@@ -23,28 +23,19 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
   `AF.decidableIsStable`, `AF.decidableIsPreferred`, `AF.decidableIsGrounded`,
   `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`,
   `AF.decidableIsIdeal`, `AF.decidableIsEager`, `AF.decidableIsStronglyAdmissible`: the semantics
-  are decidable for finite AFs.
+  are decidable for finite AFs, including restrictions `F ↓ S`, reducts `F ^ S` and unions `F ⊔ G`.
 * `AF.decidableForallSet`, `AF.decidableExistsSet`: over a finite universe, statements about all
   sets of arguments and the existence of a set of arguments are decidable.
 
 ## Implementation notes
 
-* The definitions of the semantics stay as they are. The instances only say how to compute them.
 * Named examples are declared with `abbrev`, not `def`, so that `decide` finds the instances:
   `abbrev F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2)})`.
-* The instances for `AF(A, R)` need `A` and `R` to list their elements, and search the list
-  (`IsListed`). With Mathlib's instances for `{a, b, c}`, statements about all extensions exceed
-  Lean's size limit for instances.
 * A statement about every set `E : Set (Fin n)`, such as "`{1, 3}` is the only semi-stable
   extension", is proved by `decide +revert`, which first generalizes `E`.
-* The instances for equality, inclusion and maximality of sets and for quantifiers over sets are
-  not specific to AFs. They are `scoped`, so that they do not affect files outside this namespace.
-* Restrictions, reducts and unions of decidable frameworks are decidable, so `decide` also works
-  for `F ↓ S`, `F ^ S` and `F ⊔ G`.
-* The instances for grounded, preferred, semi-stable, naive, stage, ideal, eager and strongly
-  admissible sets go through all sets of arguments, so their running time grows exponentially. With
-  default options `decide` works for about 6 arguments and `decide +kernel` for about 10.
-  `native_decide` is not used, since it also trusts the compiler.
+* Most semantics are checked by going through all sets of arguments, so the running time grows
+  exponentially. With default options `decide` works for about 6 arguments and `decide +kernel` for
+  about 10.
 -/
 
 @[expose] public section
@@ -58,7 +49,9 @@ namespace AF
 section Pair
 
 /-- `IsListed S l`: the set `S` consists of the elements of the list `l`. Lean finds `l` for a set
-written out as `{a, b, c}`. Helper for deciding the arguments and attacks of `AF(A, R)`. -/
+written out as `{a, b, c}`. Helper for deciding the arguments and attacks of `AF(A, R)`: with
+Mathlib's instances for `{a, b, c}`, statements about all extensions exceed Lean's size limit for
+instances. -/
 class IsListed {α : Type*} (S : Set α) (l : outParam (List α)) : Prop where
   /-- `S` and `l` have the same elements. -/
   mem_iff : ∀ a, a ∈ S ↔ a ∈ l
@@ -88,8 +81,8 @@ end Pair
 
 /-! ### Statements about sets
 
-Over a finite universe every set is finite, so all sets can be enumerated. The instances are active
-in the namespace `AF` and after `open AF`. -/
+Over a finite universe every set is finite, so all sets can be enumerated. The instances are not
+specific to AFs, so they are `scoped`: active only in the namespace `AF` and after `open AF`. -/
 
 section Set
 

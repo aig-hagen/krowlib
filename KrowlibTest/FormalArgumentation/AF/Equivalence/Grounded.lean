@@ -57,15 +57,12 @@ theorem loopMutual_groundedKernel_eq :
       Prod.mk.injEq, mem_ofPred_eq]
     grind
 
-/-- The two frameworks are strongly equivalent under grounded semantics. -/
-example : loopMutual.StronglyEquivalent Semantics.grounded loopAttack :=
+/-- The two frameworks are strongly equivalent under grounded semantics and for strongly admissible
+sets. -/
+example : ∀ σ ∈ ({.grounded, .stronglyAdmissible} : Set (Semantics ℕ)),
+    loopMutual.StronglyEquivalent σ loopAttack :=
   -- They have the same g-kernel.
-  stronglyEquivalent_grounded_of_groundedKernel_eq loopMutual_groundedKernel_eq
-
-/-- The two frameworks are strongly equivalent for strongly admissible sets. -/
-example : loopMutual.StronglyEquivalent Semantics.stronglyAdmissible loopAttack :=
-  -- They have the same g-kernel.
-  stronglyEquivalent_stronglyAdmissible_of_groundedKernel_eq loopMutual_groundedKernel_eq
+  fun _ hσ ↦ stronglyEquivalent_of_groundedKernel_eq hσ loopMutual_groundedKernel_eq
 
 /-- `0 → 1, 1 → 1` and `1 → 1`, both with the arguments `0` and `1`, are not strongly equivalent
 under grounded semantics or for strongly admissible sets: the g-kernel of the first keeps `0 → 1`,
@@ -86,7 +83,7 @@ theorem attackLoop_not_stronglyEquivalent :
       simp [F, attacks_iff]
     rw [h, groundedKernel_attacks] at h01
     simp [G, attacks_iff] at h01
-  exact ⟨F, G, fun h ↦ hker ((groundedKernel_eq_iff_stronglyEquivalent_grounded hfresh).2 h),
-    fun h ↦ hker ((groundedKernel_eq_iff_stronglyEquivalent_stronglyAdmissible hfresh).2 h)⟩
+  exact ⟨F, G, fun h ↦ hker ((groundedKernel_eq_iff_stronglyEquivalent (.inl rfl) hfresh).2 h),
+    fun h ↦ hker ((groundedKernel_eq_iff_stronglyEquivalent (.inr rfl) hfresh).2 h)⟩
 
 end AF.Examples

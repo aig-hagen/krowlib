@@ -12,13 +12,14 @@ public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Order.Preorder.Finite
 
 /-!
-# Cycles: acyclic and odd-cycle-free argumentation frameworks
+# Cycles: acyclic, odd-cycle-free and self-loop free argumentation frameworks
 
 ## Main definitions
 
 * `AF.IsCycle F f`: the arguments `f 0, …, f n` form a (simple, directed) cycle of length `n + 1`.
 * `AF.IsAcyclic F`: `F` has no cycle.
 * `AF.IsOddCycleFree F`: `F` has no cycle of odd length.
+* `AF.IsSelfLoopFree F`: no argument of `F` attacks itself.
 
 ## Main results
 
@@ -30,17 +31,6 @@ public import Mathlib.Order.Preorder.Finite
 * `AF.IsOddCycleFree.isCoherent`: a finite AF without odd cycles is coherent.
   Dunne, Bench-Capon (2002), Fact 19.
 
-## Implementation notes
-
-* A cycle of length `n + 1` is an injective `f : Fin (n + 1) → U`; indices wrap around, since
-  addition in `Fin (n + 1)` is modulo `n + 1`. Each member is attacked by the next one, as in the
-  sequences of Dung (1995). A self-attacking argument is a cycle of length `1`.
-* The results from the papers are about finite AFs. In the infinite AF on `ℕ` in which every `m`
-  attacks every `n < m` there is no cycle, but also no stable extension.
-* Dunne and Bench-Capon state Fact 19 without proof. We derive it from Dung (1995), Theorem 33(1):
-  an infinite sequence of controversial arguments in a finite AF closes up to an attack path of odd
-  length from an argument to itself, and such a path contains a cycle of odd length.
-
 ## References
 
 * S. Coste-Marquis, C. Devred, P. Marquis, *Symmetric argumentation frameworks*, ECSQARU 2005.
@@ -48,6 +38,9 @@ public import Mathlib.Order.Preorder.Finite
   Intelligence 141 (2002).
 * P. M. Dung, *On the acceptability of arguments and its fundamental role in nonmonotonic
   reasoning, logic programming and n-person games*, Artificial Intelligence 77 (1995).
+* R. Baumann, C. Spanring, *Infinite argumentation frameworks: on the existence and uniqueness of
+  extensions*, in: Advances in Knowledge Representation, Logic Programming, and Abstract
+  Argumentation, LNAI 9060 (2015).
 -/
 
 @[expose] public section
@@ -61,7 +54,8 @@ variable {U : Type*} (F : AF U)
 /-! ### Definitions -/
 
 /-- The distinct arguments `f 0, f 1, …, f n` form a (simple, directed) cycle of length `n + 1`:
-each `f i` is attacked by `f (i + 1)`, and `f n` by `f 0`. -/
+each `f i` is attacked by `f (i + 1)`, and `f n` by `f 0`. A self-attacking argument is a cycle of
+length `1`. -/
 structure IsCycle {n : ℕ} (f : Fin (n + 1) → U) : Prop where
   /-- The members of the cycle are distinct. -/
   injective : Function.Injective f
@@ -73,6 +67,9 @@ def IsAcyclic : Prop := ¬∃ n, ∃ f : Fin (n + 1) → U, F.IsCycle f
 
 /-- `F` is odd-cycle-free: it contains no (simple, directed) cycle of odd length. -/
 def IsOddCycleFree : Prop := ¬∃ n, ∃ f : Fin (n + 1) → U, F.IsCycle f ∧ Odd (n + 1)
+
+/-- `F` is self-loop free: no argument attacks itself. -/
+def IsSelfLoopFree : Prop := ∀ a, ¬F.Attacks a a
 
 variable {F}
 
@@ -164,7 +161,9 @@ theorem IsWellFounded.isAcyclic (hwf : F.IsWellFounded) : F.IsAcyclic :=
   fun ⟨n, f, hc⟩ ↦ hwf ⟨fun k ↦ f ⟨k % (n + 1), Nat.mod_lt _ n.succ_pos⟩, hc.attacks_mod⟩
 
 /-- Let `F` be a finite argumentation framework. `F` is well-founded if there is no cycle in `F`.
-Coste-Marquis, Devred, Marquis (2005), Proposition 2. -/
+Coste-Marquis, Devred, Marquis (2005), Proposition 2.
+
+Note: this fails for infinite AFs, e.g. if `n + 1` attacks `n` for every `n : ℕ`. -/
 theorem IsAcyclic.isWellFounded (hac : F.IsAcyclic) (hfin : F.IsFinite) : F.IsWellFounded := by
   -- Let `f 0, f 1, …` be an infinite sequence in which each `f (i + 1)` attacks `f i`.
   rintro ⟨f, hf⟩
@@ -185,8 +184,8 @@ theorem IsAcyclic.isWellFounded (hac : F.IsAcyclic) (hfin : F.IsFinite) : F.IsWe
 
 /-! ### Odd-cycle-free frameworks -/
 
-/-- A finite AF without odd cycles is limited controversial. Used for
-`AF.IsOddCycleFree.isCoherent`. -/
+/-- A finite AF without odd cycles is limited controversial. Baumann, Spanring (2015) state this
+without proof in footnote 3. Used for `AF.IsOddCycleFree.isCoherent`. -/
 theorem IsOddCycleFree.isLimitedControversial (hodd : F.IsOddCycleFree) (hfin : F.IsFinite) :
     F.IsLimitedControversial := by
   -- Let `f 0, f 1, …` be a sequence in which `f (i + 1)` is controversial with respect to `f i`.
@@ -197,51 +196,35 @@ theorem IsOddCycleFree.isLimitedControversial (hodd : F.IsOddCycleFree) (hfin : 
     obtain ⟨n, g, hg0, -, hg⟩ := (hf i).1
     exact hg0 ▸ (F.att_subset (hg 0 (Nat.zero_le _))).2
   obtain ⟨i, j, hij, heq⟩ := hfin.exists_lt_map_eq_of_forall_mem hmem
-  -- For each `k` there is an attack path of odd length from `f i` to `f (i + k + 1)`: an odd path
-  -- to `f (i + 1)`, followed by even paths from each `f m` to `f (m + 1)`.
-  have hwalk : ∀ k, ∃ L, Odd L ∧ ∃ g : ℕ → U, g 0 = f i ∧ g L = f (i + k + 1) ∧
-      ∀ t < L, F.Attacks (g (t + 1)) (g t) := by
+  -- Each later member `f (i + k + 1)` indirectly attacks `f i`.
+  have hind : ∀ k, F.IndirectlyAttacks (f (i + k + 1)) (f i) := by
     intro k
     induction k with
     | zero =>
-      -- Case `k = 0`: `f (i + 1)` indirectly attacks `f i`.
-      obtain ⟨n, g, h0, hL, hg⟩ := (hf i).1
-      exact ⟨2 * n + 1, ⟨n, rfl⟩, g, h0, hL, fun t ht ↦ hg t (by omega)⟩
+      -- Case `k = 0`: `f (i + 1)` is controversial with respect to `f i`.
+      exact (hf i).1
     | succ k ih =>
-      -- Case `k + 1`: append the even path from `f (i + k + 1)` to `f (i + k + 2)`, which
-      -- indirectly defends it.
-      obtain ⟨L, hLodd, g, h0, hL, hg⟩ := ih
-      obtain ⟨n, g', h0', hL', hg'⟩ := (hf (i + k + 1)).2
-      refine ⟨L + 2 * n, hLodd.add_even (even_two_mul n),
-        fun t ↦ if t ≤ L then g t else g' (t - L), by simp [h0], ?_, fun t ht ↦ ?_⟩
-      · -- The path ends in `g' (2n) = f (i + k + 2)`.
-        rw [show i + (k + 1) + 1 = i + k + 1 + 1 by omega, ← hL']
-        dsimp only
-        split_ifs with hn
-        · -- Case `n = 0`: the path is `g` itself, which ends in `g L = g' 0`.
-          rw [show 2 * n = 0 by omega, Nat.add_zero, hL, h0']
-        · -- Otherwise the end lies in `g'`.
-          rw [Nat.add_sub_cancel_left]
-      · by_cases htL : t < L
-        · -- Inside `g`.
-          simp only [show t + 1 ≤ L by omega, show t ≤ L by omega, ↓reduceIte]
-          exact hg t htL
-        · -- Inside `g'`; at `t = L` the two paths meet in `g L = g' 0`.
-          simp only [show ¬t + 1 ≤ L by omega, ↓reduceIte]
-          have hval : (if t ≤ L then g t else g' (t - L)) = g' (t - L) := by
-            split_ifs with h
-            · rw [show t = L by omega, Nat.sub_self, hL, h0']
-            · rfl
-          rw [hval, show t + 1 - L = t - L + 1 by omega]
-          exact hg' _ (by omega)
-  -- For `k = j - i - 1` this is an odd attack path from `f i` to `f j = f i`, so there is an odd
-  -- cycle.
-  obtain ⟨L, hLodd, g, h0, hL, hg⟩ := hwalk (j - i - 1)
-  rw [show i + (j - i - 1) + 1 = j by omega, ← heq, ← h0] at hL
-  -- An odd length is positive.
-  have hLpos : 0 < L := Nat.pos_of_ne_zero fun h ↦ by simp [h] at hLodd
-  obtain ⟨n, c, hc, hpar⟩ := exists_isCycle_of_closed hLpos hL hg
-  exact hodd ⟨n, c, hc, hpar hLodd⟩
+      -- Case `k + 1`: `f (i + k + 2)` indirectly defends `f (i + k + 1)`, by a path `g` of even
+      -- length. Going along `g` two steps at a time, each `g (2t)` indirectly attacks `f i`.
+      obtain ⟨n, g, hg0, hgn, hg⟩ := (hf (i + k + 1)).2
+      have heven : ∀ t ≤ n, F.IndirectlyAttacks (g (2 * t)) (f i) := by
+        intro t ht
+        induction t with
+        | zero =>
+          -- `g 0 = f (i + k + 1)`, so this is the induction hypothesis for `k`.
+          exact hg0 ▸ ih
+        | succ t iht =>
+          -- `g (2t + 1)` attacks `g (2t)`, and `g (2t + 2)` attacks `g (2t + 1)`.
+          exact ((iht (by omega)).indirectlyDefends (hg (2 * t) (by omega))).indirectlyAttacks
+            (hg (2 * t + 1) (by omega))
+      exact hgn ▸ heven n le_rfl
+  -- For `k = j - i - 1`, `f j = f i` indirectly attacks itself. This closed path of odd length
+  -- contains an odd cycle.
+  obtain ⟨n, g, hg0, hgn, hg⟩ := hind (j - i - 1)
+  rw [show i + (j - i - 1) + 1 = j by omega, ← heq, ← hg0] at hgn
+  obtain ⟨m, c, hc, hpar⟩ := exists_isCycle_of_closed (Nat.succ_pos _) hgn
+    fun t ht ↦ hg t (Nat.lt_succ_iff.1 ht)
+  exact hodd ⟨m, c, hc, hpar ⟨n, rfl⟩⟩
 
 /-- Every limited controversial AF is odd-cycle-free. Unlike the converse
 `AF.IsOddCycleFree.isLimitedControversial`, this holds for infinite AFs too. -/
@@ -261,7 +244,11 @@ theorem IsLimitedControversial.isOddCycleFree (hlc : F.IsLimitedControversial) :
   simp only [g, Nat.add_mod_right]
 
 /-- If `F` is finite and not coherent, then it contains a (simple) directed cycle of odd length.
-Dunne, Bench-Capon (2002), Fact 19. -/
+Dunne, Bench-Capon (2002), Fact 19.
+
+Note: the paper gives no proof. Here the result follows from Dung (1995), Theorem 33(1). It fails
+for infinite AFs, e.g. if `m` attacks `n` for all `n < m` in `ℕ`: there is no cycle, but the only
+preferred extension is `∅`, which is not stable. -/
 theorem IsOddCycleFree.isCoherent (hodd : F.IsOddCycleFree) (hfin : F.IsFinite) :
     F.IsCoherent :=
   -- A finite AF without odd cycles is limited controversial.

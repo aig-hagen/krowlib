@@ -90,30 +90,12 @@ theorem loopMutual_admissibleKernel_eq :
       Prod.mk.injEq, mem_ofPred_eq]
     grind
 
-/-- The two frameworks are strongly equivalent under admissible semantics. -/
-example : loopMutual.StronglyEquivalent Semantics.admissible loopAttacked :=
+/-- The two frameworks are strongly equivalent under admissible, preferred, ideal, semi-stable and
+eager semantics. -/
+example : ∀ σ ∈ ({.admissible, .preferred, .ideal, .semiStable, .eager} : Set (Semantics ℕ)),
+    loopMutual.StronglyEquivalent σ loopAttacked :=
   -- They have the same a-kernel.
-  admissibleKernel_eq_iff_stronglyEquivalent_admissible.1 loopMutual_admissibleKernel_eq
-
-/-- The two frameworks are strongly equivalent under semi-stable semantics. -/
-example : loopMutual.StronglyEquivalent Semantics.semiStable loopAttacked :=
-  -- They have the same a-kernel.
-  admissibleKernel_eq_iff_stronglyEquivalent_semiStable.1 loopMutual_admissibleKernel_eq
-
-/-- The two frameworks are strongly equivalent under preferred semantics. -/
-example : loopMutual.StronglyEquivalent Semantics.preferred loopAttacked :=
-  -- They have the same a-kernel.
-  admissibleKernel_eq_iff_stronglyEquivalent_preferred.1 loopMutual_admissibleKernel_eq
-
-/-- The two frameworks are strongly equivalent under ideal semantics. -/
-example : loopMutual.StronglyEquivalent Semantics.ideal loopAttacked :=
-  -- They have the same a-kernel.
-  admissibleKernel_eq_iff_stronglyEquivalent_ideal.1 loopMutual_admissibleKernel_eq
-
-/-- The two frameworks are strongly equivalent under eager semantics. -/
-example : loopMutual.StronglyEquivalent Semantics.eager loopAttacked :=
-  -- They have the same a-kernel.
-  admissibleKernel_eq_iff_stronglyEquivalent_eager.1 loopMutual_admissibleKernel_eq
+  fun _ hσ ↦ (admissibleKernel_eq_iff_stronglyEquivalent hσ).1 loopMutual_admissibleKernel_eq
 
 /-- The assumption `b ∈ S` in `AF.IsConflictFree.defends_admissibleKernel_iff` is needed: the
 conflict-free set `∅` defends `1` in the a-kernel of `0 → 0, 0 → 1, 1 → 0`, but not in the framework
@@ -151,7 +133,7 @@ theorem equivalent_not_stronglyEquivalent_admissible :
     rw [Semantics.mem_admissible, Semantics.mem_admissible, hempty (by simp [F, attacks_iff]),
       hempty (by simp [G, attacks_iff])]
   · -- Strongly equivalent frameworks have the same a-kernel, but `1` is an argument of `G` only.
-    have hker := admissibleKernel_eq_iff_stronglyEquivalent_admissible.2 h
+    have hker := (admissibleKernel_eq_iff_stronglyEquivalent (.inl rfl)).2 h
     have h1 : (1 : ℕ) ∈ F.admissibleKernel.args := by rw [hker]; simp [G]
     simp [F] at h1
 

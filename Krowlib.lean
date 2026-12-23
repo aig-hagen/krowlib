@@ -34,7 +34,9 @@ public import Krowlib.FormalArgumentation.AF.Principles.LanguageIndependence
 public import Krowlib.FormalArgumentation.AF.Principles.Modularization
 public import Krowlib.FormalArgumentation.AF.Equivalence.Admissible
 public import Krowlib.FormalArgumentation.AF.Equivalence.Basic
+public import Krowlib.FormalArgumentation.AF.Equivalence.Complete
 public import Krowlib.FormalArgumentation.AF.Equivalence.Grounded
+public import Krowlib.FormalArgumentation.AF.Equivalence.Relations
 public import Krowlib.FormalArgumentation.AF.Equivalence.Stable
 public import Krowlib.FormalArgumentation.AF.Equivalence.Standard
 public import Krowlib.Logic.Propositional.Basic

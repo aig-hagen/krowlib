@@ -37,7 +37,8 @@ admissible, preferred, semi-stable, ideal or eager semantics iff their a-kernels
   Oikarinen, Woltran (2011), Lemma 5.
 * `AF.admissibleKernel_tfae`: two frameworks have the same a-kernel iff they are strongly equivalent
   under admissible, semi-stable, preferred, ideal or eager semantics.
-  Oikarinen, Woltran (2011), Theorem 2.
+  Oikarinen, Woltran (2011), Theorem 2. `AF.admissibleKernel_eq_iff_stronglyEquivalent` is the same
+  result for one of these semantics.
 
 ## Implementation notes
 
@@ -589,39 +590,18 @@ theorem admissibleKernel_tfae (F G : AF U) : List.TFAE [
     admissibleKernel_eq_of_stronglyEquivalent Semantics.eager_followsUniquePreferred
   tfae_finish
 
-/-- Two frameworks have the same a-kernel iff they are strongly equivalent under admissible
-semantics. Oikarinen, Woltran (2011), Theorem 2, "(a) iff (b)". -/
-theorem admissibleKernel_eq_iff_stronglyEquivalent_admissible :
-    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.admissible G :=
-  -- The first two statements of Theorem 2.
-  (admissibleKernel_tfae F G).out 1 2
-
-/-- Two frameworks have the same a-kernel iff they are strongly equivalent under semi-stable
-semantics. Oikarinen, Woltran (2011), Theorem 2, "(a) iff (c)". -/
-theorem admissibleKernel_eq_iff_stronglyEquivalent_semiStable :
-    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.semiStable G :=
-  -- The first and the third statement of Theorem 2.
-  (admissibleKernel_tfae F G).out 1 3
-
-/-- Two frameworks have the same a-kernel iff they are strongly equivalent under preferred
-semantics. Oikarinen, Woltran (2011), Theorem 2, "(a) iff (d)". -/
-theorem admissibleKernel_eq_iff_stronglyEquivalent_preferred :
-    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.preferred G :=
-  -- The first and the fourth statement of Theorem 2.
-  (admissibleKernel_tfae F G).out 1 4
-
-/-- Two frameworks have the same a-kernel iff they are strongly equivalent under ideal semantics.
-Oikarinen, Woltran (2011), Theorem 2, "(a) iff (e)". -/
-theorem admissibleKernel_eq_iff_stronglyEquivalent_ideal :
-    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.ideal G :=
-  -- The first and the fifth statement of Theorem 2.
-  (admissibleKernel_tfae F G).out 1 5
-
-/-- Two frameworks have the same a-kernel iff they are strongly equivalent under eager semantics.
-Oikarinen, Woltran (2011), Theorem 2, "(a) iff (f)". -/
-theorem admissibleKernel_eq_iff_stronglyEquivalent_eager :
-    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent Semantics.eager G :=
-  -- The first and the last statement of Theorem 2.
-  (admissibleKernel_tfae F G).out 1 6
+/-- Two frameworks have the same a-kernel iff they are strongly equivalent under `σ`, where `σ` is
+admissible, preferred, ideal, semi-stable or eager semantics. Oikarinen, Woltran (2011), Theorem 2,
+"(a) iff (b)" to "(a) iff (f)". -/
+theorem admissibleKernel_eq_iff_stronglyEquivalent
+    (hσ : σ ∈ ({.admissible, .preferred, .ideal, .semiStable, .eager} : Set (Semantics U))) :
+    F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent σ G := by
+  -- Each semantics is one of the statements of Theorem 2.
+  rcases hσ with rfl | rfl | rfl | rfl | rfl
+  · exact (admissibleKernel_tfae F G).out 1 2
+  · exact (admissibleKernel_tfae F G).out 1 4
+  · exact (admissibleKernel_tfae F G).out 1 5
+  · exact (admissibleKernel_tfae F G).out 1 3
+  · exact (admissibleKernel_tfae F G).out 1 6
 
 end AF

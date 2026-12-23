@@ -29,13 +29,16 @@ semantics or for strongly admissible sets iff their g-kernels are equal.
   Oikarinen, Woltran (2011), Lemma 6, via `AF.Equivalent.grounded_of_stronglyAdmissible`.
 * `AF.groundedKernel_sup_eq_of_groundedKernel_eq`: equality of g-kernels is preserved when both
   frameworks are extended by the same framework. Oikarinen, Woltran (2011), Lemma 7.
-* `AF.stronglyEquivalent_grounded_of_groundedKernel_eq`,
-  `AF.stronglyEquivalent_stronglyAdmissible_of_groundedKernel_eq`: frameworks with the same g-kernel
-  are strongly equivalent under grounded semantics and for strongly admissible sets, without
-  assuming fresh arguments.
+* `AF.stronglyEquivalent_of_groundedKernel_eq`: frameworks with the same g-kernel are strongly
+  equivalent under grounded semantics and for strongly admissible sets, without assuming fresh
+  arguments.
+* `AF.attacks_iff_of_stronglyEquivalent_grounded`: with one fresh argument, strong equivalence under
+  grounded semantics determines the arguments, the self-attacks and all attacks on arguments that do
+  not attack themselves.
 * `AF.groundedKernel_tfae`: two frameworks have the same g-kernel iff they are strongly equivalent
   under grounded semantics, iff they are strongly equivalent for strongly admissible sets.
   Oikarinen, Woltran (2011), Theorem 3, and Baumann, Linsbichler, Woltran (2016), Theorem 3.
+  `AF.groundedKernel_eq_iff_stronglyEquivalent` is the same result for one of the two semantics.
 
 ## Implementation notes
 
@@ -66,7 +69,7 @@ open Set
 
 namespace AF
 
-variable {U : Type*} (F : AF U) {G : AF U} {S E : Set U} {a b c e : U}
+variable {U : Type*} (F : AF U) {G : AF U} {S E : Set U} {a b c e : U} {σ : Semantics U}
 
 /-! ### The g-kernel -/
 
@@ -199,27 +202,23 @@ theorem groundedKernel_sup_eq_of_groundedKernel_eq (h : F.groundedKernel = G.gro
   · -- The attacks agree by applying the claim in both directions.
     exact ⟨hsub h, hsub h.symm⟩
 
-/-- Frameworks with the same g-kernel are strongly equivalent under grounded semantics.
-Oikarinen, Woltran (2011), Theorem 3, "only if". -/
-theorem stronglyEquivalent_grounded_of_groundedKernel_eq
-    (h : F.groundedKernel = G.groundedKernel) : F.StronglyEquivalent Semantics.grounded G := by
-  intro H
-  ext E
-  -- Go from `F ⊔ H` to its g-kernel, which is the one of `G ⊔ H`, and back to `G ⊔ H`.
-  rw [Semantics.mem_grounded, Semantics.mem_grounded, ← isGrounded_groundedKernel_iff,
-    groundedKernel_sup_eq_of_groundedKernel_eq h H, isGrounded_groundedKernel_iff]
-
-/-- Frameworks with the same g-kernel are strongly equivalent for strongly admissible sets.
-Baumann, Linsbichler, Woltran (2016), Theorem 3, "⇐". -/
-theorem stronglyEquivalent_stronglyAdmissible_of_groundedKernel_eq
-    (h : F.groundedKernel = G.groundedKernel) :
-    F.StronglyEquivalent Semantics.stronglyAdmissible G := by
-  intro H
-  ext E
-  -- Go from `F ⊔ H` to its g-kernel, which is the one of `G ⊔ H`, and back to `G ⊔ H`.
-  rw [Semantics.mem_stronglyAdmissible, Semantics.mem_stronglyAdmissible,
-    ← isStronglyAdmissible_groundedKernel_iff, groundedKernel_sup_eq_of_groundedKernel_eq h H,
-    isStronglyAdmissible_groundedKernel_iff]
+/-- Frameworks with the same g-kernel are strongly equivalent under grounded semantics and for
+strongly admissible sets. Oikarinen, Woltran (2011), Theorem 3, "only if", and Baumann, Linsbichler,
+Woltran (2016), Theorem 3, "⇐". -/
+theorem stronglyEquivalent_of_groundedKernel_eq
+    (hσ : σ ∈ ({.grounded, .stronglyAdmissible} : Set (Semantics U)))
+    (h : F.groundedKernel = G.groundedKernel) : F.StronglyEquivalent σ G := by
+  have hsa : F.StronglyEquivalent Semantics.stronglyAdmissible G := by
+    intro H
+    ext E
+    -- Go from `F ⊔ H` to its g-kernel, which is the one of `G ⊔ H`, and back to `G ⊔ H`.
+    rw [Semantics.mem_stronglyAdmissible, Semantics.mem_stronglyAdmissible,
+      ← isStronglyAdmissible_groundedKernel_iff, groundedKernel_sup_eq_of_groundedKernel_eq h H,
+      isStronglyAdmissible_groundedKernel_iff]
+  rcases hσ with rfl | rfl
+  · -- The same strongly admissible sets give the same grounded extension.
+    exact fun H ↦ Equivalent.grounded_of_stronglyAdmissible (hsa H)
+  · exact hsa
 
 /-! ### Strong equivalence implies equal g-kernels -/
 
@@ -387,6 +386,61 @@ theorem exists_mem_isGrounded_sup_iff_attacks_of_attacks_self {A : Set U} (hc : 
       · exact ⟨a, haE, Or.inl hab'⟩
       · exact (he heB.1).elim
 
+/-- What strong equivalence under grounded semantics implies if there is one fresh argument: `F` and
+`G` have the same arguments and self-attacks, and the same attacks on arguments that do not attack
+themselves. This is the part of the proof of Oikarinen, Woltran (2011), Theorem 3, that needs only
+one fresh argument. It is also used for complete semantics. -/
+theorem attacks_iff_of_stronglyEquivalent_grounded (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args)
+    (h : F.StronglyEquivalent Semantics.grounded G) :
+    F.args = G.args ∧ (∀ a, F.Attacks a a ↔ G.Attacks a a) ∧
+      ∀ a b, ¬F.Attacks b b → (F.Attacks a b ↔ G.Attacks a b) := by
+  obtain ⟨c, hcF, -⟩ := hfresh
+  -- If all arguments except `x` attack themselves and nothing attacks `x`, then `{x}` is the
+  -- grounded extension.
+  have hσ (K : AF U) (x : U) (hx : x ∈ K.args) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
+      (hnot : ∀ c, ¬K.Attacks c x) : {x} ∈ Semantics.grounded K := by
+    obtain ⟨E, hE⟩ := K.exists_isGrounded
+    have hcf := hE.isComplete.isAdmissible.isConflictFree
+    have hxE : x ∈ E := hE.isComplete.mem_of_defends x hx fun y hy ↦ (hnot y hy).elim
+    have hEx : E ⊆ {x} := fun y hy ↦ by
+      by_contra hyx
+      exact hcf.not_attacks y hy y hy (hself y (hcf.subset_args hy) hyx)
+    exact hEx.antisymm (singleton_subset_iff.2 hxE) ▸ hE
+  -- So `F` and `G` have the same arguments.
+  have hargs : F.args = G.args :=
+    (args_subset_of_stronglyEquivalent hσ h).antisymm
+      (args_subset_of_stronglyEquivalent hσ ((stronglyEquivalent_equivalence _).symm h))
+  -- For every `H`, `F ⊔ H` and `G ⊔ H` have the same grounded extension.
+  have hgr (H : AF U) : ∃ E, (F ⊔ H).IsGrounded E ∧ (G ⊔ H).IsGrounded E := by
+    obtain ⟨E, hE⟩ := (F ⊔ H).exists_isGrounded
+    refine ⟨E, hE, ?_⟩
+    change E ∈ Semantics.grounded (G ⊔ H)
+    rw [← h H]
+    exact hE
+  -- `F` and `G` have the same self-attacks.
+  have hself (x : U) : F.Attacks x x ↔ G.Attacks x x := by
+    by_cases hx : x ∈ F.args
+    swap
+    · -- Only arguments attack themselves.
+      exact iff_of_false (fun hF ↦ hx (F.att_subset hF).1)
+        (fun hG ↦ hx (hargs ▸ (G.att_subset hG).1))
+    obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks_self hcF hx
+    obtain ⟨E, hEF, hEG⟩ := hgr H
+    exact not_iff_not.1 ((hH F rfl E hEF).symm.trans (hH G hargs.symm E hEG))
+  refine ⟨hargs, hself, fun a b hbb ↦ ?_⟩
+  by_cases hmem : a ∈ F.args ∧ b ∈ F.args
+  · rcases eq_or_ne a b with rfl | hab
+    · -- Self-attacks agree.
+      exact hself a
+    · -- Use the framework revealing whether `a` attacks `b`.
+      obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks hcF hmem.1 hmem.2 hab
+      obtain ⟨E, hEF, hEG⟩ := hgr H
+      exact not_iff_not.1 ((hH F rfl hbb E hEF).symm.trans
+        (hH G hargs.symm ((hself b).not.1 hbb) E hEG))
+  · -- Only arguments attack each other.
+    exact iff_of_false (fun hF ↦ hmem (F.att_subset hF))
+      (fun hG ↦ hmem (hargs ▸ G.att_subset hG))
+
 /-! ### The characterization of strong equivalence -/
 
 /-- Two frameworks have the same g-kernel iff they are strongly equivalent under grounded semantics,
@@ -402,41 +456,16 @@ theorem groundedKernel_tfae
     F.groundedKernel = G.groundedKernel,
     F.StronglyEquivalent Semantics.grounded G,
     F.StronglyEquivalent Semantics.stronglyAdmissible G] := by
-  tfae_have 1 → 2 := stronglyEquivalent_grounded_of_groundedKernel_eq
-  tfae_have 1 → 3 := stronglyEquivalent_stronglyAdmissible_of_groundedKernel_eq
+  tfae_have 1 → 3 := stronglyEquivalent_of_groundedKernel_eq (.inr rfl)
   tfae_have 3 → 2 :=
     -- The same strongly admissible sets give the same grounded extension.
     fun h H ↦ Equivalent.grounded_of_stronglyAdmissible (h H)
   tfae_have 2 → 1 := by
     intro h
-    obtain ⟨c, e, hce, hcF, -, heF, -⟩ := hfresh
-    -- If all arguments except `x` attack themselves and nothing attacks `x`, then `{x}` is the
-    -- grounded extension.
-    have hσ (K : AF U) (x : U) (hx : x ∈ K.args) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
-        (hnot : ∀ c, ¬K.Attacks c x) : {x} ∈ Semantics.grounded K := by
-      obtain ⟨E, hE⟩ := K.exists_isGrounded
-      have hcf := hE.isComplete.isAdmissible.isConflictFree
-      have hxE : x ∈ E := hE.isComplete.mem_of_defends x hx fun y hy ↦ (hnot y hy).elim
-      have hEx : E ⊆ {x} := fun y hy ↦ by
-        by_contra hyx
-        exact hcf.not_attacks y hy y hy (hself y (hcf.subset_args hy) hyx)
-      exact hEx.antisymm (singleton_subset_iff.2 hxE) ▸ hE
-    -- So `F` and `G` have the same arguments.
-    have hargs : F.args = G.args :=
-      (args_subset_of_stronglyEquivalent hσ h).antisymm
-        (args_subset_of_stronglyEquivalent hσ ((stronglyEquivalent_equivalence _).symm h))
-    -- For every `H`, `F ⊔ H` and `G ⊔ H` have the same grounded extension.
-    have hgr (H : AF U) : ∃ E, (F ⊔ H).IsGrounded E ∧ (G ⊔ H).IsGrounded E := by
-      obtain ⟨E, hE⟩ := (F ⊔ H).exists_isGrounded
-      refine ⟨E, hE, ?_⟩
-      change E ∈ Semantics.grounded (G ⊔ H)
-      rw [← h H]
-      exact hE
-    -- `F` and `G` have the same self-attacks.
-    have hself {x : U} (hx : x ∈ F.args) : F.Attacks x x ↔ G.Attacks x x := by
-      obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks_self hcF hx
-      obtain ⟨E, hEF, hEG⟩ := hgr H
-      exact not_iff_not.1 ((hH F rfl E hEF).symm.trans (hH G hargs.symm E hEG))
+    obtain ⟨c, e, hce, hcF, hcG, heF, -⟩ := hfresh
+    -- `F` and `G` have the same arguments and self-attacks, and the same attacks on arguments that
+    -- do not attack themselves.
+    obtain ⟨hargs, hself, hatt⟩ := attacks_iff_of_stronglyEquivalent_grounded ⟨c, hcF, hcG⟩ h
     ext p
     · -- The arguments agree.
       simp [hargs]
@@ -447,9 +476,9 @@ theorem groundedKernel_tfae
         rw [groundedKernel_attacks, groundedKernel_attacks]
         rcases eq_or_ne a b with rfl | hab
         · -- Self-attacks agree.
-          simp [hself ha]
-        have hbb := hself hb
-        have haa := hself ha
+          simp [hself a]
+        have hbb := hself b
+        have haa := hself a
         by_cases hbbF : F.Attacks b b
         · by_cases haaF : F.Attacks a a
           · -- If `a` and `b` attack themselves, `(a, b)` is removed in both g-kernels.
@@ -457,35 +486,29 @@ theorem groundedKernel_tfae
           · -- Otherwise use the framework revealing whether `a` attacks `b` and `b` not `a`.
             obtain ⟨H, hH⟩ :=
               exists_mem_isGrounded_sup_iff_attacks_of_attacks_self hcF heF hce ha hb hab
-            obtain ⟨E, hEF, hEG⟩ := hgr H
+            -- `F ⊔ H` and `G ⊔ H` have the same grounded extension.
+            obtain ⟨E, hEF⟩ := (F ⊔ H).exists_isGrounded
+            have hEG : (G ⊔ H).IsGrounded E := (Set.ext_iff.1 (h H) E).1 hEF
             have hrev := (hH F rfl hbbF haaF E hEF).symm.trans
               (hH G hargs.symm (hbb.1 hbbF) (haa.not.1 haaF) E hEG)
             simpa [hab, hbbF, haaF, hbb.1 hbbF, haa.not.1 haaF] using hrev
-        · -- If `b` does not attack itself, use the framework revealing whether `a` attacks `b`.
-          obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks hcF ha hb hab
-          obtain ⟨E, hEF, hEG⟩ := hgr H
-          have hrev := (hH F rfl hbbF E hEF).symm.trans (hH G hargs.symm (hbb.not.1 hbbF) E hEG)
-          simpa [hbbF, hbb.not.1 hbbF] using not_iff_not.1 hrev
+        · -- If `b` does not attack itself, both g-kernels keep `(a, b)`.
+          simpa [hbbF, hbb.not.1 hbbF] using hatt a b hbbF
       · -- Only arguments attack each other.
         exact iff_of_false (fun hF ↦ hmem (F.groundedKernel.att_subset hF))
           (fun hG ↦ hmem (hargs ▸ G.groundedKernel.att_subset hG))
   tfae_finish
 
-/-- Two frameworks have the same g-kernel iff they are strongly equivalent under grounded semantics,
-if there are two fresh arguments. Oikarinen, Woltran (2011), Theorem 3. -/
-theorem groundedKernel_eq_iff_stronglyEquivalent_grounded
+/-- Two frameworks have the same g-kernel iff they are strongly equivalent under `σ`, where `σ` is
+grounded semantics or strongly admissible sets, if there are two fresh arguments. Oikarinen, Woltran
+(2011), Theorem 3, and Baumann, Linsbichler, Woltran (2016), Theorem 3. -/
+theorem groundedKernel_eq_iff_stronglyEquivalent
+    (hσ : σ ∈ ({.grounded, .stronglyAdmissible} : Set (Semantics U)))
     (hfresh : ∃ c e, c ≠ e ∧ c ∉ F.args ∧ c ∉ G.args ∧ e ∉ F.args ∧ e ∉ G.args) :
-    F.groundedKernel = G.groundedKernel ↔ F.StronglyEquivalent Semantics.grounded G :=
-  -- The first two statements.
-  (groundedKernel_tfae hfresh).out 1 2
-
-/-- Two frameworks have the same g-kernel iff they are strongly equivalent for strongly admissible
-sets, if there are two fresh arguments. Baumann, Linsbichler, Woltran (2016), Theorem 3. -/
-theorem groundedKernel_eq_iff_stronglyEquivalent_stronglyAdmissible
-    (hfresh : ∃ c e, c ≠ e ∧ c ∉ F.args ∧ c ∉ G.args ∧ e ∉ F.args ∧ e ∉ G.args) :
-    F.groundedKernel = G.groundedKernel ↔
-      F.StronglyEquivalent Semantics.stronglyAdmissible G :=
-  -- The first and the last statement.
-  (groundedKernel_tfae hfresh).out 1 3
+    F.groundedKernel = G.groundedKernel ↔ F.StronglyEquivalent σ G := by
+  -- Both semantics are among the statements of the previous theorem.
+  rcases hσ with rfl | rfl
+  · exact (groundedKernel_tfae hfresh).out 1 2
+  · exact (groundedKernel_tfae hfresh).out 1 3
 
 end AF
