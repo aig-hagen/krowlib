@@ -26,34 +26,28 @@ semantics or for strongly admissible sets iff their g-kernels are equal.
 * `AF.isStronglyAdmissible_groundedKernel_iff`: `F` and its g-kernel have the same strongly
   admissible sets. Baumann, Linsbichler, Woltran (2016), Lemma 1.
 * `AF.isGrounded_groundedKernel_iff`: `F` and its g-kernel have the same grounded extension.
-  Oikarinen, Woltran (2011), Lemma 6, via `AF.Equivalent.grounded_of_stronglyAdmissible`.
+  Oikarinen, Woltran (2011), Lemma 6.
 * `AF.groundedKernel_sup_eq_of_groundedKernel_eq`: equality of g-kernels is preserved when both
   frameworks are extended by the same framework. Oikarinen, Woltran (2011), Lemma 7.
 * `AF.stronglyEquivalent_of_groundedKernel_eq`: frameworks with the same g-kernel are strongly
-  equivalent under grounded semantics and for strongly admissible sets, without assuming fresh
-  arguments.
-* `AF.attacks_iff_of_stronglyEquivalent_grounded`: with one fresh argument, strong equivalence under
-  grounded semantics determines the arguments, the self-attacks and all attacks on arguments that do
-  not attack themselves.
+  equivalent under grounded semantics and for strongly admissible sets.
 * `AF.groundedKernel_tfae`: two frameworks have the same g-kernel iff they are strongly equivalent
-  under grounded semantics, iff they are strongly equivalent for strongly admissible sets.
-  Oikarinen, Woltran (2011), Theorem 3, and Baumann, Linsbichler, Woltran (2016), Theorem 3.
-  `AF.groundedKernel_eq_iff_stronglyEquivalent` is the same result for one of the two semantics.
+  under grounded semantics, iff they are strongly equivalent for strongly admissible sets. Needs two
+  fresh arguments. Oikarinen, Woltran (2011), Theorem 3, and Baumann, Linsbichler, Woltran (2016),
+  Theorem 3. `AF.groundedKernel_eq_iff_stronglyEquivalent` is the same result for one of the two
+  semantics.
 
 ## Implementation notes
 
-* The proof of Oikarinen, Woltran (2011), Lemma 6, shows that `Γ` agrees on all iterates `Γⁱ(∅)`.
-  For infinite AFs their union may be smaller than the grounded extension. Here the strongly
-  admissible sets are shown to agree first, by induction on strong defense, and the grounded
-  extension is the greatest of them. Baumann, Linsbichler, Woltran (2016) prove Lemma 1 the other
-  way round, from Lemma 6.
-* Oikarinen, Woltran (2011) prove Lemma 7 by reversing all attacks, which turns g-kernels into
-  a-kernels, and applying Lemma 5. Here it is proved directly.
-* For the converse of Oikarinen, Woltran (2011), Theorem 3, each framework `H` of the paper is
-  stated as revealing a property of every `K` with the given arguments, as for the a-kernel. The
-  paper shows that certain arguments are not in the grounded extension of `F ⊔ H` by computing it.
-  Here such an argument could only be defended by itself, which strong defense excludes, since the
-  grounded extension is strongly admissible.
+* The strongly admissible sets of `F` and its g-kernel are compared first, by induction on strong
+  defense, and the grounded extension is the greatest of them. Baumann, Linsbichler, Woltran (2016)
+  go the other way round and derive their Lemma 1 from Oikarinen, Woltran (2011), Lemma 6. The proof
+  of the latter compares the iterates `Γⁱ(∅)`, whose union may be smaller than the grounded
+  extension if the framework is infinite.
+* The proof of Oikarinen, Woltran (2011), Theorem 3, shows that certain arguments are not in the
+  grounded extension of `F ⊔ H` by computing it. Here such an argument could only be defended by
+  itself, which strong defense excludes, since the grounded extension is strongly admissible. This
+  works for infinite frameworks, too.
 
 ## References
 
@@ -73,8 +67,9 @@ variable {U : Type*} (F : AF U) {G : AF U} {S E : Set U} {a b c e : U} {σ : Sem
 
 /-! ### The g-kernel -/
 
-/-- The g-kernel of `F`: an attack from `a` to a different, self-attacking argument `b` is removed
-if `a` attacks itself or `b` attacks `a`. Oikarinen, Woltran (2011), Definition 5. -/
+/-- The g-kernel of `F` removes the attacks that never matter for grounded semantics: an attack from
+`a` to a different argument `b` is removed if `b` attacks itself, and `a` attacks itself or is
+attacked by `b`. Oikarinen, Woltran (2011), Definition 5. -/
 def groundedKernel : AF U where
   args := F.args
   att := F.att \ {(a, b) : U × U | a ≠ b ∧ (b, b) ∈ F.att ∧ ((a, a) ∈ F.att ∨ (b, a) ∈ F.att)}
@@ -156,7 +151,10 @@ theorem isStronglyAdmissible_groundedKernel_iff :
       h.isAdmissible.isConflictFree.not_attacks x hx x hx
     exact ⟨h.subset_args, fun a ha ↦ (key hS ha).2 (h.stronglyDefends a ha)⟩
 
-/-- `F` and its g-kernel have the same grounded extension. Oikarinen, Woltran (2011), Lemma 6. -/
+/-- `F` and its g-kernel have the same grounded extension. Oikarinen, Woltran (2011), Lemma 6.
+
+Note: the proof of Oikarinen, Woltran (2011) does not cover all infinite frameworks. Here the result
+follows from `AF.isStronglyAdmissible_groundedKernel_iff`, see the implementation notes. -/
 theorem isGrounded_groundedKernel_iff : F.groundedKernel.IsGrounded E ↔ F.IsGrounded E :=
   -- Both have the same strongly admissible sets.
   Set.ext_iff.1 (Equivalent.grounded_of_stronglyAdmissible (F := F.groundedKernel) (G := F)
@@ -165,7 +163,10 @@ theorem isGrounded_groundedKernel_iff : F.groundedKernel.IsGrounded E ↔ F.IsGr
 /-! ### Equal g-kernels imply strong equivalence -/
 
 /-- If `F` and `G` have the same g-kernel, then so do `F ⊔ H` and `G ⊔ H`.
-Oikarinen, Woltran (2011), Lemma 7. -/
+Oikarinen, Woltran (2011), Lemma 7.
+
+Deviation: Oikarinen, Woltran (2011) reverse all attacks, which turns g-kernels into a-kernels, and
+apply their Lemma 5. Here the result is proved directly, without defining the reversed framework. -/
 theorem groundedKernel_sup_eq_of_groundedKernel_eq (h : F.groundedKernel = G.groundedKernel)
     (H : AF U) : (F ⊔ H).groundedKernel = (G ⊔ H).groundedKernel := by
   -- `F` and `G` have the same arguments.
@@ -203,7 +204,7 @@ theorem groundedKernel_sup_eq_of_groundedKernel_eq (h : F.groundedKernel = G.gro
     exact ⟨hsub h, hsub h.symm⟩
 
 /-- Frameworks with the same g-kernel are strongly equivalent under grounded semantics and for
-strongly admissible sets. Oikarinen, Woltran (2011), Theorem 3, "only if", and Baumann, Linsbichler,
+strongly admissible sets. Oikarinen, Woltran (2011), Theorem 3, "⇒", and Baumann, Linsbichler,
 Woltran (2016), Theorem 3, "⇐". -/
 theorem stronglyEquivalent_of_groundedKernel_eq
     (hσ : σ ∈ ({.grounded, .stronglyAdmissible} : Set (Semantics U)))
@@ -222,10 +223,12 @@ theorem stronglyEquivalent_of_groundedKernel_eq
 
 /-! ### Strong equivalence implies equal g-kernels -/
 
-/-- For `a ∈ A` and a fresh argument `c`, there is a framework `H` that reveals whether `a` attacks
-itself: for every framework `K` with the arguments `A`, `a` is in the grounded extension of `K ⊔ H`
-iff it does not attack itself in `K`. This covers the case `a = b` in the proof of
-Oikarinen, Woltran (2011), Theorem 3. -/
+/-- For an argument `a` there is a framework `H` that reveals whether `a` attacks itself: for every
+framework `K` with the arguments `A`, `a` is in the grounded extension of `K ⊔ H` iff it does not
+attack itself in `K`. This is used for `AF.groundedKernel_tfae`, for the
+self-attacks.
+
+Note: this needs one fresh argument, `c`, which attacks all arguments except `a`. -/
 theorem exists_mem_isGrounded_sup_iff_attacks_self {A : Set U} (hc : c ∉ A) (ha : a ∈ A) :
     ∃ H : AF U, ∀ K : AF U, K.args = A → ∀ E, (K ⊔ H).IsGrounded E →
       (a ∈ E ↔ ¬K.Attacks a a) := by
@@ -249,10 +252,13 @@ theorem exists_mem_isGrounded_sup_iff_attacks_self {A : Set U} (hc : c ∉ A) (h
       exact ⟨c, hcE, Or.inr ((hH c y).2 ⟨rfl, hy'⟩)⟩
     · exact (((hH y a).1 hy).2.2 rfl).elim
 
-/-- For different `a, b ∈ A` and a fresh argument `c`, there is a framework `H` that reveals whether
-`a` attacks `b`: for every framework `K` with the arguments `A` in which `b` does not attack itself,
-`b` is in the grounded extension of `K ⊔ H` iff `a` does not attack `b` in `K`. This covers the case
-`a ≠ b`, `(b, b) ∉ R(F)` in the proof of Oikarinen, Woltran (2011), Theorem 3. -/
+/-- For different arguments `a` and `b` there is a framework `H` that reveals whether `a` attacks
+`b`: for every framework `K` with the arguments `A` in which `b` does not attack itself, `b` is in
+the grounded extension of `K ⊔ H` iff `a` does not attack `b` in `K`. This is used for
+`AF.groundedKernel_tfae`, for the attacks on arguments that do not attack
+themselves.
+
+Note: this needs one fresh argument, `c`, which attacks all arguments except `a` and `b`. -/
 theorem exists_mem_isGrounded_sup_iff_attacks {A : Set U} (hc : c ∉ A) (ha : a ∈ A)
     (hb : b ∈ A) (hab : a ≠ b) :
     ∃ H : AF U, ∀ K : AF U, K.args = A → ¬K.Attacks b b → ∀ E, (K ⊔ H).IsGrounded E →
@@ -310,11 +316,13 @@ theorem exists_mem_isGrounded_sup_iff_attacks {A : Set U} (hc : c ∉ A) (ha : a
       · exact (hab rfl).elim
       · exact (hbB.2 (Or.inr rfl)).elim
 
-/-- For different `a, b ∈ A` and fresh arguments `c ≠ e`, there is a framework `H` that reveals
-whether `a` attacks `b` but `b` does not attack `a`: for every framework `K` with the arguments `A`
-in which `b` attacks itself and `a` does not, `e` is in the grounded extension of `K ⊔ H` iff this
-is the case in `K`. This covers the case `a ≠ b`, `(b, b) ∈ R(F)` in the proof of
-Oikarinen, Woltran (2011), Theorem 3. -/
+/-- For different arguments `a` and `b` there is a framework `H` that reveals whether `a` attacks
+`b` but `b` does not attack `a`: for every framework `K` with the arguments `A` in which `b` attacks
+itself and `a` does not, `e` is in the grounded extension of `K ⊔ H` iff this is the case in `K`.
+This is used for `AF.groundedKernel_tfae`, for the attacks on self-attacking arguments.
+
+Note: this needs two fresh arguments: `c`, which attacks all arguments except `a` and `b`, and `e`,
+which is attacked by `b`. -/
 theorem exists_mem_isGrounded_sup_iff_attacks_of_attacks_self {A : Set U} (hc : c ∉ A)
     (he : e ∉ A) (hce : c ≠ e) (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) :
     ∃ H : AF U, ∀ K : AF U, K.args = A → K.Attacks b b → ¬K.Attacks a a →
@@ -386,71 +394,15 @@ theorem exists_mem_isGrounded_sup_iff_attacks_of_attacks_self {A : Set U} (hc : 
       · exact ⟨a, haE, Or.inl hab'⟩
       · exact (he heB.1).elim
 
-/-- What strong equivalence under grounded semantics implies if there is one fresh argument: `F` and
-`G` have the same arguments and self-attacks, and the same attacks on arguments that do not attack
-themselves. This is the part of the proof of Oikarinen, Woltran (2011), Theorem 3, that needs only
-one fresh argument. It is also used for complete semantics. -/
-theorem attacks_iff_of_stronglyEquivalent_grounded (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args)
-    (h : F.StronglyEquivalent Semantics.grounded G) :
-    F.args = G.args ∧ (∀ a, F.Attacks a a ↔ G.Attacks a a) ∧
-      ∀ a b, ¬F.Attacks b b → (F.Attacks a b ↔ G.Attacks a b) := by
-  obtain ⟨c, hcF, -⟩ := hfresh
-  -- If all arguments except `x` attack themselves and nothing attacks `x`, then `{x}` is the
-  -- grounded extension.
-  have hσ (K : AF U) (x : U) (hx : x ∈ K.args) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
-      (hnot : ∀ c, ¬K.Attacks c x) : {x} ∈ Semantics.grounded K := by
-    obtain ⟨E, hE⟩ := K.exists_isGrounded
-    have hcf := hE.isComplete.isAdmissible.isConflictFree
-    have hxE : x ∈ E := hE.isComplete.mem_of_defends x hx fun y hy ↦ (hnot y hy).elim
-    have hEx : E ⊆ {x} := fun y hy ↦ by
-      by_contra hyx
-      exact hcf.not_attacks y hy y hy (hself y (hcf.subset_args hy) hyx)
-    exact hEx.antisymm (singleton_subset_iff.2 hxE) ▸ hE
-  -- So `F` and `G` have the same arguments.
-  have hargs : F.args = G.args :=
-    (args_subset_of_stronglyEquivalent hσ h).antisymm
-      (args_subset_of_stronglyEquivalent hσ ((stronglyEquivalent_equivalence _).symm h))
-  -- For every `H`, `F ⊔ H` and `G ⊔ H` have the same grounded extension.
-  have hgr (H : AF U) : ∃ E, (F ⊔ H).IsGrounded E ∧ (G ⊔ H).IsGrounded E := by
-    obtain ⟨E, hE⟩ := (F ⊔ H).exists_isGrounded
-    refine ⟨E, hE, ?_⟩
-    change E ∈ Semantics.grounded (G ⊔ H)
-    rw [← h H]
-    exact hE
-  -- `F` and `G` have the same self-attacks.
-  have hself (x : U) : F.Attacks x x ↔ G.Attacks x x := by
-    by_cases hx : x ∈ F.args
-    swap
-    · -- Only arguments attack themselves.
-      exact iff_of_false (fun hF ↦ hx (F.att_subset hF).1)
-        (fun hG ↦ hx (hargs ▸ (G.att_subset hG).1))
-    obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks_self hcF hx
-    obtain ⟨E, hEF, hEG⟩ := hgr H
-    exact not_iff_not.1 ((hH F rfl E hEF).symm.trans (hH G hargs.symm E hEG))
-  refine ⟨hargs, hself, fun a b hbb ↦ ?_⟩
-  by_cases hmem : a ∈ F.args ∧ b ∈ F.args
-  · rcases eq_or_ne a b with rfl | hab
-    · -- Self-attacks agree.
-      exact hself a
-    · -- Use the framework revealing whether `a` attacks `b`.
-      obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks hcF hmem.1 hmem.2 hab
-      obtain ⟨E, hEF, hEG⟩ := hgr H
-      exact not_iff_not.1 ((hH F rfl hbb E hEF).symm.trans
-        (hH G hargs.symm ((hself b).not.1 hbb) E hEG))
-  · -- Only arguments attack each other.
-    exact iff_of_false (fun hF ↦ hmem (F.att_subset hF))
-      (fun hG ↦ hmem (hargs ▸ G.att_subset hG))
-
 /-! ### The characterization of strong equivalence -/
 
 /-- Two frameworks have the same g-kernel iff they are strongly equivalent under grounded semantics,
-iff they are strongly equivalent for strongly admissible sets, if there are two fresh arguments.
-Oikarinen, Woltran (2011), Theorem 3, and Baumann, Linsbichler, Woltran (2016), Theorem 3.
+iff they are strongly equivalent for strongly admissible sets. Oikarinen, Woltran (2011), Theorem 3,
+and Baumann, Linsbichler, Woltran (2016), Theorem 3.
 
-Note: the papers only consider finite frameworks, for which fresh arguments can always be chosen.
-Here, the theorem assumes that two elements of `U` are arguments of neither `F` nor `G`.
-Baumann, Spanring (2017), Theorem 4(4), states the theorem with one, without proof; the proof here
-needs two. -/
+Note: the proof that strong equivalence implies equal g-kernels needs two fresh arguments. The
+implication fails without any, see Baumann, Spanring (2017), Example 4. For grounded semantics,
+Baumann, Spanring (2017), Theorem 4(4), claims that one is enough, but gives no proof. -/
 theorem groundedKernel_tfae
     (hfresh : ∃ c e, c ≠ e ∧ c ∉ F.args ∧ c ∉ G.args ∧ e ∉ F.args ∧ e ∉ G.args) : List.TFAE [
     F.groundedKernel = G.groundedKernel,
@@ -462,10 +414,53 @@ theorem groundedKernel_tfae
     fun h H ↦ Equivalent.grounded_of_stronglyAdmissible (h H)
   tfae_have 2 → 1 := by
     intro h
-    obtain ⟨c, e, hce, hcF, hcG, heF, -⟩ := hfresh
-    -- `F` and `G` have the same arguments and self-attacks, and the same attacks on arguments that
-    -- do not attack themselves.
-    obtain ⟨hargs, hself, hatt⟩ := attacks_iff_of_stronglyEquivalent_grounded ⟨c, hcF, hcG⟩ h
+    obtain ⟨c, e, hce, hcF, -, heF, -⟩ := hfresh
+    -- If all arguments except `x` attack themselves and nothing attacks `x`, then `{x}` is the
+    -- grounded extension.
+    have hσ (K : AF U) (x : U) (hx : x ∈ K.args) (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c)
+        (hnot : ∀ c, ¬K.Attacks c x) : {x} ∈ Semantics.grounded K := by
+      obtain ⟨E, hE⟩ := K.exists_isGrounded
+      have hcf := hE.isComplete.isAdmissible.isConflictFree
+      have hxE : x ∈ E := hE.isComplete.mem_of_defends x hx fun y hy ↦ (hnot y hy).elim
+      have hEx : E ⊆ {x} := fun y hy ↦ by
+        by_contra hyx
+        exact hcf.not_attacks y hy y hy (hself y (hcf.subset_args hy) hyx)
+      exact hEx.antisymm (singleton_subset_iff.2 hxE) ▸ hE
+    -- So `F` and `G` have the same arguments.
+    have hargs : F.args = G.args :=
+      (args_subset_of_stronglyEquivalent hσ h).antisymm
+        (args_subset_of_stronglyEquivalent hσ ((stronglyEquivalent_equivalence _).symm h))
+    -- For every `H`, `F ⊔ H` and `G ⊔ H` have the same grounded extension.
+    have hgr (H : AF U) : ∃ E, (F ⊔ H).IsGrounded E ∧ (G ⊔ H).IsGrounded E := by
+      obtain ⟨E, hE⟩ := (F ⊔ H).exists_isGrounded
+      refine ⟨E, hE, ?_⟩
+      change E ∈ Semantics.grounded (G ⊔ H)
+      rw [← h H]
+      exact hE
+    -- `F` and `G` have the same self-attacks.
+    have hself (x : U) : F.Attacks x x ↔ G.Attacks x x := by
+      by_cases hx : x ∈ F.args
+      swap
+      · -- Only arguments attack themselves.
+        exact iff_of_false (fun hF ↦ hx (F.att_subset hF).1)
+          (fun hG ↦ hx (hargs ▸ (G.att_subset hG).1))
+      obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks_self hcF hx
+      obtain ⟨E, hEF, hEG⟩ := hgr H
+      exact not_iff_not.1 ((hH F rfl E hEF).symm.trans (hH G hargs.symm E hEG))
+    -- They also have the same attacks on arguments that do not attack themselves.
+    have hatt (a b : U) (hbb : ¬F.Attacks b b) : F.Attacks a b ↔ G.Attacks a b := by
+      by_cases hmem : a ∈ F.args ∧ b ∈ F.args
+      · rcases eq_or_ne a b with rfl | hab
+        · -- Self-attacks agree.
+          exact hself a
+        · -- Use the framework revealing whether `a` attacks `b`.
+          obtain ⟨H, hH⟩ := exists_mem_isGrounded_sup_iff_attacks hcF hmem.1 hmem.2 hab
+          obtain ⟨E, hEF, hEG⟩ := hgr H
+          exact not_iff_not.1 ((hH F rfl hbb E hEF).symm.trans
+            (hH G hargs.symm ((hself b).not.1 hbb) E hEG))
+      · -- Only arguments attack each other.
+        exact iff_of_false (fun hF ↦ hmem (F.att_subset hF))
+          (fun hG ↦ hmem (hargs ▸ G.att_subset hG))
     ext p
     · -- The arguments agree.
       simp [hargs]
@@ -486,9 +481,7 @@ theorem groundedKernel_tfae
           · -- Otherwise use the framework revealing whether `a` attacks `b` and `b` not `a`.
             obtain ⟨H, hH⟩ :=
               exists_mem_isGrounded_sup_iff_attacks_of_attacks_self hcF heF hce ha hb hab
-            -- `F ⊔ H` and `G ⊔ H` have the same grounded extension.
-            obtain ⟨E, hEF⟩ := (F ⊔ H).exists_isGrounded
-            have hEG : (G ⊔ H).IsGrounded E := (Set.ext_iff.1 (h H) E).1 hEF
+            obtain ⟨E, hEF, hEG⟩ := hgr H
             have hrev := (hH F rfl hbbF haaF E hEF).symm.trans
               (hH G hargs.symm (hbb.1 hbbF) (haa.not.1 haaF) E hEG)
             simpa [hab, hbbF, haaF, hbb.1 hbbF, haa.not.1 haaF] using hrev
@@ -500,8 +493,11 @@ theorem groundedKernel_tfae
   tfae_finish
 
 /-- Two frameworks have the same g-kernel iff they are strongly equivalent under `σ`, where `σ` is
-grounded semantics or strongly admissible sets, if there are two fresh arguments. Oikarinen, Woltran
-(2011), Theorem 3, and Baumann, Linsbichler, Woltran (2016), Theorem 3. -/
+grounded semantics or strongly admissible sets. This is `AF.groundedKernel_tfae` for a single
+semantics. Oikarinen, Woltran (2011), Theorem 3, and Baumann, Linsbichler, Woltran (2016),
+Theorem 3.
+
+Note: the proof of "⇐" needs two fresh arguments, as for `AF.groundedKernel_tfae`. -/
 theorem groundedKernel_eq_iff_stronglyEquivalent
     (hσ : σ ∈ ({.grounded, .stronglyAdmissible} : Set (Semantics U)))
     (hfresh : ∃ c e, c ≠ e ∧ c ∉ F.args ∧ c ∉ G.args ∧ e ∉ F.args ∧ e ∉ G.args) :

@@ -43,8 +43,9 @@ admissible, preferred, semi-stable, ideal or eager semantics iff their a-kernels
 ## Implementation notes
 
 * The proof that strong equivalence implies equal a-kernels is given once, for every semantics `σ`
-  satisfying `AF.Semantics.FollowsUniquePreferred`. The paper uses this property for all its
-  semantics except admissible.
+  satisfying `AF.Semantics.FollowsUniquePreferred`.
+* The frameworks `F ⊔ H` in this proof have a unique preferred extension. So they have semi-stable
+  and eager extensions even if they are infinite.
 
 ## References
 
@@ -63,8 +64,9 @@ variable {U : Type*} (F : AF U) {G K : AF U} {S E : Set U} {a b x : U} {σ : Sem
 
 /-! ### The a-kernel -/
 
-/-- The a-kernel of `F`: an attack from a self-attacking argument `a` to a different argument `b` is
-removed if `b` attacks `a` or itself. Oikarinen, Woltran (2011), Definition 4. -/
+/-- The a-kernel of `F` removes the attacks that never matter for admissible semantics: an attack
+from `a` to a different argument `b` is removed if `a` attacks itself, and `b` attacks `a` or
+itself. Oikarinen, Woltran (2011), Definition 4. -/
 def admissibleKernel : AF U where
   args := F.args
   att := F.att \ {(a, b) : U × U | a ≠ b ∧ (a, a) ∈ F.att ∧ ((b, a) ∈ F.att ∨ (b, b) ∈ F.att)}
@@ -90,7 +92,7 @@ theorem admissibleKernel_attacks :
   -- Only attacks between different arguments are removed.
   simp [admissibleKernel_attacks]
 
-/-- The s-kernel is contained in the a-kernel, so results on the s-kernel carry over. -/
+/-- The s-kernel is contained in the a-kernel, which removes fewer attacks. -/
 theorem stableKernel_le_admissibleKernel : F.stableKernel ≤ F.admissibleKernel := by
   refine ⟨subset_rfl, fun ⟨a, b⟩ hab ↦ ?_⟩
   -- An attack in the s-kernel is a self-attack or starts at an argument that does not attack
@@ -130,7 +132,8 @@ theorem stableKernel_eq_of_admissibleKernel_eq (h : F.admissibleKernel = G.admis
 /-! ### The a-kernel has the same extensions -/
 
 /-- A conflict-free set attacks the same arguments in `F` and in its a-kernel. This is used for
-admissible and for semi-stable semantics below. -/
+admissible semantics (`AF.IsConflictFree.defends_admissibleKernel_iff`) and semi-stable semantics
+(`AF.isSemiStable_admissibleKernel_iff`). -/
 theorem IsConflictFree.attacked_admissibleKernel (hcf : F.IsConflictFree S) :
     S⁺_(F.admissibleKernel) = S⁺_F := by
   refine Subset.antisymm ?_ ?_
@@ -144,9 +147,9 @@ theorem IsConflictFree.attacked_admissibleKernel (hcf : F.IsConflictFree S) :
 /-- A conflict-free set defends the same of its own members in `F` and in its a-kernel. This is the
 main step for `AF.isAdmissible_admissibleKernel_iff`.
 
-Deviation: in its proof of Lemma 4, the paper claims this for every argument `b`, but it fails for
-`b ∉ S`. If `F` has the attacks `a → a`, `a → b` and `b → a`, then `∅` defends `b` in the a-kernel,
-but not in `F`. The case `b ∈ S` is enough for Lemma 4. -/
+Deviation: the proof of Oikarinen, Woltran (2011), Lemma 4, claims this for every argument `b`, but
+it fails for `b ∉ S`. If `F` has the attacks `a → a`, `a → b` and `b → a`, then `∅` defends `b` in
+the a-kernel, but not in `F`. The case `b ∈ S` is enough for Lemma 4. -/
 theorem IsConflictFree.defends_admissibleKernel_iff (hcf : F.IsConflictFree S) (hb : b ∈ S) :
     F.admissibleKernel.Defends S b ↔ F.Defends S b := by
   unfold Defends
@@ -284,15 +287,18 @@ theorem admissibleKernel_sup_eq_of_admissibleKernel_eq
 
 /-! ### Strong equivalence implies equal a-kernels -/
 
-/-- If a framework has a unique preferred extension, then this is also its unique `σ`-extension.
-
-TODO: look for a reference that states this property. -/
+/-- `σ` follows a unique preferred extension: if a framework has exactly one preferred extension,
+then this is also its only `σ`-extension. This is the property of preferred, semi-stable, ideal and
+eager semantics that `AF.admissibleKernel_eq_of_stronglyEquivalent` needs. -/
 def Semantics.FollowsUniquePreferred (σ : Semantics U) : Prop :=
   ∀ (K : AF U) (S : Set U), (∀ E, K.IsPreferred E ↔ E = S) → σ K = {S}
 
-/-- If a framework has a unique preferred extension, then this is also its unique semi-stable
-extension. This also holds for infinite frameworks, although they need not have semi-stable
-extensions in general. -/
+/-- Semi-stable semantics follows a unique preferred extension. This is used for
+`AF.admissibleKernel_tfae` and for eager semantics
+(`AF.Semantics.eager_followsUniquePreferred`).
+
+Note: this also holds for infinite frameworks, although they need not have semi-stable extensions in
+general. -/
 theorem Semantics.semiStable_followsUniquePreferred :
     (semiStable : Semantics U).FollowsUniquePreferred := by
   intro K S hS
@@ -309,7 +315,8 @@ theorem Semantics.semiStable_followsUniquePreferred :
     obtain ⟨P, hTP, hP⟩ := hT.isAdmissible.exists_isPreferred_superset
     exact range_mono ((hS P).1 hP ▸ hTP)
 
-/-- If a framework has a unique preferred extension, then this is also its ideal extension. -/
+/-- Ideal semantics follows a unique preferred extension. This is used for
+`AF.admissibleKernel_tfae`. -/
 theorem Semantics.ideal_followsUniquePreferred :
     (ideal : Semantics U).FollowsUniquePreferred := by
   intro K S hS
@@ -320,8 +327,8 @@ theorem Semantics.ideal_followsUniquePreferred :
   -- The ideal extension is unique.
   exact Set.ext fun E ↦ ⟨fun hE ↦ hE.unique hid, fun hE ↦ hE ▸ hid⟩
 
-/-- If a framework has a unique preferred extension, then this is also its unique eager
-extension. -/
+/-- Eager semantics follows a unique preferred extension. This is used for
+`AF.admissibleKernel_tfae`. -/
 theorem Semantics.eager_followsUniquePreferred :
     (eager : Semantics U).FollowsUniquePreferred := by
   intro K S hS
@@ -339,9 +346,8 @@ theorem Semantics.eager_followsUniquePreferred :
 unique preferred extension. Then `{x}` is a `σ`-extension iff it is admissible: the only preferred
 extension is `{x}` if this set is admissible, and `∅` otherwise.
 
-This is used to show that strongly equivalent frameworks have the same a-kernel. There `H` lets all
-arguments except one attack themselves, so that it suffices to check whether this argument is
-admissible on its own. -/
+This is used for `AF.admissibleKernel_eq_of_stronglyEquivalent`. There `H` lets all arguments except
+one attack themselves, so it suffices to check whether this argument is admissible on its own. -/
 theorem singleton_mem_iff_isAdmissible (hσ : σ.FollowsUniquePreferred)
     (hself : ∀ c ∈ K.args, c ≠ x → K.Attacks c c) : {x} ∈ σ K ↔ K.IsAdmissible {x} := by
   -- Every admissible set is contained in `{x}`, since all other arguments attack themselves.
@@ -368,8 +374,8 @@ theorem singleton_mem_iff_isAdmissible (hσ : σ.FollowsUniquePreferred)
 /-- For different arguments `a` and `b` there is a framework `H` that reveals whether `a` attacks
 `b` without attacking itself: for every framework `K` with the arguments `A`, all arguments of `K ⊔
 H` except `a` attack themselves, and `{a}` is admissible in `K ⊔ H` iff `a` attacks `b` but not
-itself in `K`. The paper uses this `H` in its proof of Theorem 2, in the case `a ≠ b` and
-`(a, a) ∉ R(F^aκ)`. -/
+itself in `K`. This is used for `AF.admissibleKernel_eq_of_stronglyEquivalent`, in the case that `a
+≠ b` and `a` does not attack itself. -/
 theorem exists_isAdmissible_singleton_sup_iff_attacks {A : Set U} (ha : a ∈ A) (hb : b ∈ A)
     (hab : a ≠ b) :
     ∃ H : AF U, ∀ K : AF U, K.args = A →
@@ -418,12 +424,13 @@ theorem exists_isAdmissible_singleton_sup_iff_attacks {A : Set U} (ha : a ∈ A)
 /-- For arguments `a` and `b` there is a framework `H` that reveals whether `b` defends itself
 against `a`: for every framework `K` with the arguments `A`, all arguments of `K ⊔ H` except `b`
 attack themselves, and `{b}` is admissible in `K ⊔ H` iff in `K`, `b` does not attack itself, and it
-attacks `a` if `a` attacks `b`. For `a = b` this only says that `b` does not attack itself.
+attacks `a` if `a` attacks `b`. For `a = b` this only says that `b` does not attack itself. This is
+used for `AF.admissibleKernel_eq_of_stronglyEquivalent`, in the cases that `a = b` or `a` attacks
+itself.
 
-This covers the cases `a = b` and `(a, a) ∈ R(F^aκ)` in the paper's proof of Theorem 2, which treats
-them separately. In the second one, its `H` does not contain the attack
-`(a, a)`, since `a` already attacks itself in `F` and `G`; adding it allows one statement for both.
--/
+Deviation: the proof of Oikarinen, Woltran (2011), Theorem 2, treats the two cases separately. In
+the second one, its `H` does not contain the attack `(a, a)`, since `a` already attacks itself in
+`F` and `G`. Adding this attack allows one statement for both cases. -/
 theorem exists_isAdmissible_singleton_sup_iff_counterattacks (a : U) {A : Set U}
     (hb : b ∈ A) :
     ∃ H : AF U, ∀ K : AF U, K.args = A →
@@ -539,11 +546,10 @@ theorem admissibleKernel_eq_of_stronglyEquivalent (hσ : σ.FollowsUniquePreferr
 /-- Two frameworks have the same a-kernel iff they are strongly equivalent under admissible,
 semi-stable, preferred, ideal or eager semantics. Oikarinen, Woltran (2011), Theorem 2.
 
-Note: the paper only considers finite frameworks, the results for infinite AFs are from Baumann,
-Spanring (2017). This needs two minor changes to the proof, to avoid using that finite frameworks
-guarantee semi-stable extensions:
-`AF.args_subset_of_stronglyEquivalent` uses a different `H`, and
-`AF.Semantics.semiStable_followsUniquePreferred` is shown without finiteness. -/
+Note: no fresh argument is needed, as in Baumann, Spanring (2017), Theorem 4(1). The proof of
+Oikarinen, Woltran (2011) uses in two places that finite frameworks have semi-stable extensions. For
+infinite ones, `AF.args_subset_of_stronglyEquivalent` and
+`AF.Semantics.semiStable_followsUniquePreferred` avoid this. -/
 theorem admissibleKernel_tfae (F G : AF U) : List.TFAE [
     F.admissibleKernel = G.admissibleKernel,
     F.StronglyEquivalent Semantics.admissible G,
@@ -591,8 +597,8 @@ theorem admissibleKernel_tfae (F G : AF U) : List.TFAE [
   tfae_finish
 
 /-- Two frameworks have the same a-kernel iff they are strongly equivalent under `σ`, where `σ` is
-admissible, preferred, ideal, semi-stable or eager semantics. Oikarinen, Woltran (2011), Theorem 2,
-"(a) iff (b)" to "(a) iff (f)". -/
+admissible, preferred, ideal, semi-stable or eager semantics. This is `AF.admissibleKernel_tfae` for
+a single semantics. Oikarinen, Woltran (2011), Theorem 2, "(a) iff (b)" to "(a) iff (f)". -/
 theorem admissibleKernel_eq_iff_stronglyEquivalent
     (hσ : σ ∈ ({.admissible, .preferred, .ideal, .semiStable, .eager} : Set (Semantics U))) :
     F.admissibleKernel = G.admissibleKernel ↔ F.StronglyEquivalent σ G := by

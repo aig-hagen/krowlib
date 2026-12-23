@@ -11,9 +11,10 @@ public import Krowlib.FormalArgumentation.AF.Equivalence.Basic
 /-!
 # Standard equivalence under different semantics
 
-If one semantics is defined from the extensions of another, frameworks that are equivalent under the
-second are also equivalent under the first. Counterexamples show that no other relations hold
-between stable, admissible, preferred, complete, grounded, ideal, semi-stable and eager semantics.
+If the extensions under one semantics are determined by those under another, then frameworks that
+are equivalent under the second are also equivalent under the first. Counterexamples show that no
+other relations hold between stable, admissible, preferred, complete, grounded, ideal, semi-stable
+and eager semantics.
 
 ## Main results
 
@@ -40,9 +41,12 @@ between stable, admissible, preferred, complete, grounded, ideal, semi-stable an
 
 ## Implementation notes
 
-* Each counterexample is one theorem: the frameworks have the same extensions under the first
-  semantics, but not under the second ones. Together they cover all entries of Table 1. The
-  extensions are compared with `decide`.
+* The positive results are used in the characterizations of strong equivalence: applied to `F ⊔ H`
+  and `G ⊔ H`, they carry strong equivalence over from one semantics to another.
+* Each counterexample is one theorem: the frameworks have the same extensions under the semantics
+  listed first, but not under those listed second. Together they cover all entries of
+  Oikarinen, Woltran (2011), Table 1. The extensions are compared with `decide`, so the frameworks
+  are stated over the finite universe `Fin n`.
 
 ## References
 
@@ -61,8 +65,8 @@ variable {U : Type*} {F G : AF U}
 
 /-! ### Relations between the semantics -/
 
-/-- Frameworks with the same admissible sets have the same preferred extensions, the maximal
-admissible sets. Oikarinen, Woltran (2011), Proposition 1(1). -/
+/-- Frameworks with the same admissible sets have the same preferred extensions, since these are the
+maximal admissible sets. Oikarinen, Woltran (2011), Proposition 1(1). -/
 theorem Equivalent.preferred_of_admissible (h : F.Equivalent Semantics.admissible G) :
     F.Equivalent Semantics.preferred G := by
   -- The admissible sets are the same predicate in both frameworks.
@@ -70,9 +74,9 @@ theorem Equivalent.preferred_of_admissible (h : F.Equivalent Semantics.admissibl
   ext E
   rw [Semantics.mem_preferred, Semantics.mem_preferred, IsPreferred, IsPreferred, hadm]
 
-/-- Frameworks with the same admissible sets have the same ideal extensions, which are defined by
-admissible sets, in part through the preferred extensions. Oikarinen, Woltran (2011),
-Proposition 1(2). -/
+/-- Frameworks with the same admissible sets have the same ideal extensions, since these are the
+maximal admissible sets contained in every preferred extension, and the preferred extensions are the
+same. Oikarinen, Woltran (2011), Proposition 1(2). -/
 theorem Equivalent.ideal_of_admissible (h : F.Equivalent Semantics.admissible G) :
     F.Equivalent Semantics.ideal G := by
   -- The admissible sets are the same predicate in both frameworks.
@@ -80,8 +84,8 @@ theorem Equivalent.ideal_of_admissible (h : F.Equivalent Semantics.admissible G)
   ext E
   simp only [Semantics.mem_ideal, IsIdeal, IsPreferred, hadm]
 
-/-- Frameworks with the same complete extensions have the same preferred extensions, the maximal
-complete extensions. Oikarinen, Woltran (2011), Proposition 1(3). -/
+/-- Frameworks with the same complete extensions have the same preferred extensions, since these are
+the maximal complete extensions. Oikarinen, Woltran (2011), Proposition 1(3). -/
 theorem Equivalent.preferred_of_complete (h : F.Equivalent Semantics.complete G) :
     F.Equivalent Semantics.preferred G := by
   -- It suffices to show that the preferred extensions of `F` are preferred in `G`, since the other
@@ -98,8 +102,8 @@ theorem Equivalent.preferred_of_complete (h : F.Equivalent Semantics.complete G)
   -- `P` is complete in `G`, so it is admissible in `F`, and `P ⊆ E` since `E` is maximal.
   exact hTP.trans (hpr.le_of_ge ((hco P).2 hP.isComplete).isAdmissible (hET.trans hTP))
 
-/-- Frameworks with the same complete extensions have the same grounded extension, the least
-complete extension. Oikarinen, Woltran (2011), Proposition 1(4). -/
+/-- Frameworks with the same complete extensions have the same grounded extension, since this is the
+least complete extension. Oikarinen, Woltran (2011), Proposition 1(4). -/
 theorem Equivalent.grounded_of_complete (h : F.Equivalent Semantics.complete G) :
     F.Equivalent Semantics.grounded G := by
   -- It suffices to show that the grounded extension of `F` is the one of `G`, since the other
@@ -115,8 +119,9 @@ theorem Equivalent.grounded_of_complete (h : F.Equivalent Semantics.complete G) 
   have hE'E := hgr'.subset_of_isComplete ((hco E).1 hgr.isComplete)
   exact hEE'.antisymm hE'E ▸ hgr'
 
-/-- Frameworks with the same complete extensions have the same ideal extension.
-Oikarinen, Woltran (2011), Proposition 1(5). -/
+/-- Frameworks with the same complete extensions have the same ideal extension, since this is a
+complete extension, and the preferred extensions are the same. Oikarinen, Woltran (2011),
+Proposition 1(5). -/
 theorem Equivalent.ideal_of_complete (h : F.Equivalent Semantics.complete G) :
     F.Equivalent Semantics.ideal G := by
   -- The ideal extension of `F` is contained in the one of `G`. This is stated for arbitrary `F` and
@@ -140,7 +145,8 @@ theorem Equivalent.ideal_of_complete (h : F.Equivalent Semantics.complete G) :
   exact ⟨fun hS ↦ hE.unique hS ▸ hE', fun hS ↦ hE'.unique hS ▸ hE⟩
 
 /-- Frameworks with the same admissible sets and the same semi-stable extensions have the same eager
-extensions, which are defined by both. Oikarinen, Woltran (2011), Proposition 2. -/
+extensions, since these are the maximal admissible sets contained in every semi-stable extension.
+Oikarinen, Woltran (2011), Proposition 2. -/
 theorem Equivalent.eager_of_admissible_of_semiStable (h : F.Equivalent Semantics.admissible G)
     (h' : F.Equivalent Semantics.semiStable G) : F.Equivalent Semantics.eager G := by
   -- Both notions are the same predicate in both frameworks.
@@ -149,8 +155,8 @@ theorem Equivalent.eager_of_admissible_of_semiStable (h : F.Equivalent Semantics
   ext E
   simp only [Semantics.mem_eager, IsEager, hadm, hss]
 
-/-- Frameworks with the same strongly admissible sets have the same grounded extension.
-Baumann, Linsbichler, Woltran (2016), Proposition 1(3). -/
+/-- Frameworks with the same strongly admissible sets have the same grounded extension, since this
+is the greatest strongly admissible set. Baumann, Linsbichler, Woltran (2016), Proposition 1(3). -/
 theorem Equivalent.grounded_of_stronglyAdmissible
     (h : F.Equivalent Semantics.stronglyAdmissible G) : F.Equivalent Semantics.grounded G := by
   -- It suffices to show that the grounded extension of `F` is the one of `G`, since the other

@@ -42,9 +42,11 @@ namespace AF.Examples
 
 open Set
 
-/-- For finite frameworks over an infinite universe, having the same s-kernel is the same as strong
-equivalence under stable semantics. These are the assumptions of Oikarinen, Woltran (2011),
-Theorem 1, except that the framework `H` in strong equivalence may be infinite here. -/
+/-- For finite frameworks over an infinite universe there is always a fresh argument, so having the
+same s-kernel is the same as strong equivalence under stable semantics without a further assumption.
+This is the setting of Oikarinen, Woltran (2011), Theorem 1.
+
+Note: the framework `H` in strong equivalence may be infinite here. -/
 example {U : Type*} [Infinite U] {F G : AF U} (hF : F.IsFinite) (hG : G.IsFinite) :
     F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stable G := by
   -- Some element of `U` is outside the finite set of all arguments of `F` and `G`.
@@ -105,7 +107,8 @@ theorem not_isStable_of_loop {F : AF (Fin 2)} (h0 : F.Attacks 0 0) (h1 : ¬F.Att
 s-kernels differ, since they do not have the same arguments.
 Baumann, Spanring (2017), Example 3, for the universe `{0, 1}` and `c = 1`.
 
-Deviation: the paper assumes an infinite universe. -/
+Note: Baumann, Spanring (2017) assume an infinite universe, but the example also works for `{0, 1}`.
+-/
 theorem stronglyEquivalent_stable_stableKernel_ne :
     onlyLoop.StronglyEquivalent Semantics.stable loopAndFree ∧
       onlyLoop.stableKernel ≠ loopAndFree.stableKernel := by
@@ -144,8 +147,8 @@ universe `{0, 1}`, the frameworks `0 → 1, 1 → 1` and `1 → 1, 1 → 0` are 
 stage semantics, but their s-kernels differ.
 Gaggl, Woltran (2011), Example 4, with the arguments `a, b` numbered `0, 1`.
 
-The paper keeps the universe unrestricted and only adds frameworks `H` with the arguments `a` and
-`b`. Here every `H` is of this form, since there are no other arguments. -/
+Note: Gaggl, Woltran (2011) do not restrict the universe, but only add frameworks `H` with the
+arguments `a` and `b`. Here every `H` is of this form, since there are no other arguments. -/
 theorem stronglyEquivalent_stage_stableKernel_ne :
     gaggl4F.StronglyEquivalent Semantics.stage gaggl4G ∧
       gaggl4F.stableKernel ≠ gaggl4G.stableKernel := by

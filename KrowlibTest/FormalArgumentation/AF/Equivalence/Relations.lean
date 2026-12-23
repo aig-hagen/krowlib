@@ -42,14 +42,19 @@ theorem stronglyEquivalent_not_grounded :
       loopMutual.StronglyEquivalent σ loopAttacked) ∧
     ¬loopMutual.StronglyEquivalent Semantics.grounded loopAttacked ∧
     ¬loopMutual.StronglyEquivalent Semantics.complete loopAttacked := by
-  -- `2` is a fresh argument.
-  have hfresh : ∃ c, c ∉ loopMutual.args ∧ c ∉ loopAttacked.args :=
-    ⟨2, by simp [loopMutual, loopAttacked]⟩
-  -- Only the first framework contains the attack `(0, 1)`, and `1` does not attack itself.
+  -- `2` and `3` are fresh arguments.
+  have hfresh : ∃ c e, c ≠ e ∧ c ∉ loopMutual.args ∧ c ∉ loopAttacked.args ∧
+      e ∉ loopMutual.args ∧ e ∉ loopAttacked.args :=
+    ⟨2, 3, by simp [loopMutual, loopAttacked]⟩
+  -- Only the first g-kernel contains the attack `(0, 1)`, since `1` does not attack itself.
   have hgr : ¬loopMutual.StronglyEquivalent Semantics.grounded loopAttacked := by
     intro h
-    have h01 := (attacks_iff_of_stronglyEquivalent_grounded hfresh h).2.2 0 1
-    simp [loopMutual, loopAttacked, attacks_iff] at h01
+    have hker := (groundedKernel_eq_iff_stronglyEquivalent (.inl rfl) hfresh).2 h
+    have h01 : loopMutual.groundedKernel.Attacks 0 1 := by
+      rw [groundedKernel_attacks]
+      simp [loopMutual, attacks_iff]
+    rw [hker, groundedKernel_attacks] at h01
+    simp [loopAttacked, attacks_iff] at h01
   refine ⟨?_, hgr, fun h ↦ hgr ?_⟩
   · -- The frameworks have the same a-kernel. This also implies strong equivalence under stable
     -- semantics.
@@ -67,13 +72,14 @@ theorem stronglyEquivalent_grounded_not :
     loopMutual.StronglyEquivalent Semantics.grounded loopAttack ∧
     ∀ σ ∈ ({.complete, .stable, .admissible, .preferred, .ideal, .semiStable, .eager} :
       Set (Semantics ℕ)), ¬loopMutual.StronglyEquivalent σ loopAttack := by
-  -- `2` is a fresh argument.
-  have hfresh : ∃ c, c ∉ loopMutual.args ∧ c ∉ loopAttack.args :=
-    ⟨2, by simp [loopMutual, loopAttack]⟩
+  -- `2` and `3` are fresh arguments.
+  have hfresh : ∃ c e, c ≠ e ∧ c ∉ loopMutual.args ∧ c ∉ loopAttack.args ∧
+      e ∉ loopMutual.args ∧ e ∉ loopAttack.args :=
+    ⟨2, 3, by simp [loopMutual, loopAttack]⟩
   -- Only the first s-kernel contains the attack `(1, 0)`, since `1` does not attack itself.
   have hst : ¬loopMutual.StronglyEquivalent Semantics.stable loopAttack := by
     intro h
-    have hker := (stableKernel_eq_iff_stronglyEquivalent hfresh).2 h
+    have hker := (stableKernel_eq_iff_stronglyEquivalent ⟨2, by simp [loopMutual, loopAttack]⟩).2 h
     have h10 : loopMutual.stableKernel.Attacks 1 0 := by
       rw [stableKernel_attacks]
       simp [loopMutual, attacks_iff]
@@ -108,10 +114,11 @@ that both have the grounded extension `∅`. -/
 example : ¬(AF({0, 1, 2}, {(0, 1), (1, 0), (1, 2), (0, 2)}) : AF ℕ).StronglyEquivalent
     Semantics.grounded AF({0, 1, 2}, {(0, 1), (1, 0), (1, 2)}) := by
   intro h
-  -- Both frameworks are self-loop free, and `3` is a fresh argument, so they would be equal.
+  -- Both frameworks are self-loop free, and `3` and `4` are fresh arguments, so they would be
+  -- equal.
   have heq := (IsSelfLoopFree.eq_iff_stronglyEquivalent (by simp)
     (by simp [IsSelfLoopFree, attacks_iff]; grind)
-    (by simp [IsSelfLoopFree, attacks_iff]; grind) ⟨3, by simp⟩).2 h
+    (by simp [IsSelfLoopFree, attacks_iff]; grind) ⟨3, 4, by simp⟩).2 h
   -- But only the first one contains the attack `(0, 2)`.
   have h02 := Set.ext_iff.1 (congrArg AF.att heq) (0, 2)
   simp at h02

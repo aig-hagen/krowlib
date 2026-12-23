@@ -33,8 +33,8 @@ namespace AF.Examples
 
 open Set
 
-/-- The g-kernel of `0 → 0, 0 → 1, 1 → 0` is `0 → 0, 0 → 1`. Oikarinen, Woltran (2011), Example 11
-and the text after Definition 5, with the arguments `a, b` numbered `0, 1`. -/
+/-- The g-kernel of `0 → 0, 0 → 1, 1 → 0` is `0 → 0, 0 → 1`. The framework is the one of
+Oikarinen, Woltran (2011), Example 11, with the arguments `a, b` numbered `0, 1`. -/
 theorem loopMutual_groundedKernel : loopMutual.groundedKernel = loopAttack := by
   ext p
   · -- Both frameworks have the arguments `0` and `1`.

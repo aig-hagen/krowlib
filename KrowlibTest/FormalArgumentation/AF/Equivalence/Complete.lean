@@ -18,8 +18,8 @@ import Mathlib.Tactic.FinCases
   its a-kernel and its g-kernel.
 * `AF.Examples.woltran13_stronglyEquivalent`: two different frameworks that are strongly equivalent
   under complete semantics.
-* `AF.Examples.stronglyEquivalent_complete_completeKernel_ne`: the fresh argument in
-  `AF.completeKernel_eq_iff_stronglyEquivalent` is needed.
+* `AF.Examples.stronglyEquivalent_complete_completeKernel_ne`: the characterization
+  `AF.completeKernel_eq_iff_stronglyEquivalent` fails without fresh arguments.
 
 ## References
 
@@ -118,12 +118,12 @@ abbrev woltran19F : AF (Fin 3) :=
 the arguments `a, b, c` numbered `0, 1, 2`. -/
 abbrev woltran19G : AF (Fin 3) := AF({0, 1, 2}, {(0, 0), (1, 0), (1, 2), (2, 1), (2, 2)})
 
-/-- The fresh argument in `AF.completeKernel_eq_iff_stronglyEquivalent` is needed: over the universe
+/-- `AF.completeKernel_eq_iff_stronglyEquivalent` fails without fresh arguments: over the universe
 `{0, 1, 2}`, the frameworks `woltran19F` and `woltran19G` are strongly equivalent under complete
 semantics, but their c-kernels differ. Oikarinen, Woltran (2011), Example 19.
 
-The paper keeps the universe unrestricted and only adds frameworks `H` with the arguments `a`, `b`
-and `c`. Here every `H` is of this form, since there are no other arguments. -/
+Note: Oikarinen, Woltran (2011) do not restrict the universe, but only add frameworks `H` with the
+arguments `a`, `b` and `c`. Here every `H` is of this form, since there are no other arguments. -/
 theorem stronglyEquivalent_complete_completeKernel_ne :
     woltran19F.StronglyEquivalent Semantics.complete woltran19G ∧
       woltran19F.completeKernel ≠ woltran19G.completeKernel := by

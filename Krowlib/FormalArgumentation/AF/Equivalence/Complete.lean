@@ -29,15 +29,19 @@ c-kernels are equal.
   Oikarinen, Woltran (2011), Lemma 10.
 * `AF.completeKernel_sup_eq_of_completeKernel_eq`: equality of c-kernels is preserved when both
   frameworks are extended by the same framework. Oikarinen, Woltran (2011), Lemma 11.
-* `AF.stronglyEquivalent_complete_of_completeKernel_eq`: frameworks with the same c-kernel are
-  strongly equivalent under complete semantics, without assuming a fresh argument.
 * `AF.completeKernel_eq_iff_stronglyEquivalent`: two frameworks have the same c-kernel iff they are
-  strongly equivalent under complete semantics. Oikarinen, Woltran (2011), Theorem 4.
+  strongly equivalent under complete semantics. Needs two fresh arguments.
+  Oikarinen, Woltran (2011), Theorem 4.
 
 ## Implementation notes
 
-* Oikarinen, Woltran (2011), Lemma 8, is the direction "⇒" of `AF.completeKernel_eq_iff`, together
-  with `AF.stableKernel_eq_of_admissibleKernel_eq` for the s-kernel.
+* Oikarinen, Woltran (2011), Lemma 8, says that frameworks with the same c-kernel also have the same
+  a-kernel, g-kernel and s-kernel. It has no theorem of its own: it is the direction "⇒" of
+  `AF.completeKernel_eq_iff`, together with `AF.stableKernel_eq_of_admissibleKernel_eq` for the
+  s-kernel.
+* There is no framework `H` for complete semantics. Strong equivalence under complete semantics
+  implies strong equivalence under preferred and grounded semantics, whose characterizations are
+  used instead.
 
 ## References
 
@@ -56,8 +60,9 @@ variable {U : Type*} (F : AF U) {G : AF U} {S E : Set U} {a b : U}
 
 /-! ### The c-kernel -/
 
-/-- The c-kernel of `F`: an attack from `a` to a different argument `b` is removed if both `a` and
-`b` attack themselves. Oikarinen, Woltran (2011), Definition 6. -/
+/-- The c-kernel of `F` removes the attacks that never matter for complete semantics: an attack from
+`a` to a different argument `b` is removed if both `a` and `b` attack themselves. Oikarinen, Woltran
+(2011), Definition 6. -/
 def completeKernel : AF U where
   args := F.args
   att := F.att \ {(a, b) : U × U | a ≠ b ∧ (a, a) ∈ F.att ∧ (b, b) ∈ F.att}
@@ -84,7 +89,7 @@ theorem completeKernel_attacks :
   simp [completeKernel_attacks]
 
 /-- Two frameworks have the same c-kernel iff they have the same a-kernel and the same g-kernel.
-Oikarinen, Woltran (2011), Lemma 9; "⇒" is Lemma 8 for the a-kernel and the g-kernel. -/
+Oikarinen, Woltran (2011), Lemma 9. The direction "⇒" is also part of Lemma 8. -/
 theorem completeKernel_eq_iff :
     F.completeKernel = G.completeKernel ↔
       F.admissibleKernel = G.admissibleKernel ∧ F.groundedKernel = G.groundedKernel := by
@@ -142,8 +147,7 @@ theorem completeKernel_eq_iff :
 
 /-! ### The c-kernel has the same complete extensions -/
 
-/-- `F` and its c-kernel have the same complete extensions.
-Oikarinen, Woltran (2011), Lemma 10. -/
+/-- `F` and its c-kernel have the same complete extensions. Oikarinen, Woltran (2011), Lemma 10. -/
 theorem isComplete_completeKernel_iff : F.completeKernel.IsComplete E ↔ F.IsComplete E := by
   -- `F` and its c-kernel have the same conflict-free sets.
   have hcf_iff : F.completeKernel.IsConflictFree E ↔ F.IsConflictFree E := by
@@ -202,7 +206,7 @@ theorem completeKernel_sup_eq_of_completeKernel_eq (h : F.completeKernel = G.com
     groundedKernel_sup_eq_of_groundedKernel_eq hgk H⟩
 
 /-- Frameworks with the same c-kernel are strongly equivalent under complete semantics.
-Oikarinen, Woltran (2011), Theorem 4, "only if". -/
+Oikarinen, Woltran (2011), Theorem 4, "⇒". -/
 theorem stronglyEquivalent_complete_of_completeKernel_eq
     (h : F.completeKernel = G.completeKernel) : F.StronglyEquivalent Semantics.complete G := by
   intro H
@@ -211,51 +215,23 @@ theorem stronglyEquivalent_complete_of_completeKernel_eq
   rw [Semantics.mem_complete, Semantics.mem_complete, ← isComplete_completeKernel_iff,
     completeKernel_sup_eq_of_completeKernel_eq h H, isComplete_completeKernel_iff]
 
-/-- Frameworks with the same a-kernel that are strongly equivalent under grounded semantics have the
-same c-kernel, if there is a fresh argument. This is used for the characterization below and for
-Oikarinen, Woltran (2011), Theorem 5(2). -/
-theorem completeKernel_eq_of_stronglyEquivalent_grounded (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args)
-    (hak : F.admissibleKernel = G.admissibleKernel)
-    (hgr : F.StronglyEquivalent Semantics.grounded G) : F.completeKernel = G.completeKernel := by
-  -- `F` and `G` have the same arguments and self-attacks, and the same attacks on arguments that do
-  -- not attack themselves.
-  obtain ⟨hargs, hself, hatt⟩ := attacks_iff_of_stronglyEquivalent_grounded hfresh hgr
-  ext p
-  · simp [hargs]
-  · obtain ⟨a, b⟩ := p
-    change F.completeKernel.Attacks a b ↔ G.completeKernel.Attacks a b
-    rw [completeKernel_attacks, completeKernel_attacks]
-    by_cases hab : a = b
-    · -- Self-attacks agree.
-      subst hab
-      simp [hself a]
-    by_cases hbb : F.Attacks b b
-    · by_cases haa : F.Attacks a a
-      · -- If `a` and `b` attack themselves, `(a, b)` is removed in both c-kernels.
-        simp [hab, haa, hbb, (hself a).1 haa, (hself b).1 hbb]
-      · -- If `a` does not attack itself, the a-kernels keep `(a, b)`.
-        have haaG := (hself a).not.1 haa
-        have hker : F.admissibleKernel.Attacks a b ↔ G.admissibleKernel.Attacks a b := by rw [hak]
-        simpa [admissibleKernel_attacks, haa, haaG] using hker
-    · -- If `b` does not attack itself, `(a, b)` is an attack of both or of neither.
-      simp [hatt a b hbb, hbb, (hself b).not.1 hbb]
+/-- Two frameworks have the same c-kernel iff they are strongly equivalent under complete semantics.
+Oikarinen, Woltran (2011), Theorem 4.
 
-/-- Two frameworks have the same c-kernel iff they are strongly equivalent under complete semantics,
-if there is a fresh argument. Oikarinen, Woltran (2011), Theorem 4.
-
-Note: the paper only considers finite frameworks, for which a fresh argument can always be chosen.
-Here, the theorem assumes that some element of `U` is an argument of neither `F` nor `G`, as in
-Baumann, Spanring (2017), Theorem 4(4). The paper's proof uses the characterization by the
-g-kernel, `AF.groundedKernel_tfae`, which needs two fresh arguments. The second one is only used if
-`a` does not attack itself, and then the a-kernel already determines whether `a` attacks `b`. -/
-theorem completeKernel_eq_iff_stronglyEquivalent (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args) :
+Note: the proof of "⇐" needs two fresh arguments, as for `AF.groundedKernel_tfae`. The implication
+fails without any, see Oikarinen, Woltran (2011), Example 19. Baumann, Spanring (2017),
+Theorem 4(4), states that one is enough, which needs a different proof. -/
+theorem completeKernel_eq_iff_stronglyEquivalent
+    (hfresh : ∃ c e, c ≠ e ∧ c ∉ F.args ∧ c ∉ G.args ∧ e ∉ F.args ∧ e ∉ G.args) :
     F.completeKernel = G.completeKernel ↔ F.StronglyEquivalent Semantics.complete G := by
   refine ⟨stronglyEquivalent_complete_of_completeKernel_eq, fun h ↦ ?_⟩
-  -- The same complete extensions give the same preferred and grounded extensions. So `F` and `G`
-  -- have the same a-kernel and are strongly equivalent under grounded semantics.
-  exact completeKernel_eq_of_stronglyEquivalent_grounded hfresh
-    ((admissibleKernel_eq_iff_stronglyEquivalent (σ := .preferred) (by simp)).2 fun H ↦
-      Equivalent.preferred_of_complete (h H))
-    fun H ↦ Equivalent.grounded_of_complete (h H)
+  -- It suffices to show that the a-kernels and the g-kernels are equal.
+  refine completeKernel_eq_iff.2 ⟨?_, ?_⟩
+  · -- The same complete extensions give the same preferred extensions, so the a-kernels are equal.
+    exact (admissibleKernel_eq_iff_stronglyEquivalent (σ := .preferred) (by simp)).2
+      fun H ↦ Equivalent.preferred_of_complete (h H)
+  · -- They also give the same grounded extension, so the g-kernels are equal.
+    exact (groundedKernel_eq_iff_stronglyEquivalent (.inl rfl) hfresh).2
+      fun H ↦ Equivalent.grounded_of_complete (h H)
 
 end AF

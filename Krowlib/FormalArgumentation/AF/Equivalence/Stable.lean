@@ -25,9 +25,10 @@ frameworks are strongly equivalent under stable or stage semantics iff their s-k
 * `AF.stableKernel_sup_eq_of_stableKernel_eq`: equality of s-kernels is preserved when both
   frameworks are extended by the same framework. Oikarinen, Woltran (2011), Lemma 2.
 * `AF.stableKernel_eq_iff_stronglyEquivalent`: two frameworks have the same s-kernel iff they are
-  strongly equivalent under stable semantics. Oikarinen, Woltran (2011), Theorem 1.
-* `AF.stableKernel_eq_iff_stronglyEquivalent_stage`: the same for stage semantics.
-  Gaggl, Woltran (2011), Theorem 2.
+  strongly equivalent under stable semantics. Needs one fresh argument.
+  Oikarinen, Woltran (2011), Theorem 1.
+* `AF.stableKernel_eq_iff_stronglyEquivalent_stage`: the same for stage semantics. Needs one fresh
+  argument. Gaggl, Woltran (2011), Theorem 2.
 
 ## References
 
@@ -48,8 +49,9 @@ variable {U : Type*} (F : AF U) {G : AF U} {S E : Set U} {a b : U}
 
 /-! ### The s-kernel -/
 
-/-- The s-kernel of `F`: all attacks from a self-attacking argument to a different argument are
-removed. Oikarinen, Woltran (2011), Definition 3. -/
+/-- The s-kernel of `F` removes the attacks that never matter for stable semantics: an attack from
+`a` to a different argument `b` is removed if `a` attacks itself. Oikarinen, Woltran (2011),
+Definition 3. -/
 def stableKernel : AF U where
   args := F.args
   att := F.att \ {(a, b) : U × U | a ≠ b ∧ (a, a) ∈ F.att}
@@ -60,8 +62,8 @@ variable {F}
 /-- The s-kernel has the same arguments as `F`. -/
 @[simp] theorem stableKernel_args : F.stableKernel.args = F.args := rfl
 
-/-- `a` attacks `b` in the s-kernel iff it does so in `F` and either `a = b` or `a` does not attack
-itself. -/
+/-- `a` attacks `b` in the s-kernel iff it does so in `F` and the attack is not removed: `a = b`, or
+`a` does not attack itself. -/
 theorem stableKernel_attacks :
     F.stableKernel.Attacks a b ↔ F.Attacks a b ∧ (a = b ∨ ¬F.Attacks a a) := by
   -- "Not (`a ≠ b` and `a` attacks itself)" is the same as "`a = b` or `a` does not attack itself".
@@ -75,8 +77,10 @@ theorem stableKernel_attacks :
 
 /-! ### The s-kernel has the same stable extensions -/
 
-/-- `F` and its s-kernel have the same conflict-free sets. This is used for
-`AF.isStable_stableKernel_iff`. -/
+/-- `F` and its s-kernel have the same conflict-free sets. This is used for stable semantics
+(`AF.isStable_stableKernel_iff`), stage semantics
+(`AF.stronglyEquivalent_stage_of_stableKernel_eq`) and the a-kernel
+(`AF.isAdmissible_admissibleKernel_iff`). -/
 theorem isConflictFree_stableKernel_iff :
     F.stableKernel.IsConflictFree S ↔ F.IsConflictFree S := by
   constructor
@@ -90,7 +94,9 @@ theorem isConflictFree_stableKernel_iff :
       hcf.not_attacks a ha b hb ((stableKernel_attacks.1 hab).1)⟩
 
 /-- A conflict-free set attacks the same arguments in `F` and in its s-kernel. This is used for
-`AF.isStable_stableKernel_iff`. -/
+stable semantics (`AF.isStable_stableKernel_iff`), stage semantics
+(`AF.stronglyEquivalent_stage_of_stableKernel_eq`) and the a-kernel
+(`AF.IsConflictFree.attacked_admissibleKernel`). -/
 theorem IsConflictFree.attacked_stableKernel (hcf : F.IsConflictFree S) :
     S⁺_(F.stableKernel) = S⁺_F := by
   ext a
@@ -98,8 +104,7 @@ theorem IsConflictFree.attacked_stableKernel (hcf : F.IsConflictFree S) :
   refine exists_congr fun b ↦ and_congr_right fun hb ↦ ?_
   simp [stableKernel_attacks, hcf.not_attacks b hb b hb]
 
-/-- `F` and its s-kernel have the same stable extensions.
-Oikarinen, Woltran (2011), Lemma 1. -/
+/-- `F` and its s-kernel have the same stable extensions. Oikarinen, Woltran (2011), Lemma 1. -/
 theorem isStable_stableKernel_iff : F.stableKernel.IsStable E ↔ F.IsStable E := by
   constructor
   · -- "⇒": `E` is conflict-free in `F` and attacks the same arguments there.
@@ -143,7 +148,7 @@ theorem stableKernel_sup_eq_of_stableKernel_eq (h : F.stableKernel = G.stableKer
         simp [hatt a b ha]
 
 /-- Frameworks with the same s-kernel are strongly equivalent under stable semantics.
-Oikarinen, Woltran (2011), Theorem 1, "only if". -/
+Oikarinen, Woltran (2011), Theorem 1, "⇒". -/
 theorem stronglyEquivalent_stable_of_stableKernel_eq (h : F.stableKernel = G.stableKernel) :
     F.StronglyEquivalent Semantics.stable G := by
   intro H
@@ -154,9 +159,10 @@ theorem stronglyEquivalent_stable_of_stableKernel_eq (h : F.stableKernel = G.sta
 
 /-! ### Strong equivalence implies equal s-kernels -/
 
-/-- If `F` and `G` are strongly equivalent under stable semantics and there is a fresh argument `c`,
-then every argument of `F` is one of `G`. This covers the case `A(F) ≠ A(G)` in the paper's proof of
-Theorem 1. -/
+/-- If `F` and `G` are strongly equivalent under stable semantics, then every argument of `F` is one
+of `G`. This is used for `AF.stableKernel_eq_iff_stronglyEquivalent`.
+
+Note: this needs one fresh argument, `c`, which attacks all arguments except `a`. -/
 theorem args_subset_of_stronglyEquivalent_stable
     (h : F.StronglyEquivalent Semantics.stable G) {c : U} (hcF : c ∉ F.args) (hcG : c ∉ G.args) :
     F.args ⊆ G.args := by
@@ -212,12 +218,10 @@ theorem args_subset_of_stronglyEquivalent_stable
 
 /-- For arguments `a` and `b` there is a framework `H` that reveals the attack `(a, b)`: for every
 framework `K` with the arguments `A`, the set `{a}` is stable in `K ⊔ H` iff `a` does not attack
-itself in `K`, and `a = b` or `a` attacks `b` in `K`. This covers the case
-`A(F) = A(G)` in the paper's proof of Theorem 1. The arguments and attacks of
-`H` are only described for stage semantics (`AF.stableKernel_eq_iff_stronglyEquivalent_stage`).
-
-The paper uses the same `H`, but treats `a = b` and `a ≠ b` one after the other; stating both as one
-equivalence avoids repeating the argument for `F` and `G`. -/
+itself in `K`, and `a = b` or `a` attacks `b` in `K`. This is used for
+`AF.stableKernel_eq_iff_stronglyEquivalent`, and also for
+`AF.stableKernel_eq_iff_stronglyEquivalent_stage`, which needs the arguments and the attackers
+of `H`. -/
 theorem exists_isStable_singleton_sup_iff {A : Set U} (ha : a ∈ A) (hb : b ∈ A) :
     ∃ H : AF U, H.args = A ∧ (∀ x y, H.Attacks x y → x = a) ∧ ∀ K : AF U, K.args = A →
       ((K ⊔ H).IsStable {a} ↔ ¬K.Attacks a a ∧ (a = b ∨ K.Attacks a b)) := by
@@ -250,9 +254,9 @@ theorem exists_isStable_singleton_sup_iff {A : Set U} (ha : a ∈ A) (hb : b ∈
       · exact ⟨a, rfl, Or.inr ((hH a c).2 ⟨rfl, hcA, by simpa [hcb] using hca⟩)⟩
 
 /-- Two frameworks with the same arguments have the same s-kernel if they agree, for all arguments
-`a` and `b`, on whether `a` does not attack itself, and `a = b` or `a` attacks `b`. This is used for
-`AF.stableKernel_eq_iff_stronglyEquivalent` and
-`AF.stableKernel_eq_iff_stronglyEquivalent_stage`. -/
+`a` and `b`, on the property revealed by `AF.exists_isStable_singleton_sup_iff`: `a` does not attack
+itself, and `a = b` or `a` attacks `b`. This is used for `AF.stableKernel_eq_iff_stronglyEquivalent`
+and `AF.stableKernel_eq_iff_stronglyEquivalent_stage`. -/
 theorem stableKernel_eq_of_forall_iff (hargs : F.args = G.args)
     (hreveal : ∀ a ∈ F.args, ∀ b ∈ F.args, (¬F.Attacks a a ∧ (a = b ∨ F.Attacks a b)) ↔
       (¬G.Attacks a a ∧ (a = b ∨ G.Attacks a b))) : F.stableKernel = G.stableKernel := by
@@ -278,9 +282,8 @@ theorem stableKernel_eq_of_forall_iff (hargs : F.args = G.args)
 /-- Two frameworks have the same s-kernel iff they are strongly equivalent under stable semantics.
 Oikarinen, Woltran (2011), Theorem 1.
 
-Note: the paper only considers finite frameworks, for which it can always choose a fresh
-argument. Here, the theorem assumes that some element of `U` is an
-argument of neither `F` nor `G`, as in Baumann, Spanring (2017). -/
+Note: "⇐" needs one fresh argument, as in Baumann, Spanring (2017), Theorem 4(3). It fails without
+one, see Baumann, Spanring (2017), Example 3. -/
 theorem stableKernel_eq_iff_stronglyEquivalent (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args) :
     F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stable G := by
   -- "⇒" is shown above and needs no fresh argument. "⇐": let `F` and `G` be strongly equivalent.
@@ -301,9 +304,8 @@ theorem stableKernel_eq_iff_stronglyEquivalent (hfresh : ∃ c, c ∉ F.args ∧
 
 /-! ### Stage semantics -/
 
-/-- Frameworks with the same s-kernel are strongly equivalent under stage semantics. Unlike the full
-characterization `AF.stableKernel_eq_iff_stronglyEquivalent_stage`, this needs no fresh argument.
-Gaggl, Woltran (2011), Theorem 2, "if". -/
+/-- Frameworks with the same s-kernel are strongly equivalent under stage semantics.
+Gaggl, Woltran (2011), Theorem 2, "⇐". -/
 theorem stronglyEquivalent_stage_of_stableKernel_eq (h : F.stableKernel = G.stableKernel) :
     F.StronglyEquivalent Semantics.stage G := by
   intro H
@@ -325,11 +327,13 @@ theorem stronglyEquivalent_stage_of_stableKernel_eq (h : F.stableKernel = G.stab
 /-- Two frameworks have the same s-kernel iff they are strongly equivalent under stage semantics.
 Gaggl, Woltran (2011), Theorem 2.
 
-Note: as for stable semantics, frameworks may be infinite here, so the theorem assumes that
-there is a fresh argument, as in Baumann, Spanring (2017).
+Note: "⇐" needs one fresh argument, as in Baumann, Spanring (2017), Theorem 4(3). It fails without
+one, see Gaggl, Woltran (2011), Example 4.
 
-The paper's proof has an error: its `H` contains the attack `(a, a)`, so `{a}` is not conflict-free.
-Here `H` leaves out this attack. -/
+Deviation: the framework `H` in the proof of Gaggl, Woltran (2011) contains the attack `(a, a)`, so
+`{a}` is not a stage extension of `F ⊔ H`, contrary to what the proof claims. Here `H` leaves out
+this attack and `(b, b)`, which is not needed. It also covers self-attacks (`a = b`), for which
+Gaggl, Woltran (2011) use a different framework in Lemma 3. -/
 theorem stableKernel_eq_iff_stronglyEquivalent_stage (hfresh : ∃ c, c ∉ F.args ∧ c ∉ G.args) :
     F.stableKernel = G.stableKernel ↔ F.StronglyEquivalent Semantics.stage G := by
   -- "⇒" is shown above and needs no fresh argument. "⇐": let `F` and `G` be strongly equivalent.

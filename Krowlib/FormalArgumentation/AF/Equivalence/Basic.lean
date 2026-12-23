@@ -10,8 +10,18 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Basic
 /-!
 # Standard and strong equivalence
 
-Two frameworks are equivalent under a semantics if they have the same extensions, and strongly
-equivalent if this remains true whenever both are extended by the same framework.
+Two frameworks are (standard) equivalent under a semantics if they have the same extensions, and
+strongly equivalent if this remains true whenever both are extended by the same framework. So
+strongly equivalent frameworks can replace each other inside any larger framework.
+
+This file defines both notions for an arbitrary semantics. The other files of this folder are:
+
+* `Standard.lean`: relations between standard equivalence under different semantics.
+* `Stable.lean`, `Admissible.lean`, `Grounded.lean`, `Complete.lean`: characterizations of strong
+  equivalence by kernels. A kernel of `F` removes the attacks that never matter for a semantics, no
+  matter how `F` is extended, and two frameworks are strongly equivalent iff their kernels are
+  equal.
+* `Relations.lean`: relations between strong equivalence under different semantics.
 
 ## Main definitions
 
@@ -22,29 +32,33 @@ equivalent if this remains true whenever both are extended by the same framework
 ## Main results
 
 * `AF.stronglyEquivalent_equivalence`: strong equivalence is an equivalence relation.
-* `AF.StronglyEquivalent.equivalent`: strong equivalence implies equivalence.
-* `AF.args_subset_of_stronglyEquivalent`: for most semantics, strongly equivalent frameworks
-  have the same arguments.
+* `AF.StronglyEquivalent.equivalent`: strong equivalence implies standard equivalence.
+* `AF.args_subset_of_stronglyEquivalent`: a condition on `σ` under which strongly equivalent
+  frameworks have the same arguments.
 
 ## Implementation notes
 
-* Both notions are written `F.Equivalent σ G` and `F.StronglyEquivalent σ G`.
-* The union `F ∪ H` of the paper is the supremum `F ⊔ H` in the order on frameworks.
-* `H` ranges over the frameworks with arguments in `U`. If the arguments of `F` and `G` exhaust `U`,
-  then `H` cannot contain any further argument. Theorems that need such fresh arguments assume
-  that there are enough of them.
-* The characterizations by kernels come from papers that only consider finite frameworks. Baumann,
-  Spanring (2017) states them for infinite ones, without proof. Where such a theorem needs an extra
-  assumption or a different proof, its docstring says so.
-* In the paper `H` is finite, while here it may be infinite. For finite `F` and `G` this makes no
-  difference: finite `H` suffice to show that the kernels are equal, and equal kernels imply strong
-  equivalence for every `H`.
+* The union `F ∪ H` of the literature is the supremum `F ⊔ H` in the order on frameworks.
+* Frameworks may be infinite, and `U` may be any type, while Oikarinen, Woltran (2011), Gaggl,
+  Woltran (2011) and Baumann, Linsbichler, Woltran (2016) only consider finite frameworks. In strong
+  equivalence, `H` may be infinite, too.
+* An element of `U` is *fresh* if it is an argument of neither `F` nor `G`. Fresh arguments always
+  exist if `F` and `G` are finite and `U` is infinite, but not in general. Equal kernels imply
+  strong equivalence without them. The proofs of the converse use one for the s-kernel, two for the
+  g-kernel and the c-kernel, and none for the a-kernel. Theorems that need fresh arguments assume
+  them explicitly.
+* To show that strong equivalence implies equal kernels, the literature gives a framework `H` for
+  which `F ⊔ H` and `G ⊔ H` have different extensions. Here each such `H` has a lemma
+  `exists_…_sup_iff…`, which says that the extensions of `K ⊔ H` reveal a property of the attacks of
+  `K`, for every `K` with the given arguments. It is then applied to both `F` and `G`.
 
 ## References
 
 * E. Oikarinen, S. Woltran, *Characterizing strong equivalence for argumentation frameworks*,
   Artificial Intelligence 175 (2011).
-* R. Baumann, C. Spanring, *A study of unrestricted abstract argumentation frameworks*, IJCAI 2017.
+* S. A. Gaggl, S. Woltran, *Strong equivalence for argumentation semantics based on conflict-free
+  sets*, ECSQARU 2011.
+* R. Baumann, T. Linsbichler, S. Woltran, *Verifiability of argumentation semantics*, COMMA 2016.
 -/
 
 @[expose] public section
@@ -55,11 +69,16 @@ namespace AF
 
 variable {U : Type*} {σ : Semantics U} {F G : AF U}
 
-/-- `F` and `G` are (standard) equivalent with respect to `σ`: they have the same extensions. -/
+/-- `F` and `G` are (standard) equivalent under `σ`: they have the same `σ`-extensions. This
+compares the two frameworks as they are, without extending them. -/
 def Equivalent (σ : Semantics U) (F G : AF U) : Prop := σ F = σ G
 
-/-- `F` and `G` are strongly equivalent with respect to `σ`: for every framework `H`, the extensions
-of `F ⊔ H` and `G ⊔ H` are the same. Oikarinen, Woltran (2011), Definition 2. -/
+/-- `F` and `G` are strongly equivalent under `σ`: for every framework `H`, the frameworks `F ⊔ H`
+and `G ⊔ H` have the same `σ`-extensions. So `F` can be replaced by `G` inside any larger framework.
+Oikarinen, Woltran (2011), Definition 2.
+
+Note: `H` may be infinite. For finite `F` and `G` with enough fresh arguments this makes no
+difference, since finite `H` already suffice to show that the kernels are equal. -/
 def StronglyEquivalent (σ : Semantics U) (F G : AF U) : Prop :=
   ∀ H : AF U, σ (F ⊔ H) = σ (G ⊔ H)
 
@@ -70,22 +89,24 @@ theorem stronglyEquivalent_equivalence (σ : Semantics U) : Equivalence (Strongl
   symm h H := (h H).symm
   trans h₁ h₂ H := (h₁ H).trans (h₂ H)
 
-/-- Strong equivalence implies standard equivalence. -/
+/-- Strong equivalence implies standard equivalence, by choosing the empty framework for `H`. The
+converse does not hold. -/
 theorem StronglyEquivalent.equivalent (h : F.StronglyEquivalent σ G) : F.Equivalent σ G := by
   -- Adding the empty framework changes neither `F` nor `G`.
   have hbot := h ⊥
   rwa [sup_bot_eq, sup_bot_eq] at hbot
 
-/-- Suppose that whenever all arguments except `x` attack themselves and nothing attacks `x`, `{x}`
-is a `σ`-extension. If `F` and `G` are strongly equivalent under `σ`, then every argument of `F` is
-one of `G`. This is used for the characterizations of strong equivalence by kernels. It covers the
-case `A(F) ≠ A(G)` in the paper's proofs for the a-kernel (`AF.admissibleKernel_tfae`) and the
-g-kernel (`AF.groundedKernel_tfae`).
+/-- Let `σ` be a semantics under which `{x}` is an extension whenever all arguments except `x`
+attack themselves and nothing attacks `x`. If `F` and `G` are strongly equivalent under `σ`, then
+every argument of `F` is one of `G`. This is used for the characterizations by the a-kernel
+(`AF.admissibleKernel_eq_of_stronglyEquivalent`), the g-kernel
+(`AF.groundedKernel_tfae`), and the s-kernel for stage semantics
+(`AF.stableKernel_eq_iff_stronglyEquivalent_stage`).
 
-For `a ∈ A(F) \ A(G)` the paper adds only the argument `a`. This needs a `σ`-extension of `G ⊔ H` to
-exist, which may fail for semi-stable semantics if `G` is infinite (Baumann, Spanring (2017), covers
-this case, but omits the proof). So here `H` also lets all other arguments attack themselves, which
-makes `{a}` a `σ`-extension of `G ⊔ H`. -/
+Note: for `a ∈ A(F) \ A(G)`, the proofs of Oikarinen, Woltran (2011), Theorems 2 and 3, only add the
+argument `a`. This needs a `σ`-extension of `G ⊔ H` to exist, which may fail for semi-stable
+semantics if `G` is infinite. Here `H` also lets all other arguments attack themselves, so that
+`{a}` is a `σ`-extension of `G ⊔ H`. No fresh argument is needed. -/
 theorem args_subset_of_stronglyEquivalent
     (hσ : ∀ (K : AF U) (x : U), x ∈ K.args → (∀ c ∈ K.args, c ≠ x → K.Attacks c c) →
       (∀ c, ¬K.Attacks c x) → {x} ∈ σ K)
