@@ -45,14 +45,17 @@ def IsPreferred (E : Set U) : Prop := Maximal F.IsAdmissible E
 
 variable {F}
 
+/-- Every preferred extension is admissible. -/
 theorem IsPreferred.isAdmissible (hpr : F.IsPreferred E) : F.IsAdmissible E := hpr.prop
 
 /-- The union of a directed family of admissible sets is admissible. Since the union is the least
 upper bound of the family, the admissible sets form a complete partial order with respect to set
-inclusion. Dung (1995), Theorem 11(1).
+inclusion. Dung (1995), Theorem 11(1). Part (2) is `AF.IsAdmissible.exists_isPreferred_superset`.
 
 The paper does not define "complete partial order"; we use the directed-complete reading, which
-implies the versions for chains and increasing sequences. -/
+implies the versions for chains and increasing sequences. It says that the theorem follows directly
+from the Fundamental Lemma, but that lemma only adds a single argument to a set, so we prove it
+directly. -/
 theorem isAdmissible_sUnion (hC : DirectedOn (· ⊆ ·) C) (hadm : ∀ S ∈ C, F.IsAdmissible S) :
     F.IsAdmissible (⋃₀ C) := by
   refine ⟨⟨sUnion_subset fun S hS ↦ (hadm S hS).isConflictFree.subset_args, ?_⟩, ?_⟩
@@ -82,9 +85,13 @@ theorem exists_isPreferred (F : AF U) : ∃ E, F.IsPreferred E :=
 
 /-- Each preferred extension is a complete extension. Dung (1995), Theorem 25(1). -/
 theorem IsPreferred.isComplete (hpr : F.IsPreferred E) : F.IsComplete E := by
-  refine ⟨hpr.isAdmissible, fun a ha hdef ↦ ?_⟩
-  -- By the Fundamental Lemma `E ∪ {a}` is admissible; by maximality it is not larger than `E`.
-  have hadm := (fundamental_lemma hpr.isAdmissible ha hdef hdef).1
-  exact hpr.le_of_ge hadm subset_union_left (mem_union_right E rfl)
+  -- `E` is admissible, so `E ⊆ Γ(E)` by Lemma 18.
+  have hcf := hpr.isAdmissible.isConflictFree
+  have hsub : E ⊆ Γ_{F} E := hcf.isAdmissible_iff_subset_defended.1 hpr.isAdmissible
+  -- `Γ(E)` is conflict-free, and `Γ(E) ⊆ Γ(Γ(E))` by monotonicity, so it is admissible as well.
+  have hadm : F.IsAdmissible (Γ_{F} E) :=
+    hcf.defended.isAdmissible_iff_subset_defended.2 (defended_mono hsub)
+  -- By maximality `E = Γ(E)`, so `E` is complete by Lemma 24.
+  exact hcf.isComplete_iff.2 (hsub.antisymm (hpr.le_of_ge hadm hsub))
 
 end AF

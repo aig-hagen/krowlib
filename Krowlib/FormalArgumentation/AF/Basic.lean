@@ -5,6 +5,7 @@ Authors: Lars Bengel, Jonas Klein
 -/
 module
 
+public import Mathlib.Data.Set.Insert
 public import Mathlib.Data.Set.Prod
 public import Mathlib.Order.BoundedOrder.Basic
 
@@ -18,15 +19,15 @@ attack relation `R ⊆ A × A` (Dung 1995).
 
 * `AF U`: an argumentation framework with arguments `args : Set U` and attacks
   `att : Set (U × U)`, where `att ⊆ args ×ˢ args`.
+* Scoped notation `AF(A, R)`: the framework with arguments `A` and attacks `R`, as `F = (A, R)` in
+  papers.
 * `AF.Attacks F a b`: `a` attacks `b` in `F`.
 * `AF.attacked F S` (`S⁺_F`): the arguments attacked by `S`; "S attacks a" is `a ∈ S⁺_F`.
 * `AF.attackers F S` (`S⁻_F`): the arguments attacking `S`; "a attacks S" is `a ∈ S⁻_F`.
 * `AF.range F S` (`S⊕_F`): the range `S ∪ S⁺_F` of `S`.
-* Scoped notation, available inside `namespace AF` or after `open AF`: `S⁺_F`, `S⁻_F`, `S⊕_F`,
-  `F ↓ S` (restriction) and `F ^ S` (reduct).
+* Scoped notation, available inside `namespace AF` or after `open AF`: `S⁺_F`, `S⁻_F`, `S⊕_F` and
+  `F ↓ S` (restriction).
 * `AF.restrict F S` (`F ↓ S`): the restriction of `F` to the arguments in `S`.
-* `AF.reduct F S` (`F ^ S`): the `S`-reduct, i.e. `F` restricted to the arguments outside the
-  range of `S`.
 * The partial order on AFs: `F ≤ G` iff `F` has a subset of `G`'s arguments and of its attacks.
   With union and intersection it forms a lattice; the empty framework is its least element.
 
@@ -44,18 +45,19 @@ attack relation `R ⊆ A × A` (Dung 1995).
   expansions are again `AF U` and all extensions live in one `Set U`.
 * Attacks are a set `att : Set (U × U)`, so changes to AFs are set operations; `Attacks` reads
   them as a relation for Mathlib's relation library.
+* `AF(A, R)` proves `R ⊆ A × A` itself. This works if `R` lists its attacks, as in
+  `AF({a, b}, {(a, b)})`, or describes them by simple rules, as in
+  `AF(B ∪ {c}, {(c, x) | x ∈ B})`. Otherwise use the constructor `AF.mk` and give the proof.
 * The order has no top element: an AF on all of `U` with every attack has no argumentative
   meaning.
-* For now, AFs may be infinite: definitions do not assume finiteness, and theorems that need it
-  assume `[Finite U]`. This may be revisited if it proves impractical.
+* AFs may be infinite. Finite AFs (`F.IsFinite`) over an infinite universe (`[Infinite U]`), the
+  setting of most papers, are a special case; a theorem assumes `F.IsFinite` only if the paper's
+  proof needs it in an essential way.
 
 ## References
 
 * P. M. Dung, *On the acceptability of arguments and its fundamental role in nonmonotonic
   reasoning, logic programming and n-person games*, Artificial Intelligence 77 (1995).
-* R. Baumann, G. Brewka, M. Ulbricht, *Comparing weak admissibility semantics to their
-  Dung-style counterparts – reduct, modularization, and strong equivalence in abstract
-  argumentation*, KR 2020 (the reduct).
 -/
 
 @[expose] public section
@@ -76,6 +78,18 @@ structure AF (U : Type*) where
 namespace AF
 
 variable {U : Type*} (F : AF U) {S T : Set U} {a b : U}
+
+/-! ### Frameworks as pairs `(A, R)` -/
+
+/-- `AF(A, R)`: the framework with arguments `A` and attacks `R`, for example
+`AF({a, b, c}, {(a, b), (b, c)})`. That attacks only hold between arguments is proved
+automatically. -/
+scoped macro "AF(" A:term ", " R:term ")" : term =>
+  -- First treat `R` as a list of attacks, then take an arbitrary attack in `R`.
+  `(AF.mk $A $R (by first
+    | (simp [Set.insert_subset_iff]; done)
+    | (rintro ⟨x, y⟩ h; simp at h ⊢ <;> grind)
+    | fail "AF(A, R): could not prove R ⊆ A × A. Does every attack in R only use arguments in A?"))
 
 /-! ### Attacks -/
 
@@ -104,14 +118,23 @@ scoped notation:max S:max "⊕_" F:max => AF.range F S
 
 variable {F}
 
+/-- `a` attacks `b` iff the pair `(a, b)` is in the attack relation. -/
 theorem attacks_iff : F.Attacks a b ↔ (a, b) ∈ F.att := Iff.rfl
 
+/-- `a` attacks `b` in `(A, R)` iff the pair `(a, b)` is in `R`. -/
+@[simp] theorem mk_attacks {A : Set U} {R : Set (U × U)} {h : R ⊆ A ×ˢ A} :
+    (AF.mk A R h).Attacks a b ↔ (a, b) ∈ R := Iff.rfl
+
+/-- `a` is attacked by `S` iff some member of `S` attacks `a`. -/
 @[simp] theorem mem_attacked : a ∈ S⁺_F ↔ ∃ b ∈ S, F.Attacks b a := Iff.rfl
 
+/-- `a` attacks `S` iff `a` attacks some member of `S`. -/
 @[simp] theorem mem_attackers : a ∈ S⁻_F ↔ ∃ b ∈ S, F.Attacks a b := Iff.rfl
 
+/-- `a` is in the range of `S` iff `a` is in `S` or some member of `S` attacks `a`. -/
 @[simp] theorem mem_range : a ∈ S⊕_F ↔ a ∈ S ∨ ∃ b ∈ S, F.Attacks b a := Iff.rfl
 
+/-- A larger set attacks more arguments. -/
 theorem attacked_mono (h : S ⊆ T) : S⁺_F ⊆ T⁺_F :=
   fun _ ⟨b, hb, hba⟩ ↦ ⟨b, h hb, hba⟩
 
@@ -157,7 +180,7 @@ theorem range_subset_args (hS : S ⊆ F.args) : S⊕_F ⊆ F.args := by
     -- The second component of the pair is `a`.
     exact hpair.2
 
-/-! ### Restriction and reduct -/
+/-! ### Restriction -/
 
 variable (F) in
 /-- The restriction `F ↓ S` of `F` to the arguments in `S`: the arguments of `F` in `S` and the
@@ -171,40 +194,15 @@ def restrict (S : Set U) : AF U where
 `F ↓ S \ T` restricts to `S \ T` as in papers, and more tightly than `≤` and `=`. -/
 scoped notation:51 F:51 " ↓ " S:52 => AF.restrict F S
 
-variable (F) in
-/-- The `S`-reduct `F ^ S`: the restriction of `F` to the arguments outside the range of `S`.
-Baumann, Brewka and Ulbricht (2020), Definition 2.3.
-
-Deviation: the paper requires `S ⊆ F.args`; here `S` is arbitrary. For `S ⊆ F.args` the two
-agree, and elements of `S` outside `F.args` change nothing: they are not arguments of `F` and
-attack nothing. -/
-def reduct (S : Set U) : AF U := F ↓ (S⊕_F)ᶜ
-
-/-- `F ^ S`: the `S`-reduct of `F`. Notation for `AF.reduct F S`; ordinary powers are unaffected,
-since Lean picks the reading by the types involved. -/
-scoped notation:75 F:76 " ^ " S:75 => AF.reduct F S
-
+/-- The arguments of `F ↓ S` are the arguments of `F` in `S`. -/
 @[simp] theorem restrict_args : (F ↓ S).args = F.args ∩ S := rfl
 
+/-- The attacks of `F ↓ S` are the attacks of `F` between members of `S`. -/
 @[simp] theorem restrict_att : (F ↓ S).att = F.att ∩ S ×ˢ S := rfl
 
+/-- `a` attacks `b` in `F ↓ S` iff `a` attacks `b` in `F` and both are in `S`. -/
 @[simp] theorem restrict_attacks :
     (F ↓ S).Attacks a b ↔ F.Attacks a b ∧ a ∈ S ∧ b ∈ S := Iff.rfl
-
-@[simp] theorem reduct_args : (F ^ S).args = F.args \ S⊕_F := rfl
-
-@[simp] theorem reduct_attacks :
-    (F ^ S).Attacks a b ↔ F.Attacks a b ∧ a ∉ S⊕_F ∧ b ∉ S⊕_F := Iff.rfl
-
-/-- Restricting to all arguments of `F` gives `F` back. -/
-@[simp] theorem restrict_args_self : F ↓ F.args = F := by
-  ext p
-  · simp
-  · exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, F.att_subset h⟩⟩
-
-/-- The reduct by the empty set is the framework itself. -/
-@[simp] theorem reduct_empty : F ^ ∅ = F := by
-  ext p <;> simp [reduct]
 
 /-! ### The order on frameworks -/
 
@@ -233,14 +231,23 @@ instance : Min (AF U) where
         ⟨⟨(F.att_subset h.1).1, (G.att_subset h.2).1⟩,
           ⟨(F.att_subset h.1).2, (G.att_subset h.2).2⟩⟩ }
 
+/-- The arguments of the union are the arguments of either framework. -/
 @[simp] theorem sup_args {G : AF U} : (F ⊔ G).args = F.args ∪ G.args := rfl
 
+/-- The attacks of the union are the attacks of either framework. -/
 @[simp] theorem sup_att {G : AF U} : (F ⊔ G).att = F.att ∪ G.att := rfl
 
+/-- `a` attacks `b` in the union of two frameworks iff it does so in one of them. -/
+@[simp] theorem sup_attacks {G : AF U} :
+    (F ⊔ G).Attacks a b ↔ F.Attacks a b ∨ G.Attacks a b := Iff.rfl
+
+/-- The arguments of the intersection are the common arguments. -/
 @[simp] theorem inf_args {G : AF U} : (F ⊓ G).args = F.args ∩ G.args := rfl
 
+/-- The attacks of the intersection are the common attacks. -/
 @[simp] theorem inf_att {G : AF U} : (F ⊓ G).att = F.att ∩ G.att := rfl
 
+/-- With union and intersection, the frameworks form a lattice. -/
 instance : Lattice (AF U) where
   sup := max
   inf := min
@@ -256,12 +263,13 @@ instance : OrderBot (AF U) where
   bot := ⟨∅, ∅, empty_subset _⟩
   bot_le _ := ⟨empty_subset _, empty_subset _⟩
 
+/-- The least framework has no arguments. -/
 @[simp] theorem bot_args : (⊥ : AF U).args = ∅ := rfl
 
+/-- The least framework has no attacks. -/
 @[simp] theorem bot_att : (⊥ : AF U).att = ∅ := rfl
 
+/-- The restriction of `F` to `S` is contained in `F`. -/
 theorem restrict_le (S : Set U) : F ↓ S ≤ F := ⟨inter_subset_left, inter_subset_left⟩
-
-theorem reduct_le (S : Set U) : F ^ S ≤ F := restrict_le _
 
 end AF

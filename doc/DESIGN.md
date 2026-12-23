@@ -30,7 +30,8 @@ KrowlibTest/                   examples and sanity checks, same tree as Krowlib/
   second formalism needs them, not before.
 - Every file under `Krowlib/` is imported in `Krowlib.lean`.
 - **Examples and sanity checks** go into the separate library `KrowlibTest/` (as in Mathlib's
-  `MathlibTest`), in the same folder tree, e.g. `KrowlibTest/FormalArgumentation/AF/Grounded.lean`.
+  `MathlibTest`), in the same folder tree, e.g.
+  `KrowlibTest/FormalArgumentation/AF/Semantics/Grounded.lean`.
   They are built by `lake test`, not by `lake build`, so projects that depend on krowlib do not
   build them. A concrete instance that a library theorem needs (e.g. a counterexample in a
   principle result) belongs in `Krowlib/`.
@@ -43,9 +44,9 @@ The library follows Mathlib's conventions, so its style stays compatible with Ma
 | --- | --- |
 | Namespaces | By formalism: `AF`, `AF.Semantics`, `AF.Labelling`. The library and area names appear only in import paths (`import Krowlib.FormalArgumentation.AF.Semantics.Grounded`). Top-level namespaces are the established short name of a formalism (`AF`, `SETAF`, `ADF`); generic words such as `Semantics` or `Model` are never top-level |
 | Notation | Scoped to the formalism's namespace (`scoped notation` inside `namespace AF`), so notations of different formalisms cannot clash |
-| Naming | Types and propositions UpperCamelCase (`AF`, `IsAdmissible`); theorems snake_case describing their statement (`admissible_insert_of_defends`). Definitions follow the standard literature of the formalism, so they can be checked against it line by line |
+| Naming | Types and propositions UpperCamelCase (`AF`, `IsAdmissible`); theorems snake_case describing their statement (`admissible_insert_of_defends`). |
 | Variable and hypothesis names | Mathlib style, `h` plus the content (`hS : S ⊆ F.args`, `haS : a ∈ S`); letters follow the literature of the formalism and are fixed in the `## Conventions` of its `Basic.lean` |
-| Docstrings | Every declaration has a docstring (see "Documenting code"); every definition and main theorem cites its source ("Dung (1995), Lemma 10"); deviations from the source are stated in the docstring |
+| Docstrings | Every declaration has a docstring (see "Documenting code"); for sources and deviations see *Following the literature* |
 
 ### File structure
 
@@ -67,7 +68,7 @@ without running Lean. This applies to `Krowlib/` and `KrowlibTest/` alike.
 
 | What | Required documentation |
 | --- | --- |
-| Declarations | Every `def`, `abbrev`, `structure`, `inductive`, `class`, `instance`, `theorem`, `lemma`, `example` and `notation` has a docstring `/-- … -/`, including `@[simp]` lemmas and helper declarations. Constructors and structure fields have their own docstrings |
+| Declarations | Every `def`, `abbrev`, `structure`, `inductive`, `class`, `instance`, `theorem`, `lemma`, `example` and `notation` has a docstring `/-- … -/`, including `@[simp]` lemmas and helper declarations. Constructors and structure fields have their own docstrings, except constructors that only name the elements of an example, such as its arguments (`inductive Arg \| a \| b \| c`) |
 | Definitions by cases | Each pattern-matching case that is not a literal transcription of the docstring gets a `--` comment |
 | Tactic proofs | Every tactic step, or short block of tactic lines that do one thing, is preceded by a `--` comment saying what it achieves mathematically ("Unfold the range and split into the two cases"), not which tactic runs. Every case of `induction`, `cases`, `rcases` and `·` bullets starts with a comment naming the case and the argument |
 | Term proofs | A term-mode proof is preceded by a comment giving the argument, e.g. `-- Holds by definition of `Satisfies`.` for `Iff.rfl` and `rfl` |
@@ -75,6 +76,20 @@ without running Lean. This applies to `Krowlib/` and `KrowlibTest/` alike.
 
 Comments explain the mathematics and use the notation of the docstrings; they do not restate the
 code token by token. `Krowlib/FormalArgumentation/AF/Basic.lean` (`range_mono`) is an example.
+
+## Following the literature
+
+- **Stay faithful to the source:** definitions and theorem statements taken from a paper say
+  exactly what the paper says, so that they can be checked against it side by side.
+- **Cite the exact element:** the docstring of every definition, theorem, etc. taken from a paper
+  names the numbered element it comes from (including tables and figures), e.g. "Dung (1995),
+  Lemma 10", or "Theorem 25(2)" for a single part. A helper lemma says what it is used for instead.
+- **Note every deviation:** if the formalization differs from the paper in any way, e.g. a dropped
+  assumption, a more general statement or an equivalent definition, the docstring says so in a
+  paragraph starting with "Deviation:", explaining what differs and why.
+- **Follow the paper's proof:** where the paper gives a proof, use its argument, so that the
+  formalization can be read alongside the paper. Only use a different proof if the paper's proof has
+  a gap, and say so in the docstring.
 
 ## Writing definitions
 
@@ -86,6 +101,11 @@ code token by token. `Krowlib/FormalArgumentation/AF/Basic.lean` (`range_mono`) 
   (restriction, reduct, expansion, union) return a structure of the same type, without subtypes.
 - **Computation:** `Prop`-valued definitions are primary. Concrete finite instances get decidable
   versions with bridging lemmas, so examples and counterexamples can be checked with `decide`.
+- **No `native_decide`:** it adds the result of compiled code as an axiom instead of having the
+  kernel check it. Use `decide` or `decide +kernel`; for exploration, use `#eval`.
+- **Negative results:** "`σ` does not satisfy `P`" is a theorem `<σ>_not_<P>` next to the positive
+  results, stated for a concrete finite universe `Fin n`. Its proof names the counterexample and
+  checks it with `decide`.
 - **Edge cases:** one documented convention per notion (e.g. skeptical acceptance when no
   extension exists); other variants as lemmas.
 - **Shared abstractions** across formalisms (a general notion of semantics, credulous and

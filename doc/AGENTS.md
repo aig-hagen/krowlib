@@ -28,9 +28,17 @@ This file says how to work on it; `doc/DESIGN.md` says what the code looks like.
 
 ## Working practices
 
+- **Refactoring is welcome:** krowlib is in early development, so names, proofs and file structure
+  may change when there is a good reason. Changes to definitions and to the statements of main
+  theorems are discussed first. Keep a refactor separate from new results, and update all affected
+  files, tests and docs with it.
 - **Guard the trusted part:** definitions and theorem statements are what humans have to trust;
   keep them short and readable. Add sanity theorems on small concrete examples for new
   definitions, and show that a theorem's hypotheses are satisfiable, so it is not vacuous.
+- **Keep helpers few:** a new definition gets one basic lemma for each of its parts (e.g. the
+  arguments and the attacks of a constructed framework). Add any other helper lemma only when a
+  proof needs it, not because it may be useful later or a paper mentions it in passing. State it no
+  more generally than needed, and give it a docstring saying what it is for.
 - **Sorry-driven development:** state the main theorem and its lemmas with `sorry`, prove the top
   level first, then fill in; `#print axioms` shows what is still assumed.
 - **Unproven dependencies:** make them explicit hypotheses of the theorem rather than axioms.

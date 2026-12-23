@@ -1,0 +1,180 @@
+/-
+Copyright (c) 2026 The krowlib Authors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Lars Bengel
+-/
+module
+
+public import Krowlib.FormalArgumentation.AF.Decidable
+public import Krowlib.FormalArgumentation.AF.Semantics.Relations
+
+/-!
+# The reinstatement and CF-reinstatement principles
+
+Reinstatement is the counterpart of defence: an extension contains every argument it defends.
+
+## Main definitions
+
+* `AF.Semantics.Reinstatement σ`: every extension contains the arguments it defends.
+  van der Torre, Vesic (2018), Principle 8.
+* `AF.Semantics.CFReinstatement σ`: every extension contains the arguments that it defends and is
+  not in conflict with. van der Torre, Vesic (2018), Principle 10.
+
+## Main results
+
+* `AF.Semantics.Reinstatement.cfReinstatement`: reinstatement implies CF-reinstatement.
+  van der Torre, Vesic (2018), Observation 5.
+* `AF.Semantics.Reinstatement.of_le`: reinstatement carries over to every semantics with fewer
+  extensions.
+* Complete, grounded, preferred, stable, semi-stable, ideal and eager semantics satisfy
+  reinstatement, hence also CF-reinstatement. Baroni, Giacomin (2007), Table 1; for ideal
+  semantics Proposition 48; for eager semantics van der Torre, Vesic (2018), Table 1.
+* Naive and stage semantics satisfy CF-reinstatement, but not reinstatement. So CF-reinstatement
+  does not imply reinstatement. van der Torre, Vesic (2018), Table 1.
+* `AF.Semantics.admissible_not_cfReinstatement`, `AF.Semantics.admissible_not_reinstatement`:
+  admissible semantics satisfies neither principle.
+* `AF.Semantics.stronglyAdmissible_not_cfReinstatement`,
+  `AF.Semantics.stronglyAdmissible_not_reinstatement`: neither does strongly admissible semantics.
+
+## References
+
+* P. Baroni, M. Giacomin, *On principle-based evaluation of extension-based argumentation
+  semantics*, Artificial Intelligence 171 (2007).
+* L. van der Torre, S. Vesic, *The principle-based approach to abstract argumentation semantics*,
+  in: Handbook of Formal Argumentation, College Publications (2018).
+-/
+
+@[expose] public section
+
+open Set
+
+namespace AF.Semantics
+
+variable {U : Type*} (σ : Semantics U)
+
+/-! ### Definitions -/
+
+/-- `σ` satisfies the reinstatement principle: every extension contains each argument it defends.
+van der Torre, Vesic (2018), Principle 8; Baroni, Giacomin (2007), Definition 15. -/
+def Reinstatement : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ F.args, F.Defends E a → a ∈ E
+
+/-- `σ` satisfies the CF-reinstatement principle: every extension `E` contains each argument `a`
+that it defends and for which `E ∪ {a}` is conflict-free.
+van der Torre, Vesic (2018), Principle 10; Baroni, Giacomin (2007), Definition 17. -/
+def CFReinstatement : Prop :=
+  ∀ F, ∀ E ∈ σ F, ∀ a ∈ F.args, F.Defends E a ∧ F.IsConflictFree (E ∪ {a}) → a ∈ E
+
+variable {σ}
+
+/-! ### Relations between the principles -/
+
+/-- Reinstatement implies CF-reinstatement. van der Torre, Vesic (2018), Observation 5. -/
+theorem Reinstatement.cfReinstatement (h : σ.Reinstatement) : σ.CFReinstatement :=
+  fun F E hE a ha ⟨hdef, _⟩ ↦ h F E hE a ha hdef
+
+/-! ### Semantics satisfying reinstatement -/
+
+/-- If every `σ`-extension is a `τ`-extension and `τ` satisfies reinstatement, then so does `σ`. -/
+theorem Reinstatement.of_le {τ : Semantics U} (hτ : τ.Reinstatement) (h : σ ≤ τ) :
+    σ.Reinstatement :=
+  fun F E hE ↦ hτ F E (h F hE)
+
+/-- Complete semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
+theorem complete_reinstatement : (complete : Semantics U).Reinstatement :=
+  -- Complete extensions contain every argument they defend by definition.
+  fun _ _ hco ↦ hco.mem_of_defends
+
+/-- Grounded semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
+theorem grounded_reinstatement : (grounded : Semantics U).Reinstatement :=
+  complete_reinstatement.of_le grounded_le_complete
+
+/-- Preferred semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
+theorem preferred_reinstatement : (preferred : Semantics U).Reinstatement :=
+  complete_reinstatement.of_le preferred_le_complete
+
+/-- Semi-stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
+theorem semiStable_reinstatement : (semiStable : Semantics U).Reinstatement :=
+  preferred_reinstatement.of_le semiStable_le_preferred
+
+/-- Stable semantics satisfies reinstatement. Baroni, Giacomin (2007), Table 1. -/
+theorem stable_reinstatement : (stable : Semantics U).Reinstatement :=
+  semiStable_reinstatement.of_le stable_le_semiStable
+
+/-- Ideal semantics satisfies reinstatement. Baroni, Giacomin (2007), Proposition 48. -/
+theorem ideal_reinstatement : (ideal : Semantics U).Reinstatement :=
+  complete_reinstatement.of_le ideal_le_complete
+
+/-- Eager semantics satisfies reinstatement. van der Torre, Vesic (2018), Table 1. -/
+theorem eager_reinstatement : (eager : Semantics U).Reinstatement :=
+  complete_reinstatement.of_le eager_le_complete
+
+/-! ### Admissible and strongly admissible semantics -/
+
+/-- Admissible semantics does not satisfy CF-reinstatement: for a single unattacked argument `0`,
+the admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
+theorem admissible_not_cfReinstatement :
+    ¬(admissible : Semantics (Fin 1)).CFReinstatement := by
+  intro h
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
+  have hadm : F.IsAdmissible ∅ := by decide
+  have hdef : F.Defends ∅ 0 := by decide
+  have hcf : F.IsConflictFree (∅ ∪ {0}) := by decide
+  -- CF-reinstatement yields the contradiction `0 ∈ ∅`.
+  exact h _ ∅ hadm 0 (by decide) ⟨hdef, hcf⟩
+
+/-- Admissible semantics does not satisfy reinstatement, since it does not satisfy
+CF-reinstatement. -/
+theorem admissible_not_reinstatement : ¬(admissible : Semantics (Fin 1)).Reinstatement :=
+  fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
+
+/-- Strongly admissible semantics does not satisfy CF-reinstatement: for a single unattacked
+argument `0`, the strongly admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
+theorem stronglyAdmissible_not_cfReinstatement :
+    ¬(stronglyAdmissible : Semantics (Fin 1)).CFReinstatement := by
+  intro h
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
+  have hsa : F.IsStronglyAdmissible ∅ := by decide
+  have hdef : F.Defends ∅ 0 := by decide
+  have hcf : F.IsConflictFree (∅ ∪ {0}) := by decide
+  -- CF-reinstatement yields the contradiction `0 ∈ ∅`.
+  exact h _ ∅ hsa 0 (by decide) ⟨hdef, hcf⟩
+
+/-- Strongly admissible semantics does not satisfy reinstatement, since it does not satisfy
+CF-reinstatement. -/
+theorem stronglyAdmissible_not_reinstatement :
+    ¬(stronglyAdmissible : Semantics (Fin 1)).Reinstatement :=
+  fun h ↦ stronglyAdmissible_not_cfReinstatement h.cfReinstatement
+
+/-! ### Naive and stage semantics -/
+
+/-- Naive semantics satisfies CF-reinstatement. van der Torre, Vesic (2018), Table 1. -/
+theorem naive_cfReinstatement : (naive : Semantics U).CFReinstatement :=
+  -- `E ∪ {a}` is conflict-free and contains `E`, so it is contained in `E` by maximality.
+  fun _ _ hna _ _ ⟨_, hcf⟩ ↦ hna.le_of_ge hcf subset_union_left (Or.inr rfl)
+
+/-- Stage semantics satisfies CF-reinstatement, since stage extensions are naive.
+van der Torre, Vesic (2018), Table 1. -/
+theorem stage_cfReinstatement : (stage : Semantics U).CFReinstatement :=
+  fun F E hstg ↦ naive_cfReinstatement F E hstg.isNaive
+
+/-- Stage semantics does not satisfy reinstatement: in the cycle `0 → 1 → 2 → 0`, `{0}` is a stage
+extension and defends `2` against `1`, but does not contain `2`.
+van der Torre, Vesic (2018), Table 1 and Figure 1. -/
+theorem stage_not_reinstatement : ¬(stage : Semantics (Fin 3)).Reinstatement := by
+  intro h
+  -- The cycle `0 → 1 → 2 → 0`.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  have hstg : F.IsStage {0} := by decide
+  have hdef : F.Defends {0} 2 := by decide
+  -- Reinstatement yields the contradiction `2 ∈ {0}`.
+  have hmem : (2 : Fin 3) ∈ ({0} : Set (Fin 3)) := h _ {0} hstg 2 (by decide) hdef
+  simp at hmem
+
+/-- Naive semantics does not satisfy reinstatement: otherwise stage semantics would satisfy it too,
+since stage extensions are naive. van der Torre, Vesic (2018), Table 1. -/
+theorem naive_not_reinstatement : ¬(naive : Semantics (Fin 3)).Reinstatement :=
+  fun h ↦ stage_not_reinstatement (h.of_le stage_le_naive)
+
+end AF.Semantics

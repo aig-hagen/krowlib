@@ -27,11 +27,13 @@ and belongs to every `σ`-extension of `F`.
 * `AF.skeptical_eq_args_inter_sInter`: `F.skeptical σ = F.args ∩ ⋂₀ (σ F)`.
 * `AF.SkepticallyAccepted.credulouslyAccepted`: if `σ F` is nonempty, skeptical acceptance implies
   credulous acceptance.
-* `AF.CredulouslyAccepted.mono`, `AF.SkepticallyAccepted.anti`: monotonicity / antitonicity in `σ`.
+* `AF.CredulouslyAccepted.mono`: more extensions mean more credulously accepted arguments.
 * `AF.credulouslyAccepted_preferred_iff_admissible`: credulous preferred acceptance coincides with
   credulous admissible acceptance.
 * `AF.skepticallyAccepted_complete_iff_mem_grounded`: skeptical complete acceptance coincides with
   membership in the grounded extension.
+* `AF.skepticallyAccepted_semiStable_of_mem_grounded`: members of the grounded extension are
+  skeptically accepted under semi-stable semantics. Caminada (2006), Theorem 5(1).
 
 ## Implementation notes
 
@@ -39,6 +41,7 @@ If `σ F` is empty, every argument of `F` is skeptically accepted.
 
 ## References
 
+* M. Caminada, *Semi-stable semantics*, COMMA 2006.
 * W. Dvořák, P. E. Dunne, *Computational problems in formal argumentation and their
   complexity*, in: Handbook of Formal Argumentation, College Publications (2018).
 * P. M. Dung, *On the acceptability of arguments and its fundamental role in nonmonotonic
@@ -80,8 +83,10 @@ variable {F}
 
 /-! ### Basic characterizations -/
 
+/-- `a` is in the set of credulously accepted arguments iff it is credulously accepted. -/
 @[simp] theorem mem_credulous : a ∈ F.credulous σ ↔ F.CredulouslyAccepted σ a := Iff.rfl
 
+/-- `a` is in the set of skeptically accepted arguments iff it is skeptically accepted. -/
 @[simp] theorem mem_skeptical : a ∈ F.skeptical σ ↔ F.SkepticallyAccepted σ a := Iff.rfl
 
 /-- Credulous acceptance is the union of all extensions. -/
@@ -111,13 +116,6 @@ theorem CredulouslyAccepted.mono
   obtain ⟨E, hE, haE⟩ := h
   exact ⟨E, hστ hE, haE⟩
 
-/-- Skeptical acceptance is antitone in the semantics: fewer extensions mean more skeptically
-accepted arguments. -/
-theorem SkepticallyAccepted.anti
-    (h : F.SkepticallyAccepted τ a) (hστ : σ F ⊆ τ F) :
-    F.SkepticallyAccepted σ a :=
-  ⟨h.1, fun E hE ↦ h.2 E (hστ hE)⟩
-
 /-! ### Concrete semantics -/
 
 /-- Credulous acceptance under preferred semantics coincides with credulous acceptance under
@@ -141,5 +139,14 @@ theorem skepticallyAccepted_complete_iff_mem_grounded {E : Set U} (hgr : F.IsGro
   · intro haE
     exact ⟨hgr.isComplete.isAdmissible.isConflictFree.subset_args haE,
       fun E' hE' ↦ hgr.subset_of_isComplete hE' haE⟩
+
+/-- If `a` is in the grounded extension, then `a` is in every semi-stable extension.
+Caminada (2006), Theorem 5(1). -/
+theorem skepticallyAccepted_semiStable_of_mem_grounded {E : Set U} (hgr : F.IsGrounded E)
+    (haE : a ∈ E) : F.SkepticallyAccepted Semantics.semiStable a := by
+  -- `a` is in every complete extension, since the grounded extension is a subset of each of them.
+  have hco := (skepticallyAccepted_complete_iff_mem_grounded hgr).2 haE
+  -- Each semi-stable extension is a complete extension.
+  exact ⟨hco.1, fun E' hss ↦ hco.2 E' hss.isComplete⟩
 
 end AF
