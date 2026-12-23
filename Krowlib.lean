@@ -70,3 +70,4 @@ public import Krowlib.DescriptionLogic.ALC.Types
 public import Krowlib.DescriptionLogic.ALC.FiniteModel
 public import Krowlib.DescriptionLogic.ALC.Decidability
 public import Krowlib.Logic.FirstOrder.FromALC
+public import Krowlib.InconsistencyManagement.Conflicts

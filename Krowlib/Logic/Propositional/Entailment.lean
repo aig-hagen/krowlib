@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 The krowlib Authors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Kai Sauerwald
+Authors: Kai Sauerwald, Matthias Thimm
 -/
 module
 
@@ -27,8 +27,8 @@ satisfiability, entailment, validity and logical equivalence. Enderton (2001), S
 * `PL.entails_mono`, `PL.entails_trans`: monotonicity and cut.
 * `PL.entails_insert_iff`: the semantic deduction theorem.
 * `PL.entails_iff_not_satisfiable`: entailment reduces to unsatisfiability.
-* Decidability of validity, satisfiability and equivalence of single formulas over a finite type
-  of atoms, by truth tables.
+* Decidability of validity, satisfiability and equivalence of single formulas, and of satisfiability
+  of finite sets of formulas, over a finite type of atoms, by truth tables.
 
 ## Implementation notes
 
@@ -265,5 +265,23 @@ instance [Fintype U] [DecidableEq U] (φ : Formula U) : Decidable (Satisfiable {
   decidable_of_iff' _ satisfiable_singleton_iff_exists_eval
 
 end Formula
+
+/-- A finite set of formulas is satisfiable iff some Boolean valuation makes all its members true.
+Used for the decidability of satisfiability. -/
+theorem satisfiable_coe_iff_exists_eval {K : Finset (Formula U)} :
+    Satisfiable (K : Set (Formula U)) ↔ ∃ v : U → Bool, ∀ φ ∈ K, φ.eval v = true := by
+  -- Membership in an arbitrary interpretation is decidable classically.
+  classical
+  -- (→) Use the characteristic function of a model.
+  -- (←) Use the set of atoms that the valuation makes true.
+  exact ⟨fun ⟨_, hI⟩ ↦ ⟨_, fun φ hφ ↦ satisfies_iff_eval.1 (hI φ hφ)⟩,
+    fun ⟨v, hv⟩ ↦ ⟨{p | v p = true}, fun φ hφ ↦ (eval_eq_true_iff v).1 (hv φ hφ)⟩⟩
+
+/-- Satisfiability of a finite set of formulas is decidable for finitely many atoms, by the truth
+table. -/
+instance [Fintype U] [DecidableEq U] (K : Finset (Formula U)) :
+    Decidable (Satisfiable (K : Set (Formula U))) :=
+  -- There are finitely many valuations `U → Bool`, and each evaluation is computable.
+  decidable_of_iff' _ satisfiable_coe_iff_exists_eval
 
 end PL
