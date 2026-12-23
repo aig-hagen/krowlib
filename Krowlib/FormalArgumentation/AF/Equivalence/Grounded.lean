@@ -232,10 +232,9 @@ theorem exists_mem_isGrounded_sup_iff_attacks_self {A : Set U} (hc : c ∉ A) (h
       (a ∈ E ↔ ¬K.Attacks a a) := by
   -- In `H`, `c` attacks all arguments of `A` except `a`.
   let B : Set U := A \ {a}
-  let H : AF U := ⟨B ∪ {c}, {p | p.1 = c ∧ p.2 ∈ B}, by
-    rintro ⟨x, y⟩ ⟨rfl, hy⟩
-    exact ⟨Or.inr rfl, Or.inl hy⟩⟩
-  have hH (x y : U) : H.Attacks x y ↔ x = c ∧ y ∈ B := Iff.rfl
+  let H : AF U := AF(B ∪ {c}, {(c, x) | x ∈ B})
+  -- The attacks of `H`, written as a condition.
+  have hH (x y : U) : H.Attacks x y ↔ x = c ∧ y ∈ B := by simp [H]; grind
   refine ⟨H, fun K hK E hE ↦ ⟨fun haE haa ↦ ?_, fun haa ↦ ?_⟩⟩
   · -- "⇒": `E` is conflict-free.
     exact hE.isComplete.isAdmissible.isConflictFree.not_attacks a haE a haE (Or.inl haa)
@@ -268,16 +267,11 @@ theorem exists_mem_isGrounded_sup_iff_attacks {A : Set U} (hc : c ∉ A) (ha : a
     by_cases hxb : x = b
     · exact Or.inr (Or.inl hxb)
     exact Or.inr (Or.inr ⟨hx, by simp [hxa, hxb]⟩)
-  let H : AF U := ⟨A ∪ {c}, {p | p = (a, a) ∨ p = (b, a) ∨ (p.1 = c ∧ p.2 ∈ B)}, by
-    rintro ⟨x, y⟩ (hp | hp | ⟨rfl, hy⟩)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
-      exact ⟨Or.inl ha, Or.inl ha⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
-      exact ⟨Or.inl hb, Or.inl ha⟩
-    · exact ⟨Or.inr rfl, Or.inl hy.1⟩⟩
+  let H : AF U := AF(A ∪ {c}, {(a, a), (b, a)} ∪ {(c, x) | x ∈ B})
+  -- The attacks of `H`, written as a condition.
   have hH (x y : U) :
       H.Attacks x y ↔ (x = a ∧ y = a) ∨ (x = b ∧ y = a) ∨ (x = c ∧ y ∈ B) := by
-    simp [H, attacks_iff]
+    simp [H]; grind
   refine ⟨H, fun K hK hbb E hE ↦ ?_⟩
   -- `c` is not attacked, so it is in `E`.
   have hcE : c ∈ E := hE.isComplete.mem_of_defends c (Or.inr (Or.inr rfl)) fun y hy ↦ by
@@ -334,13 +328,10 @@ theorem exists_mem_isGrounded_sup_iff_attacks_of_attacks_self {A : Set U} (hc : 
     by_cases hxb : x = b
     · exact Or.inr (Or.inl hxb)
     exact Or.inr (Or.inr ⟨hx, by simp [hxa, hxb]⟩)
-  let H : AF U := ⟨A ∪ {c, e}, {p | p = (b, e) ∨ (p.1 = c ∧ p.2 ∈ B)}, by
-    rintro ⟨x, y⟩ (hp | ⟨rfl, hy⟩)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
-      exact ⟨Or.inl hb, Or.inr (Or.inr rfl)⟩
-    · exact ⟨Or.inr (Or.inl rfl), Or.inl hy.1⟩⟩
+  let H : AF U := AF(A ∪ {c, e}, {(b, e)} ∪ {(c, x) | x ∈ B})
+  -- The attacks of `H`, written as a condition.
   have hH (x y : U) : H.Attacks x y ↔ (x = b ∧ y = e) ∨ (x = c ∧ y ∈ B) := by
-    simp [H, attacks_iff]
+    simp [H]; grind
   refine ⟨H, fun K hK hbb haa E hE ↦ ?_⟩
   -- `c` is not attacked, so it is in `E`.
   have hcE : c ∈ E := hE.isComplete.mem_of_defends c (Or.inr (Or.inr (Or.inl rfl))) fun y hy ↦ by

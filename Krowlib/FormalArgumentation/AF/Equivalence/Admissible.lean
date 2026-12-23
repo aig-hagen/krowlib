@@ -376,26 +376,30 @@ theorem exists_isAdmissible_singleton_sup_iff_attacks {A : Set U} (ha : a ∈ A)
         ((K ⊔ H).IsAdmissible {a} ↔ ¬K.Attacks a a ∧ K.Attacks a b) := by
   -- In `H`, all arguments except `a` attack themselves, `b` attacks `a`, and `a` attacks every
   -- argument except `a` and `b`.
-  let H : AF U := ⟨A, {(x, y) : U × U | (x ∈ A ∧ y ∈ A) ∧
-    ((x = y ∧ x ≠ a) ∨ (x = b ∧ y = a) ∨ (x = a ∧ y ≠ a ∧ y ≠ b))}, fun _ h ↦ h.1⟩
+  let H : AF U := AF(A, {(x, x) | x ∈ A \ {a}} ∪ {(b, a)} ∪ {(a, x) | x ∈ A \ {a, b}})
+  -- The attacks of `H`, written as a condition.
+  have hH (x y : U) : H.Attacks x y ↔ (x ∈ A ∧ y ∈ A) ∧
+      ((x = y ∧ x ≠ a) ∨ (x = b ∧ y = a) ∨ (x = a ∧ y ≠ a ∧ y ≠ b)) := by
+    simp [H]; grind
   refine ⟨H, fun K hK ↦ ⟨?_, ?_, ?_⟩⟩
   · -- Every argument `c ≠ a` attacks itself in `H`.
     intro c hc hca
     have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ h) id
-    exact Or.inr ⟨⟨hcA, hcA⟩, Or.inl ⟨rfl, hca⟩⟩
+    exact Or.inr ((hH c c).2 ⟨⟨hcA, hcA⟩, Or.inl ⟨rfl, hca⟩⟩)
   · -- "⇒": let `{a}` be admissible. Then `a` does not attack itself.
     intro hadm
     refine ⟨fun haa ↦ hadm.isConflictFree.not_attacks a rfl a rfl (Or.inl haa), ?_⟩
     -- `b` attacks `a` in `H`, so `a` attacks `b`, and this attack is not one of `H`.
-    have hba : (K ⊔ H).Attacks b a := Or.inr ⟨⟨hb, ha⟩, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
-    obtain ⟨x, rfl, h | ⟨-, h⟩⟩ := hadm.defends a rfl b hba
+    have hba : (K ⊔ H).Attacks b a :=
+      Or.inr ((hH b a).2 ⟨⟨hb, ha⟩, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩)
+    obtain ⟨x, rfl, h | h⟩ := hadm.defends a rfl b hba
     · exact h
     · grind
   · -- "⇐": let `a` attack `b`, but not itself.
     rintro ⟨haa, hKab⟩
     -- `H` does not contain the attack `(a, a)` either.
     have hnot : ¬(K ⊔ H).Attacks a a := by
-      rintro (h | ⟨-, h⟩)
+      rintro (h | h)
       · exact haa h
       · grind
     refine ⟨⟨singleton_subset_iff.2 (Or.inr ha), ?_⟩, ?_⟩
@@ -404,11 +408,11 @@ theorem exists_isAdmissible_singleton_sup_iff_attacks {A : Set U} (ha : a ∈ A)
     · -- `a` attacks every attacker `c`: `b` in `K`, and every other argument in `H`.
       intro x hx c hc
       rw [mem_singleton_iff.1 hx] at hc
-      have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ (K.att_subset h).1) (fun h ↦ h.1.1)
+      have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ (K.att_subset h).1) (fun h ↦ ((hH c a).1 h).1.1)
       by_cases hcb : c = b
       · exact ⟨a, rfl, Or.inl (hcb ▸ hKab)⟩
       · have hca : c ≠ a := fun h ↦ hnot (h ▸ hc)
-        exact ⟨a, rfl, Or.inr ⟨⟨ha, hcA⟩, Or.inr (Or.inr ⟨rfl, hca, hcb⟩)⟩⟩
+        exact ⟨a, rfl, Or.inr ((hH a c).2 ⟨⟨ha, hcA⟩, Or.inr (Or.inr ⟨rfl, hca, hcb⟩)⟩)⟩
 
 /-- For arguments `a` and `b` there is a framework `H` that reveals whether `b` defends itself
 against `a`: for every framework `K` with the arguments `A`, all arguments of `K ⊔ H` except `b`
@@ -426,25 +430,28 @@ theorem exists_isAdmissible_singleton_sup_iff_counterattacks (a : U) {A : Set U}
         ((K ⊔ H).IsAdmissible {b} ↔ ¬K.Attacks b b ∧ (K.Attacks a b → K.Attacks b a)) := by
   -- In `H`, all arguments except `b` attack themselves, and `b` attacks every argument except `a`
   -- and `b`.
-  let H : AF U := ⟨A, {(x, y) : U × U | (x ∈ A ∧ y ∈ A) ∧
-    ((x = y ∧ x ≠ b) ∨ (x = b ∧ y ≠ b ∧ y ≠ a))}, fun _ h ↦ h.1⟩
+  let H : AF U := AF(A, {(x, x) | x ∈ A \ {b}} ∪ {(b, x) | x ∈ A \ {a, b}})
+  -- The attacks of `H`, written as a condition.
+  have hH (x y : U) : H.Attacks x y ↔ (x ∈ A ∧ y ∈ A) ∧
+      ((x = y ∧ x ≠ b) ∨ (x = b ∧ y ≠ b ∧ y ≠ a)) := by
+    simp [H]; grind
   refine ⟨H, fun K hK ↦ ⟨?_, ?_, ?_⟩⟩
   · -- Every argument `c ≠ b` attacks itself in `H`.
     intro c hc hcb
     have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ h) id
-    exact Or.inr ⟨⟨hcA, hcA⟩, Or.inl ⟨rfl, hcb⟩⟩
+    exact Or.inr ((hH c c).2 ⟨⟨hcA, hcA⟩, Or.inl ⟨rfl, hcb⟩⟩)
   · -- "⇒": let `{b}` be admissible. Then `b` does not attack itself.
     intro hadm
     refine ⟨fun hbb ↦ hadm.isConflictFree.not_attacks b rfl b rfl (Or.inl hbb), fun hKab ↦ ?_⟩
     -- If `a` attacks `b`, then `b` attacks `a`, and this attack is not one of `H`.
-    obtain ⟨x, rfl, h | ⟨-, h⟩⟩ := hadm.defends b rfl a (Or.inl hKab)
+    obtain ⟨x, rfl, h | h⟩ := hadm.defends b rfl a (Or.inl hKab)
     · exact h
     · grind
   · -- "⇐": let `b` not attack itself, and attack `a` if `a` attacks `b`.
     rintro ⟨hbb, hcounter⟩
     -- `H` does not contain the attack `(b, b)` either.
     have hnot : ¬(K ⊔ H).Attacks b b := by
-      rintro (h | ⟨-, h⟩)
+      rintro (h | h)
       · exact hbb h
       · grind
     refine ⟨⟨singleton_subset_iff.2 (Or.inr hb), ?_⟩, ?_⟩
@@ -453,14 +460,14 @@ theorem exists_isAdmissible_singleton_sup_iff_counterattacks (a : U) {A : Set U}
     · -- `b` attacks every attacker `c`: `a` in `K`, and every other argument in `H`.
       intro x hx c hc
       rw [mem_singleton_iff.1 hx] at hc
-      have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ (K.att_subset h).1) (fun h ↦ h.1.1)
+      have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ (K.att_subset h).1) (fun h ↦ ((hH c b).1 h).1.1)
       have hcb : c ≠ b := fun h ↦ hnot (h ▸ hc)
       by_cases hca : c = a
       · rw [hca] at hc hcb ⊢
         -- The attack `(a, b)` is not one of `H`, so it is one of `K`.
-        have hKab : K.Attacks a b := hc.resolve_right fun ⟨_, h⟩ ↦ by grind
+        have hKab : K.Attacks a b := hc.resolve_right fun h ↦ by grind
         exact ⟨b, rfl, Or.inl (hcounter hKab)⟩
-      · exact ⟨b, rfl, Or.inr ⟨⟨hb, hcA⟩, Or.inr ⟨rfl, hcb, hca⟩⟩⟩
+      · exact ⟨b, rfl, Or.inr ((hH b c).2 ⟨⟨hb, hcA⟩, Or.inr ⟨rfl, hcb, hca⟩⟩)⟩
 
 /-- Let `σ` be a semantics that follows a unique preferred extension. Frameworks that are strongly
 equivalent under `σ` have the same a-kernel. Oikarinen, Woltran (2011), Theorem 2, "(c) ⇒ (a)" to

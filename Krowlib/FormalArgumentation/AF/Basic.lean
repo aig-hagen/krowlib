@@ -5,6 +5,7 @@ Authors: Lars Bengel, Jonas Klein
 -/
 module
 
+public import Mathlib.Data.Set.Insert
 public import Mathlib.Data.Set.Prod
 public import Mathlib.Order.BoundedOrder.Basic
 
@@ -18,6 +19,8 @@ attack relation `R ⊆ A × A` (Dung 1995).
 
 * `AF U`: an argumentation framework with arguments `args : Set U` and attacks
   `att : Set (U × U)`, where `att ⊆ args ×ˢ args`.
+* Scoped notation `AF(A, R)`: the framework with arguments `A` and attacks `R`, as `F = (A, R)` in
+  papers.
 * `AF.Attacks F a b`: `a` attacks `b` in `F`.
 * `AF.attacked F S` (`S⁺_F`): the arguments attacked by `S`; "S attacks a" is `a ∈ S⁺_F`.
 * `AF.attackers F S` (`S⁻_F`): the arguments attacking `S`; "a attacks S" is `a ∈ S⁻_F`.
@@ -42,6 +45,9 @@ attack relation `R ⊆ A × A` (Dung 1995).
   expansions are again `AF U` and all extensions live in one `Set U`.
 * Attacks are a set `att : Set (U × U)`, so changes to AFs are set operations; `Attacks` reads
   them as a relation for Mathlib's relation library.
+* `AF(A, R)` proves `R ⊆ A × A` itself. This works if `R` lists its attacks, as in
+  `AF({a, b}, {(a, b)})`, or describes them by simple rules, as in
+  `AF(B ∪ {c}, {(c, x) | x ∈ B})`. Otherwise use the constructor `AF.mk` and give the proof.
 * The order has no top element: an AF on all of `U` with every attack has no argumentative
   meaning.
 * AFs may be infinite. Finite AFs (`F.IsFinite`) over an infinite universe (`[Infinite U]`), the
@@ -73,6 +79,18 @@ namespace AF
 
 variable {U : Type*} (F : AF U) {S T : Set U} {a b : U}
 
+/-! ### Frameworks as pairs `(A, R)` -/
+
+/-- `AF(A, R)`: the framework with arguments `A` and attacks `R`, for example
+`AF({a, b, c}, {(a, b), (b, c)})`. That attacks only hold between arguments is proved
+automatically. -/
+scoped macro "AF(" A:term ", " R:term ")" : term =>
+  -- First treat `R` as a list of attacks, then take an arbitrary attack in `R`.
+  `(AF.mk $A $R (by first
+    | (simp [Set.insert_subset_iff]; done)
+    | (rintro ⟨x, y⟩ h; simp at h ⊢ <;> grind)
+    | fail "AF(A, R): could not prove R ⊆ A × A. Does every attack in R only use arguments in A?"))
+
 /-! ### Attacks -/
 
 /-- `a` attacks `b` in `F`. Dung (1995), Remark 4. -/
@@ -102,6 +120,10 @@ variable {F}
 
 /-- `a` attacks `b` iff the pair `(a, b)` is in the attack relation. -/
 theorem attacks_iff : F.Attacks a b ↔ (a, b) ∈ F.att := Iff.rfl
+
+/-- `a` attacks `b` in `(A, R)` iff the pair `(a, b)` is in `R`. -/
+@[simp] theorem mk_attacks {A : Set U} {R : Set (U × U)} {h : R ⊆ A ×ˢ A} :
+    (AF.mk A R h).Attacks a b ↔ (a, b) ∈ R := Iff.rfl
 
 /-- `a` is attacked by `S` iff some member of `S` attacks `a`. -/
 @[simp] theorem mem_attacked : a ∈ S⁺_F ↔ ∃ b ∈ S, F.Attacks b a := Iff.rfl

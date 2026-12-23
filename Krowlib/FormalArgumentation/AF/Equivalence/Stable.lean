@@ -165,10 +165,11 @@ theorem args_subset_of_stronglyEquivalent_stable
   have hca : c ≠ a := fun hca ↦ hcF (hca ▸ haF)
   -- `H` adds `c` and lets it attack all arguments except `a`; `H'` also contains `a` itself.
   let B : Set U := (F.args ∪ G.args) \ {a}
-  let H : AF U := ⟨insert c B, {(x, b) : U × U | x = c ∧ b ∈ B}, by
-    rintro ⟨x, b⟩ ⟨rfl, hb⟩
-    exact ⟨mem_insert _ _, mem_insert_of_mem _ hb⟩⟩
-  let A : AF U := ⟨{a}, ∅, empty_subset _⟩
+  let H : AF U := AF(insert c B, {(c, x) | x ∈ B})
+  -- The attacks of `H`, written as a condition.
+  have hH (x y : U) : H.Attacks x y ↔ x = c ∧ y ∈ B := by
+    simp [H, and_comm, eq_comm]
+  let A : AF U := AF({a}, ∅)
   -- `a` is an argument of `F`, so adding it to `F ⊔ H` changes nothing.
   have hF : F ⊔ (H ⊔ A) = F ⊔ H := by
     have hA : A ≤ F := ⟨singleton_subset_iff.2 haF, empty_subset _⟩
@@ -179,11 +180,12 @@ theorem args_subset_of_stronglyEquivalent_stable
     · -- `a` and `c` are arguments of `H'`.
       rintro x (rfl | rfl) <;> simp [A, H]
     · -- Neither is attacked: they are not arguments of `G`, and `c` only attacks members of `B`.
-      rintro x - y hy (hxy | ⟨-, hyB⟩ | hxy)
+      rintro x - y hy (hxy | hxy | hxy)
       · rcases hy with rfl | rfl
         · exact haG (G.att_subset hxy).2
         · exact hcG (G.att_subset hxy).2
-      · rcases hy with rfl | rfl
+      · have hyB : y ∈ B := ((hH x y).1 hxy).2
+        rcases hy with rfl | rfl
         · exact hyB.2 rfl
         · exact hyB.1.elim hcF hcG
       · exact hxy
@@ -196,7 +198,7 @@ theorem args_subset_of_stronglyEquivalent_stable
         · exact absurd hxc hxS.2
         · exact hxB
         · exact absurd hxa hxS.1
-      exact ⟨c, by simp, Or.inr (Or.inl ⟨rfl, hxB⟩)⟩
+      exact ⟨c, by simp, Or.inr (Or.inl ((hH c x).2 ⟨rfl, hxB⟩))⟩
   -- By strong equivalence, `{a, c}` is stable in `F ⊔ H' = F ⊔ H`, and hence in `G ⊔ H`.
   have hst' : (G ⊔ H).IsStable {a, c} := by
     have hst₁ : {a, c} ∈ Semantics.stable (F ⊔ (H ⊔ A)) := (h (H ⊔ A)).symm ▸ hst
@@ -220,32 +222,32 @@ theorem exists_isStable_singleton_sup_iff {A : Set U} (ha : a ∈ A) (hb : b ∈
     ∃ H : AF U, H.args = A ∧ (∀ x y, H.Attacks x y → x = a) ∧ ∀ K : AF U, K.args = A →
       ((K ⊔ H).IsStable {a} ↔ ¬K.Attacks a a ∧ (a = b ∨ K.Attacks a b)) := by
   -- In `H`, `a` attacks every argument except `a` and `b`.
-  refine ⟨⟨A, {(x, c) : U × U | x = a ∧ c ∈ A \ {a, b}}, ?_⟩, rfl, fun _ _ h ↦ h.1,
-    fun K hK ↦ ?_⟩
-  · rintro ⟨x, c⟩ ⟨rfl, hc⟩
-    exact ⟨ha, hc.1⟩
+  let H : AF U := AF(A, {(a, x) | x ∈ A \ {a, b}})
+  -- The attacks of `H`, written as a condition.
+  have hH (x y : U) : H.Attacks x y ↔ x = a ∧ y ∈ A \ {a, b} := by simp [H]; grind
+  refine ⟨H, rfl, fun x y h ↦ ((hH x y).1 h).1, fun K hK ↦ ?_⟩
   constructor
   · -- "⇒": let `{a}` be stable.
     intro hst
     refine ⟨fun haa ↦ hst.isConflictFree.not_attacks a rfl a rfl (Or.inl haa), ?_⟩
     -- If `b ≠ a`, then `a` attacks `b`, and this attack is not one of `H`.
     refine or_iff_not_imp_left.2 fun hab ↦ ?_
-    obtain ⟨x, rfl, hxb | ⟨-, hbH⟩⟩ := hst.mem_attacked b (Or.inr hb) (Ne.symm hab)
+    obtain ⟨x, rfl, hxb | hxb⟩ := hst.mem_attacked b (Or.inr hb) (Ne.symm hab)
     · exact hxb
-    · exact absurd (by simp) hbH.2
+    · exact absurd (by simp) ((hH x b).1 hxb).2.2
   · -- "⇐": `{a}` is conflict-free, since `H` does not contain the attack `(a, a)` either.
     rintro ⟨haa, hab⟩
     refine ⟨⟨singleton_subset_iff.2 (Or.inr ha), ?_⟩, ?_⟩
-    · rintro _ rfl _ rfl (h | ⟨-, haH⟩)
+    · rintro _ rfl _ rfl (h | h)
       · exact haa h
-      · exact haH.2 (by simp)
+      · exact ((hH _ _).1 h).2.2 (by simp)
     · -- `a` attacks `b` in `K` and every other argument in `H`.
       intro c hc hca
       have hcA : c ∈ A := hc.elim (fun h ↦ hK ▸ h) id
       by_cases hcb : c = b
       · subst hcb
         exact ⟨a, rfl, Or.inl (hab.resolve_left (Ne.symm hca))⟩
-      · exact ⟨a, rfl, Or.inr ⟨rfl, hcA, by simpa [hcb] using hca⟩⟩
+      · exact ⟨a, rfl, Or.inr ((hH a c).2 ⟨rfl, hcA, by simpa [hcb] using hca⟩)⟩
 
 /-- Two frameworks with the same arguments have the same s-kernel if they agree, for all arguments
 `a` and `b`, on whether `a` does not attack itself, and `a = b` or `a` attacks `b`. This is used for
@@ -347,9 +349,10 @@ theorem stableKernel_eq_iff_stronglyEquivalent_stage (hfresh : ∃ c, c ∉ F.ar
     (args_subset_of_stronglyEquivalent hstage h).antisymm
       (args_subset_of_stronglyEquivalent hstage ((stronglyEquivalent_equivalence _).symm h))
   -- `C` adds the fresh argument `c`, which attacks all arguments of `F` and `G`.
-  let C : AF U := ⟨insert c F.args, {(x, d) : U × U | x = c ∧ d ∈ F.args}, by
-    rintro ⟨x, d⟩ ⟨rfl, hd⟩
-    exact ⟨mem_insert _ _, mem_insert_of_mem _ hd⟩⟩
+  let C : AF U := AF(insert c F.args, {(c, x) | x ∈ F.args})
+  -- The attacks of `C`, written as a condition.
+  have hC (x y : U) : C.Attacks x y ↔ x = c ∧ y ∈ F.args := by
+    simp [C, and_comm, eq_comm]
   -- It remains to compare the attacks of `F` and `G` from `a` to `b`.
   refine stableKernel_eq_of_forall_iff hargs fun a ha b hb ↦ ?_
   have hac : a ≠ c := fun hac ↦ hcF (hac ▸ ha)
@@ -362,13 +365,13 @@ theorem stableKernel_eq_iff_stronglyEquivalent_stage (hfresh : ∃ c, c ∉ F.ar
     have hKC : (K ⊔ C).args = insert c F.args := by simp [C, hK]
     -- `C` adds no attacks from `a`.
     have hatt (d : U) : (K ⊔ C).Attacks a d ↔ K.Attacks a d :=
-      sup_attacks.trans (or_iff_left fun h ↦ hac h.1)
+      sup_attacks.trans (or_iff_left fun h ↦ hac ((hC a d).1 h).1)
     -- `{c}` is conflict-free: `c` is not an argument of `K`, and does not attack itself in `C` or
     -- `H`.
     have hcc : ¬(K ⊔ C ⊔ H).Attacks c c := by
       rintro ((h | h) | h)
       · exact hcF (hK ▸ (K.att_subset h).1)
-      · exact hcF h.2
+      · exact hcF ((hC c c).1 h).2
       · exact hac (hHa c c h).symm
     -- It is even stable, since `c` attacks all other arguments in `C`.
     have hc : (K ⊔ C ⊔ H).IsStable {c} := by
@@ -376,7 +379,7 @@ theorem stableKernel_eq_iff_stronglyEquivalent_stage (hfresh : ∃ c, c ∉ F.ar
       · rintro _ rfl _ rfl
         exact hcc
       · have hdA : d ∈ insert c F.args := hd.elim (fun h ↦ hKC ▸ h) fun h ↦ hHA ▸ h
-        exact ⟨c, rfl, Or.inl (Or.inr ⟨rfl, hdA.resolve_left hdc⟩)⟩
+        exact ⟨c, rfl, Or.inl (Or.inr ((hC c d).2 ⟨rfl, hdA.resolve_left hdc⟩))⟩
     -- So the stage extensions are the stable extensions, for which `H` reveals the attack.
     rw [← sup_assoc, isStage_iff_isStable ⟨_, hc⟩, hH _ hKC, hatt, hatt]
   -- Use strong equivalence for `C ⊔ H`.

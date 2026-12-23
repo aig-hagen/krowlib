@@ -14,12 +14,11 @@ public import Mathlib.Data.Fintype.Powerset
 /-!
 # Checking finite argumentation frameworks with `decide`
 
-A notation for concrete finite AFs, and `Decidable` instances for the semantics. With them,
+`Decidable` instances for concrete finite AFs `AF(A, R)` and for the semantics. With them,
 statements such as "`{0}` is a preferred extension of `F`" are proved by `decide`.
 
 ## Main definitions
 
-* Scoped notation `AF(A, R)`: the AF with arguments `A` and attacks `R`, as `F = (A, R)` in papers.
 * `AF.decidableIsConflictFree`, `AF.decidableIsAdmissible`, `AF.decidableIsComplete`,
   `AF.decidableIsStable`, `AF.decidableIsPreferred`, `AF.decidableIsGrounded`,
   `AF.decidableIsSemiStable`, `AF.decidableIsNaive`, `AF.decidableIsStage`,
@@ -33,10 +32,9 @@ statements such as "`{0}` is a preferred extension of `F`" are proved by `decide
 * The definitions of the semantics stay as they are. The instances only say how to compute them.
 * Named examples are declared with `abbrev`, not `def`, so that `decide` finds the instances:
   `abbrev F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2)})`.
-* `AF(A, R)` proves `R ⊆ A × A` itself. This works if `A` and `R` list their elements, as in
-  `AF({a, b}, {(a, b)})`; otherwise use the constructor `AF.mk` and give the proof.
-* The instances for `AF(A, R)` search a list (`IsListed`). With Mathlib's instances for `{a, b, c}`,
-  statements about all extensions exceed Lean's size limit for instances.
+* The instances for `AF(A, R)` need `A` and `R` to list their elements, and search the list
+  (`IsListed`). With Mathlib's instances for `{a, b, c}`, statements about all extensions exceed
+  Lean's size limit for instances.
 * A statement about every set `E : Set (Fin n)`, such as "`{1, 3}` is the only semi-stable
   extension", is proved by `decide +revert`, which first generalizes `E`.
 * The instances for equality, inclusion and maximality of sets and for quantifiers over sets are
@@ -57,15 +55,6 @@ namespace AF
 
 /-! ### Frameworks as pairs `(A, R)` -/
 
-/-- `AF(A, R)`: the framework with arguments `A` and attacks `R`, for example
-`AF({a, b, c}, {(a, b), (b, c)})`. That attacks only hold between arguments is proved
-automatically. -/
-scoped macro "AF(" A:term ", " R:term ")" : term =>
-  -- Check for each listed attack that both of its arguments are listed.
-  `(AF.mk $A $R (by first
-    | (simp [Set.insert_subset_iff]; done)
-    | fail "AF(A, R): could not prove R ⊆ A × A. Does every attack in R only use arguments in A?"))
-
 section Pair
 
 /-- `IsListed S l`: the set `S` consists of the elements of the list `l`. Lean finds `l` for a set
@@ -84,13 +73,8 @@ instance {α : Type*} (a : α) : IsListed {a} [a] := ⟨by simp⟩
 instance {α : Type*} (a : α) (S : Set α) (l : List α) [h : IsListed S l] :
     IsListed (insert a S) (a :: l) := ⟨by simp [h.mem_iff]⟩
 
-variable {U : Type*} {A : Set U} {R : Set (U × U)} {h : R ⊆ A ×ˢ A}
-
-/-- `a` attacks `b` in `(A, R)` iff the pair `(a, b)` is in `R`. -/
-@[simp] theorem mk_attacks {a b : U} : (AF.mk A R h).Attacks a b ↔ (a, b) ∈ R := Iff.rfl
-
 -- Searching a list needs decidable equality.
-variable [DecidableEq U]
+variable {U : Type*} [DecidableEq U] {A : Set U} {R : Set (U × U)} {h : R ⊆ A ×ˢ A}
 
 /-- The arguments of `(A, R)` are decidable by searching the list of elements of `A`. -/
 instance {l : List U} [hA : IsListed A l] : DecidablePred (· ∈ (AF.mk A R h).args) :=

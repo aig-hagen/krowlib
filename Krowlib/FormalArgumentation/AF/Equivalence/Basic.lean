@@ -94,10 +94,11 @@ theorem args_subset_of_stronglyEquivalent
   by_contra haG
   -- In `H`, all arguments except `a` attack themselves; `A` only contains the argument `a`.
   let B : Set U := (F.args ∪ G.args) \ {a}
-  let H : AF U := ⟨B, {(x, y) : U × U | x = y ∧ x ∈ B}, by
-    rintro ⟨x, y⟩ ⟨rfl, hx⟩
-    exact ⟨hx, hx⟩⟩
-  let A : AF U := ⟨{a}, ∅, empty_subset _⟩
+  let H : AF U := AF(B, {(x, x) | x ∈ B})
+  -- The attacks of `H`, written as a condition.
+  have hH (x y : U) : H.Attacks x y ↔ x = y ∧ x ∈ B := by
+    simp [H, and_comm]
+  let A : AF U := AF({a}, ∅)
   -- `a` is an argument of `F`, so adding it to `F ⊔ H` changes nothing.
   have hF : F ⊔ (H ⊔ A) = F ⊔ H := by
     have hA : A ≤ F := ⟨singleton_subset_iff.2 haF, empty_subset _⟩
@@ -105,14 +106,15 @@ theorem args_subset_of_stronglyEquivalent
   -- In `G ⊔ (H ⊔ A)`, all arguments except `a` attack themselves.
   have hself : ∀ c ∈ (G ⊔ (H ⊔ A)).args, c ≠ a → (G ⊔ (H ⊔ A)).Attacks c c := by
     rintro c (hc | hc | hc) hca
-    · exact Or.inr (Or.inl ⟨rfl, Or.inr hc, hca⟩)
-    · exact Or.inr (Or.inl ⟨rfl, hc⟩)
+    · exact Or.inr (Or.inl ((hH c c).2 ⟨rfl, Or.inr hc, hca⟩))
+    · exact Or.inr (Or.inl ((hH c c).2 ⟨rfl, hc⟩))
     · exact absurd hc hca
   -- Nothing attacks `a` there, since `a` is neither an argument of `G` nor of `H`.
   have hnot (c : U) : ¬(G ⊔ (H ⊔ A)).Attacks c a := by
-    rintro (hca | ⟨rfl, hcB⟩ | hca)
+    rintro (hca | hca | hca)
     · exact haG (G.att_subset hca).2
-    · exact hcB.2 rfl
+    · obtain ⟨rfl, hcB⟩ := (hH c a).1 hca
+      exact hcB.2 rfl
     · exact hca
   -- So `{a}` is a `σ`-extension of `G ⊔ (H ⊔ A)`.
   have hmem := hσ _ a (Or.inr (Or.inr rfl)) hself hnot
