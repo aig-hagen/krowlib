@@ -21,6 +21,7 @@ A Lean 4 library for knowledge representation and reasoning formalisms, built on
 | `Krowlib/DescriptionLogic/` | Description logics EL and ALC: shared semantics, completion for EL, finite model property and decidability of ALC | In progress |
 | `Krowlib/AnswerSetProgramming/` | Logic programs and answer set semantics | Planned |
 | `Krowlib/BeliefChange/` | AGM contraction and revision with partial meet representation theorems, Levi and Harper identities; epistemic spaces, iterated revision and iterated contraction with faithful assignments | In progress |
+| `Krowlib/NonmonotonicReasoning/` | KLM-style consequence relations: the systems C, CL, CM, P, M and R, their representation theorems by cumulative, preferential and ranked models, and counterexamples separating them; conditional knowledge bases, ranked entailment, Horn assertions, and rational closure with its characterizations by ranks and by models | In progress |
 | `Krowlib/InconsistencyManagement/` | Conflicts in knowledge bases of arbitrary logics (minimal inconsistent and maximal consistent subsets, hitting set dualities), inconsistency measures and rationality postulates | In progress |
 
 ## Building
