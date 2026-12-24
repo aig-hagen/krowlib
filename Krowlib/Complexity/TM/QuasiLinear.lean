@@ -11,7 +11,9 @@ public import Krowlib.Complexity.TM.TimeClasses
 # Quasi-linear time
 
 The classes QL and NQL of languages decided in deterministic and in nondeterministic quasi-linear
-time `n · (log n)^O(1)` on multitape Turing machines, introduced by Schnorr (1978).
+time `n · (log n)^O(1)` on multitape Turing machines, introduced by Schnorr (1978), Section 2. The
+class NQL does not depend on the machine model: nondeterministic random access computers define the
+same class by Gurevich and Shelah (1989), Theorem 2, which is not formalized here.
 
 ## Main definitions
 
@@ -24,8 +26,8 @@ time `n · (log n)^O(1)` on multitape Turing machines, introduced by Schnorr (19
 
 ## Implementation notes
 
-* `NQL` bounds all computation paths. Schnorr (1978) bounds a shortest accepting path, which is
-  the union of the classes `NTIMEAccepting (quasiLinear k)`. It contains `NQL`
+* `NQL` bounds all computation paths. Schnorr (1978), Section 2, bounds a shortest accepting path;
+  this is the union of the classes `NTIMEAccepting (quasiLinear k)`. It contains `NQL`
   (`TM.NQL_subset_iUnion_NTIMEAccepting`); that the two are equal is not formalized here.
 
 ## References
@@ -42,13 +44,15 @@ namespace TM
 
 open TimeBound
 
-/-- QL: deterministic quasi-linear time. Schnorr (1978). -/
+/-- QL: deterministic quasi-linear time. Schnorr (1978), Section 2.
+
+Deviation: see `TimeBound.quasiLinear` for the form of the bound. -/
 def QL : Set (Language Bool) := ⋃ k, DTIME (quasiLinear k)
 
-/-- NQL: nondeterministic quasi-linear time. Schnorr (1978).
+/-- NQL: nondeterministic quasi-linear time. Schnorr (1978), Section 2.
 
 Deviation: the time bound holds for all computation paths, not only for a shortest accepting
-one. -/
+one; see `TimeBound.quasiLinear` for the form of the bound. -/
 def NQL : Set (Language Bool) := ⋃ k, NTIME (quasiLinear k)
 
 /-- **QL ⊆ NQL.** -/

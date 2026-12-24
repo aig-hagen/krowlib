@@ -13,7 +13,7 @@ public import Cslib.Computability.Machines.Turing.MultiTape.Nondeterministic
 krowlib uses CSLib's nondeterministic multitape Turing machines (`Turing.MultiTapeNTM`) and does
 not define its own. CSLib has a single halting state and tells the ways to halt apart by the
 output. This file defines acceptance on top of it: an input is accepted iff some computation path
-halts with a given output `yes`. Papadimitriou (1994), Sections 2.1 and 2.7.
+halts with a given output `yes`. Arora and Barak (2009), Section 2.1.2.
 
 ## CSLib's definitions used in krowlib
 
@@ -42,7 +42,8 @@ halts with a given output `yes`. Papadimitriou (1994), Sections 2.1 and 2.7.
 
 ## References
 
-* C. H. Papadimitriou, *Computational Complexity*, Addison-Wesley (1994), Sections 2.1 and 2.7.
+* S. Arora, B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press
+  (2009), Section 2.1.2.
 -/
 
 @[expose] public section
@@ -57,9 +58,9 @@ variable {k : ℕ} {Symbol State : Type*} {ntm : MultiTapeNTM k Symbol State}
 /-! ### Definitions -/
 
 /-- The machine accepts `input`: some computation path ends halted with the output `yes`.
-Papadimitriou (1994), Section 2.7.
+Arora and Barak (2009), Section 2.1.2.
 
-Deviation: Papadimitriou has a halting state "yes" instead of an output. -/
+Deviation: Arora and Barak have an accepting state instead of the output `yes`. -/
 def Accepts (ntm : MultiTapeNTM k Symbol State) (input : List Symbol) (yes : Symbol) : Prop :=
   ∃ p : ntm.ComputationPath input, p.last.Halted ∧ p.last.output = [yes]
 

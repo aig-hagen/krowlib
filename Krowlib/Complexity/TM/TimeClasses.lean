@@ -14,7 +14,7 @@ public import Mathlib.Computability.Language
 # Time complexity classes
 
 Deterministic and nondeterministic time on multitape Turing machines, and the classes P and NP.
-Arora and Barak (2009), Sections 1.6 and 2.1; Papadimitriou (1994), Sections 2.4 and 2.7.
+Arora and Barak (2009), Sections 1.6 and 2.1.
 
 ## Main definitions
 
@@ -49,7 +49,7 @@ Arora and Barak (2009), Sections 1.6 and 2.1; Papadimitriou (1994), Sections 2.4
 * **`O(t)`.** The bound is `c * t m + c` for some `c`. The additive constant matters only where
   `t m = 0`.
 * **Which paths are bounded.** `NTIME` bounds all computation paths, as in Arora and Barak (2009),
-  Section 2.1. Schnorr (1978) bounds only a shortest accepting path on accepted words
+  Section 2.1.2. Schnorr (1978), Section 2, bounds only a shortest accepting path on accepted words
   (`NTIMEAccepting`). For time-constructible `t` both give the same class, since a machine can count
   its steps; this is not formalized here.
 
@@ -57,7 +57,6 @@ Arora and Barak (2009), Sections 1.6 and 2.1; Papadimitriou (1994), Sections 2.4
 
 * S. Arora, B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press
   (2009), Sections 1.6 and 2.1.
-* C. H. Papadimitriou, *Computational Complexity*, Addison-Wesley (1994), Sections 2.4 and 2.7.
 * C. P. Schnorr, *Satisfiability is quasilinear complete in NQL*, Journal of the ACM 25 (1978),
   136–145.
 -/
@@ -75,14 +74,16 @@ variable {k : ℕ} {Symbol State : Type*} {ntm : MultiTapeNTM k Symbol State} {b
 
 /-- The machine decides `A` in time `T`: on every word `w`, all computation paths halt within
 `T |w|` steps, and some path accepts iff `w ∈ A`. The bits of `w` are embedded into the alphabet of
-the machine by `bit`. -/
+the machine by `bit`. Arora and Barak (2009), Section 2.1.2. -/
 def DecidesInTime (ntm : MultiTapeNTM k Symbol State) (bit : Bool ↪ Symbol) (A : Language Bool)
     (T : ℕ → ℕ) : Prop :=
   ∀ w : List Bool, ntm.RunsInTime (w.map bit) (T w.length) ∧
     (w ∈ A ↔ Accepts ntm (w.map bit) (bit true))
 
 /-- The machine accepts `A` in time `T`: it accepts exactly the words `w` of `A`, and these by some
-computation path of at most `T |w|` steps. Schnorr (1978), Section 2. -/
+computation path of at most `T |w|` steps. Schnorr (1978), Section 2.
+
+Deviation: Schnorr's machines accept by halting, see `Krowlib/Complexity/TM/Halting.lean`. -/
 def AcceptsInTime (ntm : MultiTapeNTM k Symbol State) (bit : Bool ↪ Symbol) (A : Language Bool)
     (T : ℕ → ℕ) : Prop :=
   ∀ w : List Bool, (w ∈ A ↔ Accepts ntm (w.map bit) (bit true)) ∧
@@ -110,32 +111,42 @@ theorem DecidesInTime.acceptsInTime (h : DecidesInTime ntm bit A T) :
 /-! ### The classes -/
 
 /-- `DTIME(t)`: the languages decided by a deterministic multitape Turing machine in time `O(t)`.
-Arora and Barak (2009), Section 1.6. -/
+Arora and Barak (2009), Definition 1.12.
+
+Deviation: the bound is `c * t m + c` instead of `c * t m`. -/
 def DTIME (t : ℕ → ℕ) : Set (Language Bool) :=
   {A | ∃ (k : ℕ) (Symbol State : Type) (_ : Finite Symbol) (_ : Finite State)
     (tm : MultiTapeTM k Symbol State) (bit : Bool ↪ Symbol) (c : ℕ),
     DecidesInTime tm.toMultiTapeNTM bit A fun m ↦ c * t m + c}
 
 /-- `NTIME(t)`: the languages decided by a nondeterministic multitape Turing machine in time
-`O(t)`. Arora and Barak (2009), Section 2.1. -/
+`O(t)`. Arora and Barak (2009), Definition 2.5.
+
+Deviation: the bound is `c * t m + c` instead of `c * t m`, and the machine has a transition
+relation instead of two transition functions. -/
 def NTIME (t : ℕ → ℕ) : Set (Language Bool) :=
   {A | ∃ (k : ℕ) (Symbol State : Type) (_ : Finite Symbol) (_ : Finite State)
     (ntm : MultiTapeNTM k Symbol State) (bit : Bool ↪ Symbol) (c : ℕ),
     DecidesInTime ntm bit A fun m ↦ c * t m + c}
 
 /-- The variant of `NTIME(t)` with a time bound on a shortest accepting path only. Schnorr (1978),
-Section 2. -/
+Section 2.
+
+Deviation: Schnorr has this condition only for quasi-linear bounds, in the definition of NQL. -/
 def NTIMEAccepting (t : ℕ → ℕ) : Set (Language Bool) :=
   {A | ∃ (k : ℕ) (Symbol State : Type) (_ : Finite Symbol) (_ : Finite State)
     (ntm : MultiTapeNTM k Symbol State) (bit : Bool ↪ Symbol) (c : ℕ),
     AcceptsInTime ntm bit A fun m ↦ c * t m + c}
 
-/-- P: deterministic polynomial time. Arora and Barak (2009), Section 1.6. -/
+/-- P: deterministic polynomial time. Arora and Barak (2009), Definition 1.13.
+
+Deviation: the exponent 0 is allowed; it adds no languages, since constant time is linear time. -/
 def P : Set (Language Bool) := ⋃ k : ℕ, DTIME fun m ↦ m ^ k
 
-/-- NP: nondeterministic polynomial time. Arora and Barak (2009), Section 2.1.
+/-- NP: nondeterministic polynomial time. Arora and Barak (2009), Theorem 2.6.
 
-Deviation: Arora and Barak define NP by certificates, and prove that this is the same class. -/
+Deviation: Arora and Barak define NP by certificates (Definition 2.1), and prove in Theorem 2.6 that
+it is this class. As for `P`, the exponent 0 is allowed. -/
 def NP : Set (Language Bool) := ⋃ k : ℕ, NTIME fun m ↦ m ^ k
 
 /-! ### Inclusions -/
@@ -171,7 +182,7 @@ theorem NTIME_subset_NTIMEAccepting (t : ℕ → ℕ) : NTIME t ⊆ NTIMEAccepti
   fun _ ⟨k, Symbol, State, hSym, hSt, ntm, bit, c, hc⟩ ↦
     ⟨k, Symbol, State, hSym, hSt, ntm, bit, c, hc.acceptsInTime⟩
 
-/-- **P ⊆ NP.** -/
+/-- **P ⊆ NP.** Arora and Barak (2009), Section 2.1.1. -/
 theorem P_subset_NP : P ⊆ NP :=
   -- This holds for each exponent.
   Set.iUnion_mono fun k ↦ DTIME_subset_NTIME fun m ↦ m ^ k

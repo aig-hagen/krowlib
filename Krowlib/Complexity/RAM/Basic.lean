@@ -13,9 +13,9 @@ public import Mathlib.Logic.Function.Basic
 /-!
 # Random access machines
 
-The random access machine (RAM) with addition and subtraction, extended by an instruction that
-guesses a number. Programs without this instruction are the deterministic RAMs of Cook and Reckhow
-(1973); see also Papadimitriou (1994), Section 2.6, and van Emde Boas (1990).
+The random access machine (RAM) with addition and subtraction, as in Cook and Reckhow (1973),
+Section 1, extended by an instruction that guesses a number, as in Grandjean and Olive (2004),
+Section 1.2.
 
 ## Main definitions
 
@@ -42,8 +42,8 @@ guesses a number. Programs without this instruction are the deterministic RAMs o
 ## Implementation notes
 
 * A machine has finitely many registers, which instructions address directly, and a main memory
-  `ℕ → ℕ`, which only `load` and `store` access. Papadimitriou (1994) has one array of registers
-  with direct and indirect addressing.
+  `ℕ → ℕ`, which only `load` and `store` access. Cook and Reckhow (1973) have one infinite sequence
+  of registers with direct and indirect addressing.
 * Runs carry a bound `B` on the values: an instruction that would produce a value `≥ B` cannot be
   executed. The bound says from which numbers `guess` chooses, and it excludes that numbers with
   many digits are handled at unit cost. It is part of the run, not of the program, so that a
@@ -55,9 +55,8 @@ guesses a number. Programs without this instruction are the deterministic RAMs o
 
 * S. A. Cook, R. A. Reckhow, *Time bounded random access machines*, Journal of Computer and System
   Sciences 7 (1973), 354–375.
-* C. H. Papadimitriou, *Computational Complexity*, Addison-Wesley (1994), Section 2.6.
-* P. van Emde Boas, *Machine models and simulations*, Handbook of Theoretical Computer Science,
-  Volume A, Elsevier (1990), 1–66.
+* E. Grandjean, F. Olive, *Graph properties checkable in linear time in the number of vertices*,
+  Journal of Computer and System Sciences 68 (2004), 546–597.
 -/
 
 @[expose] public section
@@ -66,7 +65,13 @@ namespace RAM
 
 /-! ### Programs and configurations -/
 
-/-- The instructions of a RAM with `R` registers and a main memory `mem`. -/
+/-- The instructions of a RAM with `R` registers and a main memory `mem`. Cook and Reckhow (1973),
+Table I; `guess` and `accept` are the instructions 9 and 10 in Grandjean and Olive (2004),
+Section 1.2.
+
+Deviation from Cook and Reckhow: the values are natural numbers and not integers, so that `sub` is
+truncated; the tests are `r = 0` and `a < b` instead of `r > 0`; the input is in the main memory at
+the start, so that there are no instructions to read and to print. -/
 inductive Instr (R : ℕ) : Type
   /-- `d := v`. -/
   | loadc (d : Fin R) (v : ℕ)
@@ -400,8 +405,8 @@ theorem Config.bounded_init {w : List ℕ} (hl : w.length < B) (hw : ∀ x ∈ w
 
 /-! ### Deterministic programs -/
 
-/-- The program is deterministic: it does not guess. These are the RAMs of Cook and Reckhow
-(1973). -/
+/-- The program is deterministic: it does not guess. The RAMs of Cook and Reckhow (1973) are
+deterministic, since the instructions in their Table I contain no guess. -/
 def Program.IsDeterministic (P : Program R) : Prop := ∀ d, Instr.guess d ∉ P
 
 /-- It is decidable whether a program is deterministic. -/

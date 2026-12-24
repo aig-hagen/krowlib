@@ -55,7 +55,10 @@ theorem mul_add_le {t t' : ℕ → ℕ} {a : ℕ} (h : ∀ m, t m ≤ a * t' m +
       rw [Nat.mul_add, Nat.add_mul, Nat.mul_assoc]
       omega
 
-/-- The quasi-linear time bound `n · (⌊log₂ n⌋ + 1)^k`. Schnorr (1978). -/
+/-- The quasi-linear time bound `n · (⌊log₂ n⌋ + 1)^k`. Schnorr (1978), Section 2.
+
+Deviation: Schnorr's bound is `n (log n)^k + k`. The additive constant is part of the complexity
+classes here, and for `n ≥ 2` the factor `⌊log₂ n⌋ + 1` lies between `log₂ n` and `2 log₂ n`. -/
 def quasiLinear (k n : ℕ) : ℕ := n * (Nat.log 2 n + 1) ^ k
 
 /-- A quasi-linear bound is at least linear. -/

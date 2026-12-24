@@ -19,8 +19,9 @@ within the same time. Lazy (or delayed) diagonalization avoids this: on most inp
 language copies the answer of the simulated machine *on the next input*, and only at the end of a
 long interval of inputs it negates the answer at the start of the interval. If the simulated
 machine decided the diagonal language itself, its answers would be constant along the interval,
-in contradiction to the negation at the end. Arora and Barak (2009), Section 3.2; the argument is
-due to Žák (1983).
+in contradiction to the negation at the end. This is the argument in the proof of the
+nondeterministic time hierarchy theorem in Arora and Barak (2009), Theorem 3.2; it is due to
+Žák (1983).
 
 ## Main results
 
@@ -32,7 +33,7 @@ due to Žák (1983).
 
 * S. Žák, *A Turing machine time hierarchy*, Theoretical Computer Science 26 (1983), 327–333.
 * S. Arora, B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press
-  (2009), Section 3.2.
+  (2009), Theorem 3.2.
 -/
 
 @[expose] public section
@@ -42,7 +43,8 @@ namespace LazyDiagonalization
 variable {α : Type*}
 
 /-- **Lazy diagonalization on one interval.** If `D` copies `L` from the next input along the chain
-`x s, x (s + 1), …, x E`, and at the end of the chain negates `L` at its start, then `D ≠ L`. -/
+`x s, x (s + 1), …, x E`, and at the end of the chain negates `L` at its start, then `D ≠ L`.
+Arora and Barak (2009), proof of Theorem 3.2, last part. -/
 theorem ne_of_chain {D L : Set α} (x : ℕ → α) {s E : ℕ} (hsE : s ≤ E)
     (hcopy : ∀ n, s ≤ n → n < E → (x n ∈ D ↔ x (n + 1) ∈ L)) (hneg : x E ∈ D ↔ x s ∉ L) :
     D ≠ L := by
@@ -65,7 +67,11 @@ a code `p` such that, from some `n₀` on, `D` copies `L` from the next input in
 and at the end of each interval negates `L` at the start of the interval. Then `D` is not
 in `C`.
 
-In the hierarchy theorem, `C` is the smaller time class and `p` the code of a machine for `L`. -/
+In the hierarchy theorem, `C` is the smaller time class and `p` the code of a machine for `L`.
+Arora and Barak (2009), proof of Theorem 3.2.
+
+Deviation: there the inputs are the words `1ⁿ`, and the `i`-th interval is used for the `i`-th
+machine. Here an input carries the code `p`, so that every interval is used for every machine. -/
 theorem notMem_of_simulates {C : Set (Set α)} {D : Set α} (x : ℕ → ℕ → α) (e : ℕ → ℕ)
     (he : StrictMono e)
     (hsim : ∀ L ∈ C, ∃ p n₀,

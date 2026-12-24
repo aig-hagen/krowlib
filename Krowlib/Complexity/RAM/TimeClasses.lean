@@ -31,8 +31,8 @@ The languages over the alphabet `Bool` that a nondeterministic RAM accepts withi
 
 * **Values.** Under uniform cost, a step on large numbers costs as much as a step on small ones.
   So the class restricts all values to `O(t(m) + m)`, which is enough to address the input and all
-  cells that can be used in time `t`. The same restriction occurs in the literature on
-  nondeterministic linear and quasi-linear time, e.g. in Grandjean and Olive (2004).
+  cells that can be used in time `t`. Grandjean and Olive (2004), Section 1.2, condition (ii),
+  restrict the values to `O(t)`.
 * **Which runs are bounded.** The bounds are on one accepting run of each accepted word, as in
   `TM.NTIMEAccepting`. A word that is not accepted must not have an accepting run beyond the bounds
   either. If such runs were only cut off, a larger bound could change the accepted language, and
@@ -42,8 +42,6 @@ The languages over the alphabet `Bool` that a nondeterministic RAM accepts withi
 
 * E. Grandjean, F. Olive, *Graph properties checkable in linear time in the number of vertices*,
   Journal of Computer and System Sciences 68 (2004), 546–597.
-* P. van Emde Boas, *Machine models and simulations*, Handbook of Theoretical Computer Science,
-  Volume A, Elsevier (1990), 1–66.
 -/
 
 @[expose] public section
@@ -68,7 +66,12 @@ def AcceptsInTime (P : Program R) (A : Language Bool) (T B : ℕ → ℕ) : Prop
     ∀ T' B', Accepts P (Config.ofWord R w) T' B' → w ∈ A
 
 /-- The languages accepted by a nondeterministic RAM in time `O(t)` with values `O(t(m) + m)`, where
-`m` is the length of the word. -/
+`m` is the length of the word. Compare the classes `NTIME(T(n))` in Grandjean and Olive (2004),
+Section 1.2.
+
+Deviation: there the inputs are structures with `n` elements, the machine has no addition, and the
+bounds hold for every computation. Here the inputs are words, and the bounds hold for one accepting
+run of each accepted word. -/
 def NTIME (t : ℕ → ℕ) : Set (Language Bool) :=
   {A | ∃ (R : ℕ) (P : Program R) (c : ℕ),
     AcceptsInTime P A (fun m ↦ c * t m + c) (valueBound t c)}

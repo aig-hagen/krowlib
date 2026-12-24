@@ -14,7 +14,7 @@ public import Krowlib.Logic.SecondOrder.Isomorphism
 Descriptive complexity studies problems whose inputs are finite structures, and asks in which logic
 a problem is definable. This file fixes the notion of a problem, and the classes of problems
 definable in first-order logic (FO), existential second-order logic (ESO, Σ¹₁) and second-order
-logic (SO). Libkin (2004), Section 2; Immerman (1999), Chapter 1.
+logic (SO). Libkin (2004), Sections 2.1 and 7.1; Immerman (1999), Section 1.4.
 
 ## Main definitions
 
@@ -35,9 +35,9 @@ logic (SO). Libkin (2004), Section 2; Immerman (1999), Chapter 1.
 ## Implementation notes
 
 * A problem is a set of structures on initial segments of `ℕ`, so that the structures over a
-  signature form a type of inputs. Libkin (2004) requires a problem to be closed under isomorphism;
-  here this is a separate property, since a machine that reads an encoding of the structure can
-  distinguish isomorphic structures.
+  signature form a type of inputs. Libkin (2004), Definition 2.7, requires a problem to be closed
+  under isomorphism; here this is a separate property, as in Immerman (1999), Definition 1.24, since
+  a machine that reads an encoding of the structure can distinguish isomorphic structures.
 * The domain of `A` is the type `A.Dom` and not `Fin A.card` itself, so that the `L`-structure on it
   is found by instance search.
 * Domains are nonempty, as for models of theories in Mathlib.
@@ -54,7 +54,10 @@ open FirstOrder FirstOrder.Language
 
 universe u v
 
-/-- A finite nonempty structure over the signature `L`, with domain `{0, …, card - 1}`. -/
+/-- A finite nonempty structure over the signature `L`, with domain `{0, …, card - 1}`. Libkin
+(2004), Definition 2.1.
+
+Deviation: Libkin allows any finite set as domain, see `FinStruct.exists_equiv`. -/
 structure FinStruct (L : Language.{u, v}) where
   /-- The number of elements. -/
   card : ℕ
@@ -102,13 +105,15 @@ theorem exists_equiv (M : Type*) [L.Structure M] [Finite M] [Nonempty M] :
 /-! ### Problems -/
 
 /-- The problem `Q` is closed under isomorphism: with a structure it contains all structures
-isomorphic to it. Libkin (2004), Section 2. -/
+isomorphic to it. Libkin (2004), Definition 2.7, for Boolean queries; in Immerman (1999),
+Definition 1.24, such queries are called order-independent. -/
 def IsoClosed (Q : Set (FinStruct L)) : Prop :=
   ∀ ⦃A B : FinStruct L⦄, Nonempty (A.Dom ≃[L] B.Dom) → A ∈ Q → B ∈ Q
 
 end FinStruct
 
-/-- The problem defined by the second-order sentence `φ`: the set of its finite models. -/
+/-- The problem defined by the second-order sentence `φ`: the set of its finite models. Libkin
+(2004), Definition 2.7, for Boolean queries. -/
 def SOL.Sentence.finModels {L : Language.{u, v}} (φ : SOL.Sentence L) : Set (FinStruct L) :=
   {A | φ.Realize A.Dom}
 
@@ -116,14 +121,17 @@ namespace FinStruct
 
 variable (L : Language.{u, v})
 
-/-- FO: the problems definable by a first-order sentence, in Mathlib's first-order logic. -/
+/-- FO: the problems definable by a first-order sentence, in Mathlib's first-order logic. Libkin
+(2004), Definition 2.7; Immerman (1999), Definition 1.26. -/
 def FO : Set (Set (FinStruct L)) := {Q | ∃ φ : L.Sentence, Q = {A | A.Dom ⊨ φ}}
 
-/-- ESO (Σ¹₁): the problems definable by an existential second-order sentence. -/
+/-- ESO (Σ¹₁): the problems definable by an existential second-order sentence. Libkin (2004),
+Definitions 2.7 and 7.3. -/
 def ESO : Set (Set (FinStruct L)) :=
   {Q | ∃ φ : SOL.Sentence L, φ.IsExistential ∧ Q = φ.finModels}
 
-/-- SO: the problems definable by a second-order sentence. -/
+/-- SO: the problems definable by a second-order sentence. Libkin (2004), Definitions 2.7
+and 7.1. -/
 def SO : Set (Set (FinStruct L)) := {Q | ∃ φ : SOL.Sentence L, Q = φ.finModels}
 
 variable {L}

@@ -13,7 +13,7 @@ public import Krowlib.Complexity.RAM.Basic
 An executable run function for the RAM. The guesses of a nondeterministic program are read from a
 sequence `g : ℕ → ℕ` given in advance, so that the run is a function of `g`. A program accepts iff
 the run succeeds for some `g`: this is the usual description of nondeterminism by certificates,
-compare Arora and Barak (2009), Section 2.1.
+compare the proof of Theorem 2.6 in Arora and Barak (2009).
 
 ## Main definitions
 
@@ -35,7 +35,7 @@ compare Arora and Barak (2009), Section 2.1.
 ## References
 
 * S. Arora, B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press
-  (2009), Section 2.1.
+  (2009), Theorem 2.6.
 -/
 
 @[expose] public section
@@ -181,7 +181,9 @@ theorem exists_run_of_steps (hB : 0 < B) {T : ℕ} {d : Config R} (h : Steps P B
       exact hr
 
 /-- **Nondeterminism by certificates**: a program accepts iff its run succeeds for some sequence of
-guesses below the bound. Arora and Barak (2009), Section 2.1, for Turing machines. -/
+guesses below the bound. Arora and Barak (2009), proof of Theorem 2.6.
+
+Deviation: there the machines are Turing machines with two choices in each step. -/
 theorem accepts_iff_run (hB : 0 < B) {T : ℕ} :
     Accepts P c T B ↔ ∃ g : ℕ → ℕ, (∀ j, g j < B) ∧ (run P B T g c).isSome := by
   constructor

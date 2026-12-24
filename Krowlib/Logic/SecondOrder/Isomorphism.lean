@@ -12,7 +12,7 @@ public import Krowlib.Logic.SecondOrder.Basic
 
 Isomorphic structures satisfy the same second-order formulas. For first-order logic this is
 Mathlib's `FirstOrder.Language.StrongHomClass.realize_boundedFormula`; compare the homomorphism
-theorem in Enderton (2001), Section 2.2.
+theorem and Corollary 22D in Enderton (2001), Section 2.2.
 
 ## Main definitions
 
@@ -27,7 +27,7 @@ theorem in Enderton (2001), Section 2.2.
 ## References
 
 * H. B. Enderton, *A Mathematical Introduction to Logic*, 2nd ed., Academic Press (2001),
-  Section 2.2 and Chapter 4.
+  Section 2.2.
 -/
 
 @[expose] public section
@@ -65,7 +65,10 @@ end RelAssignment
 variable [L.Structure M] [L.Structure N]
 
 /-- **Isomorphism invariance**: an isomorphism preserves the satisfaction of second-order formulas,
-when it is applied to the assignments of all variables. -/
+when it is applied to the assignments of all variables. Enderton (2001), Section 2.2, homomorphism
+theorem.
+
+Deviation: Enderton states this for first-order logic, and there also for homomorphisms. -/
 theorem Formula.realize_equiv (g : M ≃[L] N) (φ : Formula L α n Γ) (v : α → M) (xs : Fin n → M)
     (ρ : RelAssignment M Γ) :
     φ.Realize (g ∘ v) (g ∘ xs) (ρ.map g.toEquiv) ↔ φ.Realize v xs ρ := by
@@ -109,7 +112,9 @@ theorem Formula.realize_equiv (g : M ≃[L] N) (φ : Formula L α n Γ) (v : α 
       have ht : g ∘ g.toEquiv.symm ∘ t = t := funext fun i ↦ g.toEquiv.apply_symm_apply (t i)
       simp only [Set.mem_ofPred_eq, ht]
 
-/-- Isomorphic structures satisfy the same second-order sentences. -/
+/-- Isomorphic structures satisfy the same second-order sentences. Enderton (2001), Corollary 22D.
+
+Deviation: Enderton states this for first-order logic. -/
 theorem Sentence.realize_congr (g : M ≃[L] N) (φ : Sentence L) : φ.Realize M ↔ φ.Realize N := by
   -- Sentences have no free variables, so all assignments of the same kind are equal.
   unfold Sentence.Realize

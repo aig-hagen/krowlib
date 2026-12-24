@@ -11,8 +11,8 @@ public import Mathlib.Basic.Finite.Prod
 /-!
 # Acceptance by halting
 
-In some textbooks and in Schnorr (1978), a nondeterministic Turing machine accepts by halting: an
-input is accepted iff some computation path halts. In `Krowlib/Complexity/TM/Basic.lean` it accepts
+In Schnorr (1978), Section 2, a nondeterministic Turing machine accepts by halting: an input is
+accepted iff some computation path halts. In `Krowlib/Complexity/TM/Basic.lean` it accepts
 by halting with a given output. This file shows that the two conventions define the same classes,
 for every time bound, when the bound is on a shortest accepting path.
 
@@ -448,7 +448,9 @@ theorem outputToHalt_haltsIn_iff (ntm : MultiTapeNTM k Symbol State) (input : Li
 
 /-- The variant of `NTIMEAccepting(t)` with acceptance by halting: the machine halts on some
 computation path exactly on the words of the language, and on these within `O(t)` steps. Schnorr
-(1978), Section 2. -/
+(1978), Section 2.
+
+Deviation: Schnorr has this condition only for quasi-linear bounds, in the definition of NQL. -/
 def NTIMEHalting (t : ℕ → ℕ) : Set (Language Bool) :=
   {A | ∃ (k : ℕ) (Symbol State : Type) (_ : Finite Symbol) (_ : Finite State)
     (ntm : MultiTapeNTM k Symbol State) (bit : Bool ↪ Symbol) (c : ℕ), ∀ w : List Bool,
