@@ -41,6 +41,12 @@ public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Relations
 public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Stable
 public import Krowlib.Logic.Propositional.Basic
 public import Krowlib.Logic.Propositional.Entailment
+public import Krowlib.Logic.Propositional.Compactness
+public import Krowlib.Logic.Tarskian.Basic
+public import Krowlib.Logic.Tarskian.Translations
+public import Krowlib.Logic.Tarskian.Classical
+public import Krowlib.Logic.Tarskian.FromPropositional
+public import Krowlib.Logic.Tarskian.Lindenbaum
 public import Krowlib.Logic.FirstOrder.Basic
 public import Krowlib.Logic.FirstOrder.FromPropositional
 public import Krowlib.Logic.SecondOrder.Basic
