@@ -104,3 +104,15 @@ public import Krowlib.InconsistencyManagement.Measurement.Measures.MI
 public import Krowlib.InconsistencyManagement.Measurement.Measures.MIC
 public import Krowlib.InconsistencyManagement.Measurement.Measures.Problematic
 public import Krowlib.InconsistencyManagement.Measurement.Measures.MC
+public import Krowlib.BeliefChange.AGM.Basic
+public import Krowlib.BeliefChange.AGM.LeviHarper
+public import Krowlib.BeliefChange.AGM.PartialMeet
+public import Krowlib.BeliefChange.AGM.Relational
+public import Krowlib.BeliefChange.AGM.Withdrawal
+public import Krowlib.BeliefChange.EpistemicSpace.Basic
+public import Krowlib.BeliefChange.EpistemicSpace.TotalPreorder
+public import Krowlib.BeliefChange.EpistemicSpace.Revision
+public import Krowlib.BeliefChange.EpistemicSpace.Contraction
+public import Krowlib.BeliefChange.EpistemicSpace.IteratedRevision
+public import Krowlib.BeliefChange.EpistemicSpace.IteratedContraction
+public import Krowlib.BeliefChange.EpistemicSpace.Canonical

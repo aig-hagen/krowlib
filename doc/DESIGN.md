@@ -18,7 +18,7 @@ KrowlibTest/                   examples and sanity checks, same tree as Krowlib/
 ```
 
 - **Areas** are the top-level folders: `FormalArgumentation`, `Logic`, `DescriptionLogic`,
-  `AnswerSetProgramming`, `InconsistencyManagement`, `Complexity`.
+  `AnswerSetProgramming`, `BeliefChange`, `InconsistencyManagement`, `Complexity`.
 - **Formalisms** are folders inside an area, named after the formalism, usually the same as its
   namespace (`FormalArgumentation/AF/` with namespace `AF`). Use a spelled-out folder name where
   the abbreviation would be unclear.
