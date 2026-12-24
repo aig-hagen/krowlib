@@ -15,7 +15,8 @@ A Lean 4 library for knowledge representation and reasoning formalisms, built on
 | Folder | Content | Status |
 | --- | --- | --- |
 | `Krowlib/FormalArgumentation/` | Argumentation frameworks and their semantics | In progress |
-| `Krowlib/Complexity/Descriptive/` | Descriptive complexity: effective finite and Büchi automata, and the logical characterizations of regular and ω-regular languages by MSO (Büchi–Elgot–Trakhtenbrot, Büchi, decidability of S1S) | In progress |
+| `Krowlib/Complexity/` | Machine models and time classes: nondeterministic RAMs, acceptance on CSLib's Turing machines, DTIME, NTIME, P, NP and quasi-linear time; lazy diagonalization | In progress |
+| `Krowlib/Complexity/Descriptive/` | Descriptive complexity: problems on finite structures and their definability in FO, ESO and SO; effective finite and Büchi automata, and the logical characterizations of regular and ω-regular languages by MSO (Büchi–Elgot–Trakhtenbrot, Büchi, decidability of S1S) | In progress |
 | `Krowlib/Logic/` | Propositional, first-order (via Mathlib), second-order logic, and MSO over words | In progress |
 | `Krowlib/DescriptionLogic/` | Description logics EL and ALC: shared semantics, completion for EL, finite model property and decidability of ALC | In progress |
 | `Krowlib/AnswerSetProgramming/` | Logic programs and answer set semantics | Planned |

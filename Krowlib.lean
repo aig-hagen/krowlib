@@ -46,6 +46,17 @@ public import Krowlib.Logic.FirstOrder.FromPropositional
 public import Krowlib.Logic.SecondOrder.Basic
 public import Krowlib.Logic.SecondOrder.FromFirstOrder
 public import Krowlib.Logic.SecondOrder.Infinity
+public import Krowlib.Logic.SecondOrder.Isomorphism
+public import Krowlib.Complexity.TimeBound
+public import Krowlib.Complexity.LazyDiagonalization
+public import Krowlib.Complexity.RAM.Basic
+public import Krowlib.Complexity.RAM.Run
+public import Krowlib.Complexity.RAM.TimeClasses
+public import Krowlib.Complexity.TM.Basic
+public import Krowlib.Complexity.TM.TimeClasses
+public import Krowlib.Complexity.TM.Halting
+public import Krowlib.Complexity.TM.QuasiLinear
+public import Krowlib.Complexity.Descriptive.FiniteStructures
 public import Krowlib.Complexity.Descriptive.EffectiveAutomata.Basic
 public import Krowlib.Complexity.Descriptive.EffectiveAutomata.Buchi
 public import Krowlib.Complexity.Descriptive.EffectiveAutomata.Complement
