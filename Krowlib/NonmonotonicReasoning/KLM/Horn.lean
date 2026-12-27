@@ -26,18 +26,18 @@ system CL. Kraus, Lehmann, Magidor (1990), Section 5.6.
 * `KLM.loopCumulativeClosure_of_isHorn`: if a knowledge base of Horn assertions preferentially
   entails a Horn assertion, then it entails it in the system CL. Kraus, Lehmann, Magidor (1990),
   Theorem 5.23.
+* `KLM.CumulativeModel.exists_preferentialModel_forall_isHorn`: for every cumulative ordered model
+  there is a preferential model that satisfies the same Horn assertions. Kraus, Lehmann, Magidor
+  (1990), Lemma 5.22.
 
 ## Implementation notes
 
-* **Repair of the proof.** The paper transforms a cumulative ordered model into a preferential one
-  with the same states, where an atom is true in a state if it was true in all worlds of the state
-  (Lemma 5.22). For conjunctions of atoms this does not change the set of states that satisfy them,
-  so smoothness is preserved for such formulas. But a preferential model has to be smooth for all
-  formulas. For example, consider an infinite descending chain of states labelled with a world where
-  `p` is true and a world where `p` is false, and below them a state where `p` is true. Every
-  formula over `p` defines a smooth set. In the transformed model `∼p` is satisfied exactly by the
-  states of the chain. Here the transformation is only applied to a finite model, which suffices
-  since entailment is compact.
+* **Repair of the proof.** The paper proves Lemma 5.22 first, by a model with the same states, in
+  which an atom is true in a state if it was true in all worlds of the state. This preserves
+  smoothness only for conjunctions of atoms, while a preferential model has to be smooth for all
+  formulas. Here this construction is only applied to finite models, for which smoothness always
+  holds. Since entailment is compact, this suffices for Theorem 5.23, and Lemma 5.22 follows from
+  the theorem.
 
 ## References
 
@@ -51,7 +51,9 @@ namespace KLM
 
 open Tarskian PL ConsequenceSystem
 
-variable {U : Type*} {K : Set (Formula U × Formula U)} {α β : Formula U}
+universe u
+
+variable {U : Type u} {K : Set (Formula U × Formula U)} {α β : Formula U}
 
 /-- `α` is a conjunction of zero or more atoms. Kraus, Lehmann, Magidor (1990), Definition 5.21. -/
 inductive IsHornAntecedent : Formula U → Prop
@@ -95,12 +97,10 @@ theorem IsHornAntecedent.iff_forall {R : Formula U → Formula U → Prop}
       hR.weaken h fun v hv ↦ ((v.holds_and α β).1 hv).2⟩, fun h ↦ hR.and _ _ _ h.1 h.2⟩
 
 /-- Let `R` be loop-cumulative and let `A` be a finite set of atoms. Then some preferential relation
-agrees with `R` on all Horn assertions whose antecedent only has atoms in `A`. Kraus, Lehmann,
-Magidor (1990), Lemma 5.22.
-
-Deviation: the paper states this without the restriction to finitely many atoms; see the
-implementation notes. -/
-theorem IsLoopCumulative.exists_isPreferential_forall_isHorn {R : Formula U → Formula U → Prop}
+agrees with `R` on all Horn assertions whose antecedent only has atoms in `A`. This is the
+construction of Kraus, Lehmann, Magidor (1990), Lemma 5.22, for a finite model. -/
+theorem IsLoopCumulative.exists_isPreferential_forall_isHorn_of_finite
+    {R : Formula U → Formula U → Prop}
     (hR : IsLoopCumulative (satisfactionSystem U).toConsequenceSystem R) {A : Set U}
     (hA : A.Finite) : ∃ P, IsPreferential (satisfactionSystem U).toConsequenceSystem P ∧
       ∀ α β, IsHorn (α, β) → α.atoms ⊆ A → (P α β ↔ R α β) := by
@@ -193,12 +193,44 @@ theorem loopCumulativeClosure_of_isHorn (hK : ∀ p ∈ K, IsHorn p) (hhorn : Is
   obtain ⟨F, hF, hfin, hent⟩ := h.exists_finite
   -- Take a preferential relation that agrees with `R` on the Horn assertions over the atoms in the
   -- antecedents of `F` and in `α`.
-  obtain ⟨P, hP, hagree⟩ := hR.exists_isPreferential_forall_isHorn
+  obtain ⟨P, hP, hagree⟩ := hR.exists_isPreferential_forall_isHorn_of_finite
     (A := α.atoms ∪ ⋃ p ∈ F, p.1.atoms)
     (α.atoms_finite.union (hfin.biUnion fun p _ ↦ p.1.atoms_finite))
   -- It contains `F`, so it contains `α |~ β`, and so does `R`.
   refine (hagree α β hhorn Set.subset_union_left).1 (hent P hP fun p hp ↦ ?_)
   exact (hagree p.1 p.2 (hK p (hF hp)) ((Set.subset_biUnion_of_mem (u := fun p ↦ p.1.atoms)
     hp).trans Set.subset_union_right)).2 (hRK p (hF hp))
+
+/-- For every loop-cumulative relation there is a preferential relation that contains the same Horn
+assertions. Kraus, Lehmann, Magidor (1990), Lemma 5.22, in terms of relations. -/
+theorem IsLoopCumulative.exists_isPreferential_forall_isHorn
+    {R : Formula U → Formula U → Prop}
+    (hR : IsLoopCumulative (satisfactionSystem U).toConsequenceSystem R) :
+    ∃ P, IsPreferential (satisfactionSystem U).toConsequenceSystem P ∧
+      ∀ α β, IsHorn (α, β) → (P α β ↔ R α β) := by
+  -- Take the preferential closure of the Horn assertions in `R`. By the previous theorem, it only
+  -- adds Horn assertions that these entail in the system CL, and `R` contains all of these.
+  let K : Set (Formula U × Formula U) := {p | IsHorn p ∧ R p.1 p.2}
+  have hhornK : ∀ p ∈ K, IsHorn p := fun _ hp ↦ hp.1
+  have hRK : Satisfies R K := fun _ hp ↦ hp.2
+  exact ⟨PreferentialClosure _ K, isPreferential_preferentialClosure, fun α β hhorn ↦
+    ⟨fun h ↦ loopCumulativeClosure_of_isHorn hhornK hhorn h R hR hRK,
+      fun h ↦ satisfies_preferentialClosure (α, β) ⟨hhorn, h⟩⟩⟩
+
+/-- For every cumulative ordered model there is a preferential model that satisfies the same Horn
+assertions. Kraus, Lehmann, Magidor (1990), Lemma 5.22.
+
+Deviation: the preferential model has other states than the given model, see the implementation
+notes. -/
+theorem CumulativeModel.exists_preferentialModel_forall_isHorn {St : Type*}
+    (W : CumulativeModel (satisfactionSystem U) St) (hW : IsStrictOrder St W.prec) :
+    ∃ (St' : Type u) (V : PreferentialModel (satisfactionSystem U) St'),
+      ∀ α β, IsHorn (α, β) → (V.Infers α β ↔ W.Infers α β) := by
+  -- The relation defined by `W` is loop-cumulative. Take a model of a preferential relation with
+  -- the same Horn assertions.
+  obtain ⟨P, hP, hagree⟩ := IsLoopCumulative.exists_isPreferential_forall_isHorn
+    ⟨W.isCumulative_infers, W.loop_infers hW.toIsTrans⟩
+  obtain ⟨St', V, hV⟩ := isPreferential_iff_exists_model.1 hP
+  exact ⟨St', V, fun α β hhorn ↦ (hV α β).symm.trans (hagree α β hhorn)⟩
 
 end KLM

@@ -21,6 +21,8 @@ theorems for the systems C and CL.
 * `KLM.CumulativeModel S St`: states `St` labelled with sets of worlds, and a preference relation.
 * `KLM.CumulativeModel.Infers W`: the consequence relation defined by the model `W`.
 * `KLM.IsNormal S R α m`: the world `m` satisfies all consequences of `α`.
+* `KLM.CumulativeModel.IsStrong W`: the preference relation is asymmetric, and the states satisfying
+  a formula have a minimum, if there are any.
 
 ## Main results
 
@@ -29,6 +31,9 @@ theorems for the systems C and CL.
 * `KLM.isLoopCumulative_iff_exists_model`: a consequence relation is loop-cumulative iff it is
   defined by a cumulative model whose preference relation is a strict partial order. Kraus, Lehmann,
   Magidor (1990), Theorem 4.9.
+* `KLM.IsCumulative.exists_isStrong_model`, `KLM.IsLoopCumulative.exists_isStrong_model`: in both
+  cases there is a strong model. Kraus, Lehmann, Magidor (1990), remark after Theorem 3.25, and
+  Lemma 4.7.
 
 ## Conventions
 
@@ -38,15 +43,14 @@ theorems for the systems C and CL.
 
 ## Implementation notes
 
-* **Formulas as states.** For the completeness proofs the paper takes as states the equivalence
-  classes of formulas, where `α` and `β` are equivalent if `α |~ β` and `β |~ α`. Here the states
-  are the formulas themselves, which avoids quotients; equivalent formulas become copies of the same
-  state.
-* **Inconsistent formulas are no states.** The label of the state of `α` is the set of normal worlds
-  for `α`. If `α |~ ⊥`, there are none, while Definition 3.10 of the paper requires nonempty labels.
-  The proof of Theorem 3.25 there does not treat this case. Here only formulas with a normal world
-  are states, as the paper itself does later, in the proof of its Theorem 6.3; the argument stays
-  the same.
+* **Inconsistent formulas are no states.** Definition 3.10 of the paper requires that the label of
+  every state is nonempty. The completeness proof takes the equivalence classes of all formulas as
+  states, and labels the class of `α` with the normal worlds for `α`. But there are none if
+  `α |~ ⊥`, for example for `α = ⊥`. Here only the classes of formulas with a normal world are
+  states, as in the proof of Theorem 6.3 of the paper.
+* **Strong models.** For the same reason, no state satisfies an inconsistent formula. So Definition
+  3.14, which requires a minimum of the states satisfying `α` for every formula `α`, cannot be
+  satisfied. Here the minimum is only required if some state satisfies `α`.
 
 ## References
 
@@ -73,6 +77,39 @@ def IsMinimalIn {St : Type*} (prec : St → St → Prop) (V : Set St) (s : St) :
 to it. Kraus, Lehmann, Magidor (1990), Definition 3.8. -/
 def IsSmooth {St : Type*} (prec : St → St → Prop) (V : Set St) : Prop :=
   ∀ s ∈ V, IsMinimalIn prec V s ∨ ∃ t, IsMinimalIn prec V t ∧ prec t s
+
+/-- `s` is a minimum of `V`: it is in `V`, and it is preferred to all other elements of `V`. Kraus,
+Lehmann, Magidor (1990), Definition 3.7. -/
+def IsMinimumIn {St : Type*} (prec : St → St → Prop) (V : Set St) (s : St) : Prop :=
+  s ∈ V ∧ ∀ t ∈ V, t ≠ s → prec s t
+
+/-- For an asymmetric relation, the minimum of a set is its only minimal element. Kraus, Lehmann,
+Magidor (1990), Lemma 3.9. -/
+theorem IsMinimumIn.isMinimalIn_iff {St : Type*} {prec : St → St → Prop}
+    (hasymm : ∀ {s t}, prec s t → ¬prec t s) {V : Set St} {s t : St} (hs : IsMinimumIn prec V s) :
+    IsMinimalIn prec V t ↔ t = s := by
+  constructor
+  · -- (→) The minimum is preferred to every other element.
+    exact fun ht ↦ by_contra fun hne ↦ ht.2 s hs.1 (hs.2 t ht.1 hne)
+  · -- (←) Nothing is preferred to the minimum, by asymmetry; in particular not itself.
+    rintro rfl
+    refine ⟨hs.1, fun u hu hut ↦ ?_⟩
+    by_cases hne : u = t
+    · subst hne
+      exact hasymm hut hut
+    · exact hasymm hut (hs.2 u hu hne)
+
+/-- For an asymmetric relation, a set with a minimum is smooth. Kraus, Lehmann, Magidor (1990),
+Lemma 3.9. -/
+theorem IsMinimumIn.isSmooth {St : Type*} {prec : St → St → Prop}
+    (hasymm : ∀ {s t}, prec s t → ¬prec t s) {V : Set St} {s : St} (hs : IsMinimumIn prec V s) :
+    IsSmooth prec V := by
+  intro t ht
+  -- The minimum is minimal, and preferred to all other elements.
+  have hmin := (hs.isMinimalIn_iff hasymm).2 rfl
+  by_cases hne : t = s
+  · exact .inl (hne ▸ hmin)
+  · exact .inr ⟨s, hmin, hs.2 t ht hne⟩
 
 /-- A cumulative model: a set of states, each labelled with a nonempty set of worlds, and a
 preference relation on the states such that the states satisfying a formula always form a smooth
@@ -101,6 +138,14 @@ def states (α : L) : Set St := {s | ∀ m ∈ W.label s, S.Sat m α}
 /-- The consequence relation defined by `W`: `α |~ β` holds iff all minimal states among those
 satisfying `α` satisfy `β`. Kraus, Lehmann, Magidor (1990), Definition 3.13. -/
 def Infers (α β : L) : Prop := ∀ s, IsMinimalIn W.prec (W.states α) s → s ∈ W.states β
+
+/-- `W` is a strong cumulative model: the preference relation is asymmetric, and for every formula
+that is satisfied by some state, the states that satisfy it have a minimum. Kraus, Lehmann, Magidor
+(1990), Definition 3.14.
+
+Deviation: the paper requires a minimum for all formulas, see the implementation notes. -/
+def IsStrong : Prop := (∀ s t, W.prec s t → ¬W.prec t s) ∧
+  ∀ α, (W.states α).Nonempty → ∃ s, IsMinimumIn W.prec (W.states α) s
 
 variable {W}
 
@@ -241,79 +286,124 @@ theorem preferred_of (hR : Rule.Reflexivity R) (hβ : R β α) (h : ¬Equiv R α
   ⟨⟨α, ⟨hR α, hR α⟩, hβ⟩, h⟩
 
 omit [Connectives L] in
-/-- If `α` is a consequence of `γ`, then `γ` is not preferred to a formula equivalent to `α`. This
-gives minimality in the completeness proof. Kraus, Lehmann, Magidor (1990), Lemma 3.22. -/
-theorem not_preferred (hE : Rule.Equivalence R) (hγ : R γ α) (hβ : Equiv R β α) :
-    ¬Preferred R γ β := by
-  rintro ⟨⟨γ', hγ', hβγ'⟩, hne⟩
-  -- `γ'` is a consequence of `α`, and `α` one of `γ'`. So `γ`, `γ'`, `α` and `β` are equivalent.
-  have h : Equiv R γ' α := ⟨(hγ'.iff hE).1 hγ, (hβ.iff hE).1 hβγ'⟩
-  exact hne ((hγ'.trans hE h).trans hE ⟨hβ.2, hβ.1⟩)
+/-- The preference between formulas is asymmetric. Kraus, Lehmann, Magidor (1990), Lemma 3.22. -/
+theorem Preferred.asymm (hE : Rule.Equivalence R) (h : Preferred R α β) : ¬Preferred R β α := by
+  rintro ⟨⟨β', hβ', hαβ'⟩, -⟩
+  obtain ⟨⟨α', hα', hβα'⟩, hne⟩ := h
+  -- `α'` has the consequence `β'` of the equivalent formula `α`, and `β'` has the consequence `α'`
+  -- of `β`. So all four formulas are equivalent.
+  have h' : Equiv R α' β' := ⟨(hα'.iff hE).1 hαβ', (hβ'.iff hE).1 hβα'⟩
+  exact hne ((hα'.trans hE h').trans hE ⟨hβ'.2, hβ'.1⟩)
 
-/-- The model of the completeness proofs. Its states are the formulas `α` with a normal world, and
-the label of `α` is the set of normal worlds for `α`. The preference relation `prec` is a parameter,
-since the proofs for C and CL use different ones; the assumptions say that a consequence of `β` that
-is not equivalent to `β` is preferred to `β`, and that nothing that implies `α` is preferred to a
-formula equivalent to `α`. Kraus, Lehmann, Magidor (1990), Sections 3.5 and 4.3. -/
-def canonicalModel [S.toConsequenceSystem.IsCompact] (h : IsCumulative S.toConsequenceSystem R)
-    (prec : L → L → Prop) (hprec : ∀ {α β}, R β α → ¬Equiv R α β → prec α β)
-    (hmin : ∀ {α β γ}, R γ α → Equiv R β α → ¬prec γ β) :
-    CumulativeModel S {α : L // ∃ m, IsNormal S R α m} where
-  label α := {m | IsNormal S R α.val m}
-  label_nonempty α := α.property
-  prec α β := prec α.val β.val
-  smooth α β hβ := by
-    -- `β` satisfies `α`, i.e. `β |~ α`.
-    have hβα : R β.val α := h.iff_forall_isNormal.2 hβ
-    by_cases heq : Equiv R β.val α
-    · -- If `β` is equivalent to `α`, then it is minimal.
-      exact .inl ⟨hβ, fun γ hγ ↦ hmin (h.iff_forall_isNormal.2 hγ) heq⟩
-    -- Otherwise `α` is minimal and preferred to `β`. It is a state: if `α |~ ⊥`, then `β |~ ⊥`,
-    -- since `α |~ β` and `β |~ α` would follow.
-    have hα : ∃ m, IsNormal S R α m := by
-      by_contra hn
-      rw [← h.not_bot_iff, not_not] at hn
-      exact heq ⟨hβα, h.weaken hn fun v hv ↦ (v.not_holds_bot hv).elim⟩
-    exact .inr ⟨⟨α, hα⟩, ⟨fun m hm ↦ hm.sat h, fun γ hγ ↦
-      hmin (h.iff_forall_isNormal.2 hγ) ⟨h.reflexivity α, h.reflexivity α⟩⟩,
-      hprec hβα fun h' ↦ heq ⟨h'.2, h'.1⟩⟩
+/-- Being consequences of each other, as an equivalence relation on formulas. Kraus, Lehmann,
+Magidor (1990), Lemma 3.20. -/
+def equivSetoid {C : ConsequenceSystem L} [C.IsClassical] (h : IsCumulative C R) : Setoid L where
+  r := Equiv R
+  iseqv :=
+    { refl := fun α ↦ ⟨h.reflexivity α, h.reflexivity α⟩
+      symm := fun h ↦ ⟨h.2, h.1⟩
+      trans := Equiv.trans h.equivalence }
+
+/-- The states of the models in the completeness proofs: the equivalence classes of the formulas
+that have a normal world. Each class is represented by one of its formulas, `Quotient.out`. Kraus,
+Lehmann, Magidor (1990), Section 3.5.
+
+Deviation: the paper takes the classes of all formulas, see the implementation notes. -/
+abbrev CanonicalState (S : SatisfactionSystem M L) [S.IsClassical]
+    (h : IsCumulative S.toConsequenceSystem R) : Type v :=
+  {q : Quotient (equivSetoid h) // ∃ m, IsNormal S R q.out m}
+
+variable [S.toConsequenceSystem.IsCompact]
+
+/-- The class of every formula that is satisfied by some state is a state, and it is the minimum of
+the states that satisfy the formula. The preference relation `prec` between formulas is a parameter,
+since the proofs for C and CL use different ones. Kraus, Lehmann, Magidor (1990), Lemma 3.23. -/
+theorem exists_isMinimumIn_canonicalState (h : IsCumulative S.toConsequenceSystem R)
+    {prec : L → L → Prop} (hprec : ∀ {α β}, Preferred R α β → prec α β)
+    (hα : ¬R α ⊥) : ∃ s : CanonicalState S h, Equiv R s.val.out α ∧
+      IsMinimumIn (fun s t : CanonicalState S h ↦ prec s.val.out t.val.out)
+        {s | ∀ m, IsNormal S R s.val.out m → S.Sat m α} s := by
+  -- The representative of the class of `α` is equivalent to `α`, so it has a normal world as well.
+  have heq : Equiv R (Quotient.mk (equivSetoid h) α).out α :=
+    Quotient.mk_out (s := equivSetoid h) α
+  have hnormal := h.not_bot_iff.1 (mt (heq.iff h.equivalence).1 hα)
+  refine ⟨⟨_, hnormal⟩, heq, h.iff_forall_isNormal.1 heq.1, fun t ht hne ↦ hprec ?_⟩
+  -- Let another state satisfy `α`. Then `α` is a consequence of its representative, and both
+  -- classes are different.
+  refine ⟨⟨α, heq, h.iff_forall_isNormal.2 ht⟩, fun h' ↦ hne (Subtype.ext ?_)⟩
+  exact (Quotient.out_equiv_out (s := equivSetoid h)).1 ⟨h'.2, h'.1⟩
+
+/-- If some state satisfies `α`, then `α` is consistent. -/
+theorem not_bot_of_canonicalState (h : IsCumulative S.toConsequenceSystem R)
+    {s : CanonicalState S h} (hs : ∀ m, IsNormal S R s.val.out m → S.Sat m α) : ¬R α ⊥ := by
+  -- Let `β` represent the state, so `β |~ α`. If `α |~ ⊥`, then also `α |~ β`, so both are
+  -- equivalent and `β |~ ⊥`. But `β` has a normal world.
+  intro hbot
+  have hβ : R s.val.out α := h.iff_forall_isNormal.2 hs
+  have heq : Equiv R α s.val.out :=
+    ⟨h.weaken hbot fun v hv ↦ (v.not_holds_bot hv).elim, hβ⟩
+  exact h.not_bot_iff.2 s.property ((heq.iff h.equivalence).1 hbot)
+
+/-- The model of the completeness proofs. The label of a state is the set of normal worlds for its
+formulas. The preference relation is asymmetric and extends the preference between formulas. Kraus,
+Lehmann, Magidor (1990), Sections 3.5 and 4.3. -/
+def canonicalModel (h : IsCumulative S.toConsequenceSystem R) (prec : L → L → Prop)
+    (hprec : ∀ {α β}, Preferred R α β → prec α β) (hasymm : ∀ {α β}, prec α β → ¬prec β α) :
+    CumulativeModel S (CanonicalState S h) where
+  label s := {m | IsNormal S R s.val.out m}
+  label_nonempty s := s.property
+  prec s t := prec s.val.out t.val.out
+  smooth α s hs := by
+    -- The states that satisfy `α` have a minimum, so they form a smooth set.
+    obtain ⟨t, -, ht⟩ :=
+      exists_isMinimumIn_canonicalState h hprec (not_bot_of_canonicalState h hs)
+    exact ht.isSmooth hasymm s hs
+
+/-- The canonical model is strong. Kraus, Lehmann, Magidor (1990), Lemma 3.23. -/
+theorem isStrong_canonicalModel (h : IsCumulative S.toConsequenceSystem R) {prec : L → L → Prop}
+    (hprec : ∀ {α β}, Preferred R α β → prec α β) (hasymm : ∀ {α β}, prec α β → ¬prec β α) :
+    (canonicalModel h prec hprec hasymm).IsStrong := by
+  refine ⟨fun _ _ ↦ hasymm, fun α ⟨s, hs⟩ ↦ ?_⟩
+  -- The minimum is the class of `α`.
+  obtain ⟨t, -, ht⟩ := exists_isMinimumIn_canonicalState h hprec (not_bot_of_canonicalState h hs)
+  exact ⟨t, ht⟩
 
 /-- The canonical model defines the relation it is built from. Kraus, Lehmann, Magidor (1990),
-Lemmas 3.23 and 3.24. -/
-theorem infers_canonicalModel [S.toConsequenceSystem.IsCompact]
-    (h : IsCumulative S.toConsequenceSystem R) {prec : L → L → Prop}
-    (hprec : ∀ {α β}, R β α → ¬Equiv R α β → prec α β)
-    (hmin : ∀ {α β γ}, R γ α → Equiv R β α → ¬prec γ β) :
-    R α β ↔ (canonicalModel h prec hprec hmin).Infers α β := by
-  constructor
-  · -- (→) A minimal state `γ` for `α` is equivalent to `α`, since otherwise `α` is preferred to
-    -- it. So `β` is a consequence of `γ`, and the normal worlds for `γ` satisfy it.
-    intro hβ γ hγ
-    have hγα : R γ.val α := h.iff_forall_isNormal.2 hγ.1
-    have heq : Equiv R γ.val α := by
-      by_contra hne
-      have hα : ∃ m, IsNormal S R α m := by
-        by_contra hn
-        rw [← h.not_bot_iff, not_not] at hn
-        exact hne ⟨hγα, h.weaken hn fun v hv ↦ (v.not_holds_bot hv).elim⟩
-      exact hγ.2 ⟨α, hα⟩ (fun m hm ↦ hm.sat h) (hprec hγα fun h' ↦ hne ⟨h'.2, h'.1⟩)
-    exact h.iff_forall_isNormal.1 ((heq.iff h.equivalence).2 hβ)
-  · -- (←) If `α` has a normal world, then it is a minimal state, so all its normal worlds satisfy
-    -- `β`.
-    intro hβ
-    refine h.iff_forall_isNormal.2 fun m hm ↦ hβ ⟨α, m, hm⟩ ⟨fun m hm ↦ hm.sat h, fun γ hγ ↦ ?_⟩
-      m hm
-    exact hmin (h.iff_forall_isNormal.2 hγ) ⟨h.reflexivity α, h.reflexivity α⟩
+Lemma 3.24. -/
+theorem infers_canonicalModel (h : IsCumulative S.toConsequenceSystem R) {prec : L → L → Prop}
+    (hprec : ∀ {α β}, Preferred R α β → prec α β) (hasymm : ∀ {α β}, prec α β → ¬prec β α) :
+    R α β ↔ (canonicalModel h prec hprec hasymm).Infers α β := by
+  by_cases hα : R α ⊥
+  · -- If `α` is inconsistent, then it has all consequences, and no state satisfies it.
+    refine iff_of_true (h.weaken hα fun v hv ↦ (v.not_holds_bot hv).elim) fun s hs ↦ ?_
+    exact absurd hα (not_bot_of_canonicalState h hs.1)
+  -- Otherwise the class of `α` is the only minimal state for `α`. Its normal worlds satisfy `β` iff
+  -- `β` is a consequence of `α`.
+  obtain ⟨t, heq, ht⟩ := exists_isMinimumIn_canonicalState (S := S) h hprec hα
+  have hmin : ∀ s, IsMinimalIn (canonicalModel h prec hprec hasymm).prec
+      ((canonicalModel h prec hprec hasymm).states α) s ↔ s = t := fun _ ↦
+    ht.isMinimalIn_iff hasymm
+  simp only [CumulativeModel.Infers, hmin, forall_eq]
+  exact (heq.iff h.equivalence).symm.trans h.iff_forall_isNormal
+
+/-- Every cumulative consequence relation is defined by a strong cumulative model. Kraus, Lehmann,
+Magidor (1990), remark after Theorem 3.25, with Definition 3.14 corrected. -/
+theorem IsCumulative.exists_isStrong_model (h : IsCumulative S.toConsequenceSystem R) :
+    ∃ (St : Type v) (W : CumulativeModel S St), W.IsStrong ∧ ∀ α β, R α β ↔ W.Infers α β :=
+  -- Take the canonical model with the preference between formulas.
+  ⟨_, canonicalModel h (Preferred R) id (Preferred.asymm h.equivalence),
+    isStrong_canonicalModel h _ _, fun _ _ ↦ infers_canonicalModel h _ _⟩
 
 /-- **Representation theorem for cumulative relations**: a consequence relation is cumulative iff it
 is defined by some cumulative model. Kraus, Lehmann, Magidor (1990), Theorem 3.25. -/
-theorem isCumulative_iff_exists_model [S.toConsequenceSystem.IsCompact] :
+theorem isCumulative_iff_exists_model :
     IsCumulative S.toConsequenceSystem R ↔
       ∃ (St : Type v) (W : CumulativeModel S St), ∀ α β, R α β ↔ W.Infers α β := by
   constructor
-  · -- (→) Take the canonical model with the preference between formulas.
-    exact fun h ↦ ⟨_, canonicalModel h (Preferred R) (preferred_of h.reflexivity)
-      (not_preferred h.equivalence), fun _ _ ↦ infers_canonicalModel h _ _⟩
+  · -- (→) There is even a strong model.
+    intro h
+    obtain ⟨St, W, -, hW⟩ := h.exists_isStrong_model
+    exact ⟨St, W, hW⟩
   · -- (←) Soundness.
     rintro ⟨St, W, hW⟩
     obtain rfl : R = W.Infers := funext₂ fun α β ↦ propext (hW α β)
@@ -378,8 +468,8 @@ theorem not_equiv_of_transGen (hE : Rule.Equivalence R) (hR : Rule.Reflexivity R
   exact hne ((hα'.trans hE ⟨hα'δ', hδ'α'⟩).trans hE ⟨hδ'.2, hδ'.1⟩)
 
 /-- For a loop-cumulative relation: if `α` is a consequence of `γ`, then `γ` is not related to a
-formula equivalent to `α` by the transitive closure of the preference. This gives minimality in the
-completeness proof. Kraus, Lehmann, Magidor (1990), Lemma 4.7. -/
+formula equivalent to `α` by the transitive closure of the preference. Used for the finite models of
+Horn assertions. Kraus, Lehmann, Magidor (1990), Lemma 4.7. -/
 theorem IsLoopCumulative.not_transGen {C : ConsequenceSystem L} [C.IsClassical]
     (h : IsLoopCumulative C R) (hγ : R γ α) (hβ : Equiv R β α) :
     ¬Relation.TransGen (Preferred R) γ β := by
@@ -392,25 +482,34 @@ theorem IsLoopCumulative.not_transGen {C : ConsequenceSystem L} [C.IsClassical]
     have hαγ : Preferred R α γ := preferred_of h.reflexivity hγ fun h' ↦ heq ⟨h'.2, h'.1⟩
     exact not_equiv_of_transGen hE h.reflexivity h.loop (.head hαγ hγβ) ⟨hβ.2, hβ.1⟩
 
+/-- Every loop-cumulative consequence relation is defined by a strong cumulative model whose
+preference relation is a strict partial order. Kraus, Lehmann, Magidor (1990), Lemmas 4.7 and 4.8,
+with Definition 3.14 corrected. -/
+theorem IsLoopCumulative.exists_isStrong_model (h : IsLoopCumulative S.toConsequenceSystem R) :
+    ∃ (St : Type v) (W : CumulativeModel S St), IsStrictOrder St W.prec ∧ W.IsStrong ∧
+      ∀ α β, R α β ↔ W.Infers α β := by
+  -- The transitive closure of the preference between formulas is irreflexive, by the rule Loop.
+  have hirr : ∀ α, ¬Relation.TransGen (Preferred R) α α := fun α hα ↦
+    not_equiv_of_transGen h.equivalence h.reflexivity h.loop hα ⟨h.reflexivity α, h.reflexivity α⟩
+  -- So it is a strict partial order, in particular asymmetric. Take the canonical model for it.
+  refine ⟨_, canonicalModel h.toIsCumulative (Relation.TransGen (Preferred R)) .single
+    fun h₁ h₂ ↦ hirr _ (h₁.trans h₂), ?_, isStrong_canonicalModel h.toIsCumulative _ _,
+    fun _ _ ↦ infers_canonicalModel h.toIsCumulative _ _⟩
+  exact { irrefl := fun s ↦ hirr s.val.out
+          trans := fun _ _ _ h₁ h₂ ↦ Relation.TransGen.trans h₁ h₂ }
+
 /-- **Representation theorem for loop-cumulative relations**: a consequence relation is
 loop-cumulative iff it is defined by some cumulative ordered model, i.e. a cumulative model whose
 preference relation is a strict partial order. Kraus, Lehmann, Magidor (1990), Theorem 4.9, with
 Definition 4.1. -/
-theorem isLoopCumulative_iff_exists_model [S.toConsequenceSystem.IsCompact] :
+theorem isLoopCumulative_iff_exists_model :
     IsLoopCumulative S.toConsequenceSystem R ↔ ∃ (St : Type v) (W : CumulativeModel S St),
       IsStrictOrder St W.prec ∧ ∀ α β, R α β ↔ W.Infers α β := by
   constructor
-  · -- (→) The rule Equivalence holds in C.
+  · -- (→) There is even a strong model.
     intro h
-    have hE := h.equivalence
-    -- Take the canonical model with the transitive closure of the preference between formulas.
-    refine ⟨_, canonicalModel h.toIsCumulative (Relation.TransGen (Preferred R))
-      (fun hβ hne ↦ .single (preferred_of h.reflexivity hβ hne)) h.not_transGen, ?_,
-      fun _ _ ↦ infers_canonicalModel h.toIsCumulative _ _⟩
-    -- The transitive closure is transitive, and irreflexive by the previous lemma.
-    exact { irrefl := fun α hα ↦ not_equiv_of_transGen hE h.reflexivity h.loop hα
-              ⟨h.reflexivity _, h.reflexivity _⟩
-            trans := fun _ _ _ h₁ h₂ ↦ Relation.TransGen.trans h₁ h₂ }
+    obtain ⟨St, W, hord, -, hW⟩ := h.exists_isStrong_model
+    exact ⟨St, W, hord, hW⟩
   · -- (←) Soundness.
     rintro ⟨St, W, hord, hW⟩
     obtain rfl : R = W.Infers := funext₂ fun α β ↦ propext (hW α β)

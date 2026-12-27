@@ -40,9 +40,8 @@ the preferences permit. Lehmann, Magidor (1992), Section 5.7.
   below which there are only states in some `V_ρ` with `ρ < τ`. If `τ` is a limit, there may be a
   state `t` that is in no such `V_ρ`, although each formula that `t` satisfies is satisfied by a
   state in some `V_ρ`. Such a `t` prevents the states above it from being added, and then Lemma 5.19
-  fails; this is shown in `Krowlib.NonmonotonicReasoning.KLM.HeightCounterexample`. Here states
-  below `s` do not count if all their formulas are satisfied by states considered before. For
-  successor ordinals this makes no difference.
+  fails. Here states below `s` do not count if all their formulas are satisfied by states considered
+  before. For successor ordinals this makes no difference.
 * **Formulas instead of states.** `reached W τ` is the set of formulas satisfied by the states of
   the paper's `V_τ`; a state is in `V_τ` iff all formulas it satisfies are in this set.
 * The paper assumes that the preferential relation is well-founded, and so does this file.

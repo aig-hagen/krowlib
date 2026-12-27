@@ -132,4 +132,3 @@ public import Krowlib.NonmonotonicReasoning.KLM.Rank
 public import Krowlib.NonmonotonicReasoning.KLM.RationalClosure
 public import Krowlib.NonmonotonicReasoning.KLM.Chain
 public import Krowlib.NonmonotonicReasoning.KLM.Height
-public import Krowlib.NonmonotonicReasoning.KLM.HeightCounterexample
