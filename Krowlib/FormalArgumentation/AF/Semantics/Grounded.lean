@@ -98,7 +98,7 @@ and `AF.IsLimitedControversial.exists_isComplete_nonempty`.
 The paper obtains it as the limit of the transfinite sequence `Γⁱ(S)`. We take instead the least
 fixed point of `T ↦ S ∪ Γ(T)` (Knaster–Tarski), which is the same set. -/
 theorem IsAdmissible.exists_isLeast_isComplete_superset {S : Set U} (hadm : F.IsAdmissible S) :
-    ∃ E, IsLeast {E | F.IsComplete E ∧ S ⊆ E} E := by
+    ∃ E, IsLeast {T | F.IsComplete T ∧ S ⊆ T} E := by
   -- The least fixed point `L` of the monotone map `g(T) = S ∪ Γ(T)`.
   let g : Set U →o Set U := ⟨fun T ↦ S ∪ Γ_{F} T, fun _ _ h ↦ union_subset_union_right _
     (defended_mono h)⟩
@@ -130,7 +130,7 @@ theorem IsAdmissible.exists_isLeast_isComplete_superset {S : Set U} (hadm : F.Is
 extensions. First half of Dung (1995), Theorem 25(3). -/
 theorem exists_isGreatest_isComplete_lowerBounds {SE : Set (Set U)} (hne : SE.Nonempty)
     (hco : ∀ E ∈ SE, F.IsComplete E) :
-    ∃ E, IsGreatest ({E | F.IsComplete E} ∩ lowerBounds SE) E := by
+    ∃ E, IsGreatest ({T | F.IsComplete T} ∩ lowerBounds SE) E := by
   -- Let `S` be the union of `LB`, the admissible sets contained in each member of `SE`.
   let LB := {T | F.IsAdmissible T ∧ T ∈ lowerBounds SE}
   have hS : ⋃₀ LB ∈ lowerBounds SE := fun E' hE' ↦ sUnion_subset fun T hT ↦ hT.2 hE'
@@ -153,7 +153,7 @@ the complete extensions. Second half of Dung (1995), Theorem 25(3).
 
 The paper's proof only shows the first half (`AF.exists_isGreatest_isComplete_lowerBounds`). -/
 theorem exists_isLeast_isComplete_upperBounds (c : ℕ →o Set U) (hco : ∀ n, F.IsComplete (c n)) :
-    ∃ E, IsLeast ({E | F.IsComplete E} ∩ upperBounds (Set.range c)) E := by
+    ∃ E, IsLeast ({T | F.IsComplete T} ∩ upperBounds (Set.range c)) E := by
   -- The union of the sequence is admissible (Theorem 11(1)), since the sequence is increasing.
   have hadm : F.IsAdmissible (⋃₀ Set.range c) :=
     isAdmissible_sUnion (directedOn_range.2 c.monotone.directed_le)

@@ -17,11 +17,11 @@ on `AF.Semantics U`, so "`σ` satisfies admissibility" is `σ.Admissibility`.
 ## Main definitions
 
 * `AF.Semantics.ConflictFreeness σ`: every extension is conflict-free.
-  van der Torre, Vesic (2018), Principle 2.
+  Baroni, Giacomin (2007), Definition 8.
 * `AF.Semantics.Defence σ`: every extension defends its members.
   van der Torre, Vesic (2018), Principle 3.
 * `AF.Semantics.Admissibility σ`: every extension is admissible.
-  van der Torre, Vesic (2018), Principle 4.
+  Baroni, Giacomin (2007), Definition 12.
 * `AF.Semantics.StrongAdmissibility σ`: every extension strongly defends its members.
   Baroni, Giacomin (2007), Definition 14.
 
@@ -75,7 +75,7 @@ variable {U : Type*} (σ : Semantics U)
 /-! ### Definitions -/
 
 /-- `σ` satisfies the conflict-freeness principle: every extension is conflict-free.
-van der Torre, Vesic (2018), Principle 2; Baroni, Giacomin (2007), Definition 8. -/
+Baroni, Giacomin (2007), Definition 8. -/
 def ConflictFreeness : Prop := ∀ F, ∀ E ∈ σ F, F.IsConflictFree E
 
 /-- `σ` satisfies the defence principle: every extension defends each of its members.
@@ -83,7 +83,7 @@ van der Torre, Vesic (2018), Principle 3. -/
 def Defence : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ E, F.Defends E a
 
 /-- `σ` satisfies the admissibility principle: every extension is admissible.
-van der Torre, Vesic (2018), Principle 4; Baroni, Giacomin (2007), Definition 12. -/
+Baroni, Giacomin (2007), Definition 12. -/
 def Admissibility : Prop := ∀ F, ∀ E ∈ σ F, F.IsAdmissible E
 
 /-- `σ` satisfies the strong admissibility principle: every extension strongly defends each of its
@@ -167,13 +167,12 @@ theorem stage_conflictFreeness : (stage : Semantics U).ConflictFreeness :=
   -- Stage extensions are conflict-free by definition.
   fun _ _ hstg ↦ hstg.isConflictFree
 
-/-- Stage semantics does not satisfy defence: in the cycle `0 → 1 → 2 → 0`, `{0}` is a stage
-extension, but it does not defend `0` against `2`.
-van der Torre, Vesic (2018), Table 1 and Figure 1. -/
+/-- Stage semantics does not satisfy defence. van der Torre, Vesic (2018), Table 1 and Figure 1. -/
 theorem stage_not_defence : ¬(stage : Semantics (Fin 3)).Defence := by
   intro h
   -- The cycle `0 → 1 → 2 → 0`.
   let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  -- `{0}` is a stage extension, but it does not defend `0` against `2`.
   have hstg : F.IsStage {0} := by decide
   have hdef : ¬F.Defends {0} 0 := by decide
   exact hdef (h _ {0} hstg 0 rfl)
@@ -217,9 +216,9 @@ theorem grounded_strongAdmissibility : (grounded : Semantics U).StrongAdmissibil
 
 /-! ### Semantics not satisfying strong admissibility -/
 
-/-- Stable semantics does not satisfy strong admissibility: in `0 ⇄ 1`, the stable extension `{0}`
-does not strongly defend `0` against `1`. Baroni, Giacomin (2007), Table 1. -/
+/-- Stable semantics does not satisfy strong admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem stable_not_strongAdmissibility : ¬(stable : Semantics (Fin 2)).StrongAdmissibility :=
+  -- In `0 ⇄ 1`, the stable extension `{0}` does not strongly defend `0` against `1`.
   fun h ↦ twoCycle_not_le.1 (strongAdmissibility_iff_le.1 h)
 
 /-- Semi-stable semantics does not satisfy strong admissibility. Baroni, Giacomin (2007),
@@ -253,14 +252,14 @@ Table 1. -/
 theorem naive_not_strongAdmissibility : ¬(naive : Semantics (Fin 2)).StrongAdmissibility :=
   fun h ↦ stage_not_strongAdmissibility (h.of_le stage_le_naive)
 
-/-- Ideal semantics does not satisfy strong admissibility: in `0 → 0, 0 ⇄ 1`, the ideal extension
-`{1}` does not strongly defend `1` against `0`. Baroni, Giacomin (2007), Table 1. -/
+/-- Ideal semantics does not satisfy strong admissibility. Baroni, Giacomin (2007), Table 1. -/
 theorem ideal_not_strongAdmissibility : ¬(ideal : Semantics (Fin 2)).StrongAdmissibility :=
+  -- In `0 → 0, 0 ⇄ 1`, the ideal extension `{1}` does not strongly defend `1` against `0`.
   fun h ↦ selfAttacker_twoCycle_not_le.2.2.1 (strongAdmissibility_iff_le.1 h)
 
-/-- Eager semantics does not satisfy strong admissibility: in `0 → 0, 0 ⇄ 1`, the eager extension
-`{1}` does not strongly defend `1` against `0`. van der Torre, Vesic (2018), Table 1. -/
+/-- Eager semantics does not satisfy strong admissibility. van der Torre, Vesic (2018), Table 1. -/
 theorem eager_not_strongAdmissibility : ¬(eager : Semantics (Fin 2)).StrongAdmissibility :=
+  -- In `0 → 0, 0 ⇄ 1`, the eager extension `{1}` does not strongly defend `1` against `0`.
   fun h ↦ selfAttacker_twoCycle_not_le.2.2.2 (strongAdmissibility_iff_le.1 h)
 
 end AF.Semantics

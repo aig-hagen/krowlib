@@ -125,13 +125,13 @@ theorem stable_meaninglessReduct : (stable : Semantics U).MeaninglessReduct := b
   refine Subset.antisymm (fun E' hst' ↦ subset_empty_iff.1 (stable.subset_args ⊥ E' hst'))
     (singleton_subset_iff.2 ⟨isAdmissible_empty.isConflictFree, fun a ha ↦ ha.elim⟩)
 
-/-- Admissible semantics does not satisfy meaningless reduct: for a single unattacked argument `0`,
-`∅` is admissible, and its reduct still has the admissible set `{0}`. -/
+/-- Admissible semantics does not satisfy meaningless reduct. -/
 theorem admissible_not_meaninglessReduct :
     ¬(admissible : Semantics (Fin 1)).MeaninglessReduct := by
   intro h
   -- A single argument `0` without attacks.
   let F : AF (Fin 1) := AF({0}, ∅)
+  -- Both `∅` and `{0}` are admissible.
   have hempty : F.IsAdmissible ∅ := by decide
   have hzero : {0} ∈ admissible F := by
     rw [mem_admissible]
@@ -228,13 +228,11 @@ theorem stronglyAdmissible_modularization :
 
 /-! ### Naive semantics -/
 
-/-- Naive semantics does not satisfy modularization: in the cycle `0 → 1 → 2 → 0`, `{0}` is naive
-and `{2}` is naive in the `{0}`-reduct, but `2` attacks `0`.
-Baumann, Brewka, Ulbricht (2022), Example 6.5, with the arguments `a₁, a₂, a₃` numbered
-`0, 1, 2`. -/
+/-- Naive semantics does not satisfy modularization. Baumann, Brewka, Ulbricht (2022), Example 6.5.
+-/
 theorem naive_not_modularization : ¬(naive : Semantics (Fin 3)).Modularization := by
   intro h
-  -- The cycle `0 → 1 → 2 → 0`.
+  -- The cycle `0 → 1 → 2 → 0`; the paper calls the arguments `a₁, a₂, a₃`.
   let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
   have hzero : F.IsNaive {0} := by decide
   -- The only argument of the reduct is `2`, which does not attack itself.

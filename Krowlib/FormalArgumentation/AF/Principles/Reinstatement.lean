@@ -9,32 +9,34 @@ public import Krowlib.FormalArgumentation.AF.Decidable
 public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 
 /-!
-# The reinstatement and CF-reinstatement principles
+# The reinstatement, weak reinstatement and CF-reinstatement principles
 
 Reinstatement is the counterpart of defence: an extension contains every argument it defends.
 
 ## Main definitions
 
 * `AF.Semantics.Reinstatement σ`: every extension contains the arguments it defends.
-  van der Torre, Vesic (2018), Principle 8.
+  Baroni, Giacomin (2007), Definition 15.
+* `AF.Semantics.WeakReinstatement σ`: every extension contains the arguments it strongly defends.
+  Baroni, Giacomin (2007), Definition 16.
 * `AF.Semantics.CFReinstatement σ`: every extension contains the arguments that it defends and is
-  not in conflict with. van der Torre, Vesic (2018), Principle 10.
+  not in conflict with. Baroni, Giacomin (2007), Definition 17.
 
 ## Main results
 
+* `AF.Semantics.Reinstatement.weakReinstatement`: reinstatement implies weak reinstatement.
+  van der Torre, Vesic (2018), Observation 4.
 * `AF.Semantics.Reinstatement.cfReinstatement`: reinstatement implies CF-reinstatement.
   van der Torre, Vesic (2018), Observation 5.
 * `AF.Semantics.Reinstatement.of_le`: reinstatement carries over to every semantics with fewer
   extensions.
 * Complete, grounded, preferred, stable, semi-stable, ideal and eager semantics satisfy
-  reinstatement, hence also CF-reinstatement. Baroni, Giacomin (2007), Table 1; for ideal
-  semantics Proposition 48; for eager semantics van der Torre, Vesic (2018), Table 1.
-* Naive and stage semantics satisfy CF-reinstatement, but not reinstatement. So CF-reinstatement
-  does not imply reinstatement. van der Torre, Vesic (2018), Table 1.
-* `AF.Semantics.admissible_not_cfReinstatement`, `AF.Semantics.admissible_not_reinstatement`:
-  admissible semantics satisfies neither principle.
-* `AF.Semantics.stronglyAdmissible_not_cfReinstatement`,
-  `AF.Semantics.stronglyAdmissible_not_reinstatement`: neither does strongly admissible semantics.
+  reinstatement, hence also weak reinstatement and CF-reinstatement. Baroni, Giacomin (2007), Table
+  1; for ideal semantics Proposition 48; for eager semantics van der Torre, Vesic (2018), Table 1.
+* Naive and stage semantics satisfy CF-reinstatement, but neither reinstatement nor weak
+  reinstatement. So CF-reinstatement implies neither of the two. van der Torre, Vesic (2018), Table
+  1.
+* Admissible and strongly admissible semantics satisfy none of the three principles.
 
 ## References
 
@@ -55,18 +57,27 @@ variable {U : Type*} (σ : Semantics U)
 /-! ### Definitions -/
 
 /-- `σ` satisfies the reinstatement principle: every extension contains each argument it defends.
-van der Torre, Vesic (2018), Principle 8; Baroni, Giacomin (2007), Definition 15. -/
+Baroni, Giacomin (2007), Definition 15. -/
 def Reinstatement : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ F.args, F.Defends E a → a ∈ E
+
+/-- `σ` satisfies the weak reinstatement principle: every extension contains each argument it
+strongly defends. Baroni, Giacomin (2007), Definition 16. -/
+def WeakReinstatement : Prop := ∀ F, ∀ E ∈ σ F, ∀ a ∈ F.args, F.StronglyDefends E a → a ∈ E
 
 /-- `σ` satisfies the CF-reinstatement principle: every extension `E` contains each argument `a`
 that it defends and for which `E ∪ {a}` is conflict-free.
-van der Torre, Vesic (2018), Principle 10; Baroni, Giacomin (2007), Definition 17. -/
+Baroni, Giacomin (2007), Definition 17. -/
 def CFReinstatement : Prop :=
   ∀ F, ∀ E ∈ σ F, ∀ a ∈ F.args, F.Defends E a ∧ F.IsConflictFree (E ∪ {a}) → a ∈ E
 
 variable {σ}
 
 /-! ### Relations between the principles -/
+
+/-- Reinstatement implies weak reinstatement. van der Torre, Vesic (2018), Observation 4. -/
+theorem Reinstatement.weakReinstatement (h : σ.Reinstatement) : σ.WeakReinstatement :=
+  -- What an extension strongly defends, it also defends.
+  fun F E hE a ha hsd ↦ h F E hE a ha hsd.defends
 
 /-- Reinstatement implies CF-reinstatement. van der Torre, Vesic (2018), Observation 5. -/
 theorem Reinstatement.cfReinstatement (h : σ.Reinstatement) : σ.CFReinstatement :=
@@ -110,13 +121,13 @@ theorem eager_reinstatement : (eager : Semantics U).Reinstatement :=
 
 /-! ### Admissible and strongly admissible semantics -/
 
-/-- Admissible semantics does not satisfy CF-reinstatement: for a single unattacked argument `0`,
-the admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
+/-- Admissible semantics does not satisfy CF-reinstatement. -/
 theorem admissible_not_cfReinstatement :
     ¬(admissible : Semantics (Fin 1)).CFReinstatement := by
   intro h
   -- A single argument `0` without attacks.
   let F : AF (Fin 1) := AF({0}, ∅)
+  -- `∅` is admissible and defends `0`, and `{0}` is conflict-free.
   have hadm : F.IsAdmissible ∅ := by decide
   have hdef : F.Defends ∅ 0 := by decide
   have hcf : F.IsConflictFree (∅ ∪ {0}) := by decide
@@ -128,13 +139,13 @@ CF-reinstatement. -/
 theorem admissible_not_reinstatement : ¬(admissible : Semantics (Fin 1)).Reinstatement :=
   fun h ↦ admissible_not_cfReinstatement h.cfReinstatement
 
-/-- Strongly admissible semantics does not satisfy CF-reinstatement: for a single unattacked
-argument `0`, the strongly admissible set `∅` defends `0`, and `{0}` is conflict-free. -/
+/-- Strongly admissible semantics does not satisfy CF-reinstatement. -/
 theorem stronglyAdmissible_not_cfReinstatement :
     ¬(stronglyAdmissible : Semantics (Fin 1)).CFReinstatement := by
   intro h
   -- A single argument `0` without attacks.
   let F : AF (Fin 1) := AF({0}, ∅)
+  -- `∅` is strongly admissible and defends `0`, and `{0}` is conflict-free.
   have hsa : F.IsStronglyAdmissible ∅ := by decide
   have hdef : F.Defends ∅ 0 := by decide
   have hcf : F.IsConflictFree (∅ ∪ {0}) := by decide
@@ -146,6 +157,24 @@ CF-reinstatement. -/
 theorem stronglyAdmissible_not_reinstatement :
     ¬(stronglyAdmissible : Semantics (Fin 1)).Reinstatement :=
   fun h ↦ stronglyAdmissible_not_cfReinstatement h.cfReinstatement
+
+/-- Strongly admissible semantics does not satisfy weak reinstatement. -/
+theorem stronglyAdmissible_not_weakReinstatement :
+    ¬(stronglyAdmissible : Semantics (Fin 1)).WeakReinstatement := by
+  intro h
+  -- A single argument `0` without attacks.
+  let F : AF (Fin 1) := AF({0}, ∅)
+  have hsa : F.IsStronglyAdmissible ∅ := by decide
+  -- `∅` strongly defends `0`, since `0` has no attackers.
+  have hsd : F.StronglyDefends ∅ 0 := ⟨∅, empty_subset _, by decide, by simp⟩
+  -- Weak reinstatement yields the contradiction `0 ∈ ∅`.
+  exact h _ ∅ hsa 0 (by decide) hsd
+
+/-- Admissible semantics does not satisfy weak reinstatement: otherwise strongly admissible
+semantics would satisfy it too, since strongly admissible sets are admissible. -/
+theorem admissible_not_weakReinstatement :
+    ¬(admissible : Semantics (Fin 1)).WeakReinstatement :=
+  fun h ↦ stronglyAdmissible_not_weakReinstatement fun F E hE ↦ h F E hE.isAdmissible
 
 /-! ### Naive and stage semantics -/
 
@@ -159,9 +188,8 @@ van der Torre, Vesic (2018), Table 1. -/
 theorem stage_cfReinstatement : (stage : Semantics U).CFReinstatement :=
   fun F E hstg ↦ naive_cfReinstatement F E hstg.isNaive
 
-/-- Stage semantics does not satisfy reinstatement: in the cycle `0 → 1 → 2 → 0`, `{0}` is a stage
-extension and defends `2` against `1`, but does not contain `2`.
-van der Torre, Vesic (2018), Table 1 and Figure 1. -/
+/-- Stage semantics does not satisfy reinstatement. van der Torre, Vesic (2018), Table 1 and Figure
+1. -/
 theorem stage_not_reinstatement : ¬(stage : Semantics (Fin 3)).Reinstatement := by
   intro h
   -- The cycle `0 → 1 → 2 → 0`.
@@ -176,5 +204,23 @@ theorem stage_not_reinstatement : ¬(stage : Semantics (Fin 3)).Reinstatement :=
 since stage extensions are naive. van der Torre, Vesic (2018), Table 1. -/
 theorem naive_not_reinstatement : ¬(naive : Semantics (Fin 3)).Reinstatement :=
   fun h ↦ stage_not_reinstatement (h.of_le stage_le_naive)
+
+/-- Stage semantics does not satisfy weak reinstatement. van der Torre, Vesic (2018), Table 1 and
+Figure 5. -/
+theorem stage_not_weakReinstatement : ¬(stage : Semantics (Fin 3)).WeakReinstatement := by
+  intro h
+  -- `0 → 1 → 2`, where `2` attacks itself.
+  let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 2)})
+  have hstg : F.IsStage {1} := by decide
+  -- `{1}` strongly defends `0`, since `0` has no attackers.
+  have hsd : F.StronglyDefends {1} 0 := ⟨∅, empty_subset _, by decide, by simp⟩
+  -- Weak reinstatement yields the contradiction `0 ∈ {1}`.
+  have hmem : (0 : Fin 3) ∈ ({1} : Set (Fin 3)) := h _ {1} hstg 0 (by decide) hsd
+  simp at hmem
+
+/-- Naive semantics does not satisfy weak reinstatement: otherwise stage semantics would satisfy it
+too, since stage extensions are naive. van der Torre, Vesic (2018), Table 1 and Figure 5. -/
+theorem naive_not_weakReinstatement : ¬(naive : Semantics (Fin 3)).WeakReinstatement :=
+  fun h ↦ stage_not_weakReinstatement fun F E hE ↦ h F E hE.isNaive
 
 end AF.Semantics

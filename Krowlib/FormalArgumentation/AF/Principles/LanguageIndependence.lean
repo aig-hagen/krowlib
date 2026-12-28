@@ -16,7 +16,7 @@ The extensions of a framework depend only on its attacks, not on the names of it
 ## Main definitions
 
 * `AF.Semantics.LanguageIndependence σ`: isomorphic frameworks have the same extensions, up to the
-  isomorphism. van der Torre, Vesic (2018), Principle 1.
+  isomorphism. Baroni, Giacomin (2007), Definition 7.
 
 ## Main results
 
@@ -54,7 +54,7 @@ variable {U : Type*} (σ : Semantics U)
 
 /-- `σ` satisfies the language independence principle: if `m` is an isomorphism from `F` to `G`, the
 extensions of `G` are the images under `m` of the extensions of `F`.
-van der Torre, Vesic (2018), Principle 1; Baroni, Giacomin (2007), Definition 7. -/
+Baroni, Giacomin (2007), Definition 7. -/
 def LanguageIndependence : Prop :=
   ∀ (F G : AF U) (m : U → U), IsIsomorphism m F G → σ G = {m '' E | E ∈ σ F}
 

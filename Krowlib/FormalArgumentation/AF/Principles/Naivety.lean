@@ -67,46 +67,46 @@ theorem stable_naivety : (stable : Semantics U).Naivety :=
 
 /-! ### Semantics not satisfying naivety -/
 
-/-- Grounded semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the grounded
-extension, but it is not naive. van der Torre, Vesic (2018), Table 1.
+/-- Grounded semantics does not satisfy naivety. van der Torre, Vesic (2018), Table 1.
 
 The paper gives no counterexample. -/
 theorem grounded_not_naivety : ¬(grounded : Semantics (Fin 3)).Naivety := by
   intro h
   -- The cycle `0 → 1 → 2 → 0`.
   let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  -- `∅` is the grounded extension, but it is not naive.
   have hgr : F.IsGrounded ∅ := by decide
   have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hgr)
 
-/-- Semi-stable semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is a
-semi-stable extension, but it is not naive. van der Torre, Vesic (2018), Table 1.
+/-- Semi-stable semantics does not satisfy naivety. van der Torre, Vesic (2018), Table 1.
 
 The paper gives no counterexample. -/
 theorem semiStable_not_naivety : ¬(semiStable : Semantics (Fin 3)).Naivety := by
   intro h
   -- The cycle `0 → 1 → 2 → 0`.
   let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  -- `∅` is a semi-stable extension, but it is not naive.
   have hss : F.IsSemiStable ∅ := by decide
   have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hss)
 
-/-- Ideal semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the ideal
-extension, but it is not naive. van der Torre, Vesic (2018), Table 1. -/
+/-- Ideal semantics does not satisfy naivety. van der Torre, Vesic (2018), Table 1. -/
 theorem ideal_not_naivety : ¬(ideal : Semantics (Fin 3)).Naivety := by
   intro h
   -- The cycle `0 → 1 → 2 → 0`.
   let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  -- `∅` is the ideal extension, but it is not naive.
   have hid : F.IsIdeal ∅ := by decide
   have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hid)
 
-/-- Eager semantics does not satisfy naivety: in the cycle `0 → 1 → 2 → 0`, `∅` is the eager
-extension, but it is not naive. van der Torre, Vesic (2018), Table 1. -/
+/-- Eager semantics does not satisfy naivety. van der Torre, Vesic (2018), Table 1. -/
 theorem eager_not_naivety : ¬(eager : Semantics (Fin 3)).Naivety := by
   intro h
   -- The cycle `0 → 1 → 2 → 0`.
   let F : AF (Fin 3) := AF({0, 1, 2}, {(0, 1), (1, 2), (2, 0)})
+  -- `∅` is the eager extension, but it is not naive.
   have hea : F.IsEager ∅ := by decide
   have hna : ¬F.IsNaive ∅ := by decide
   exact hna (h _ ∅ hea)
