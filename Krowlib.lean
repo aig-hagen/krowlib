@@ -32,6 +32,8 @@ public import Krowlib.FormalArgumentation.AF.Principles.Naivety
 public import Krowlib.FormalArgumentation.AF.Principles.IMaximality
 public import Krowlib.FormalArgumentation.AF.Principles.LanguageIndependence
 public import Krowlib.FormalArgumentation.AF.Principles.Modularization
+public import Krowlib.FormalArgumentation.AF.Principles.Directionality
+public import Krowlib.FormalArgumentation.AF.Principles.AllowingAbstention
 public import Krowlib.FormalArgumentation.AF.Equivalence.Standard
 public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Admissible
 public import Krowlib.FormalArgumentation.AF.Equivalence.Strong.Basic

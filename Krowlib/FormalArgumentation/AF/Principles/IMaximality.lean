@@ -14,7 +14,7 @@ public import Krowlib.FormalArgumentation.AF.Semantics.Relations
 ## Main definitions
 
 * `AF.Semantics.IMaximality σ`: no extension is a proper subset of another one.
-  van der Torre, Vesic (2018), Principle 11.
+  Baroni, Giacomin (2007), Definition 9.
 
 ## Main results
 
@@ -50,7 +50,7 @@ variable {U : Type*} (σ : Semantics U)
 /-! ### Definition -/
 
 /-- `σ` satisfies the I-maximality principle: if an extension is contained in another one, the two
-are equal. van der Torre, Vesic (2018), Principle 11; Baroni, Giacomin (2007), Definition 9. -/
+are equal. Baroni, Giacomin (2007), Definition 9. -/
 def IMaximality : Prop := ∀ F, ∀ E₁ ∈ σ F, ∀ E₂ ∈ σ F, E₁ ⊆ E₂ → E₁ = E₂
 
 variable {σ}
@@ -109,14 +109,14 @@ theorem eager_iMaximality : (eager : Semantics U).IMaximality :=
 
 /-! ### Complete, admissible and strongly admissible semantics -/
 
-/-- Complete semantics does not satisfy I-maximality: in `0 ⇄ 1`, both `∅` and `{0}` are complete.
-Baroni, Giacomin (2007), Table 1.
+/-- Complete semantics does not satisfy I-maximality. Baroni, Giacomin (2007), Table 1.
 
 The papers give no counterexample. -/
 theorem complete_not_iMaximality : ¬(complete : Semantics (Fin 2)).IMaximality := by
   intro h
   -- The mutual attack `0 ⇄ 1`.
   let F : AF (Fin 2) := AF({0, 1}, {(0, 1), (1, 0)})
+  -- Both `∅` and `{0}` are complete.
   have hempty : F.IsComplete ∅ := by decide
   have hzero : F.IsComplete {0} := by decide
   -- I-maximality yields the contradiction `∅ = {0}`.
@@ -127,13 +127,13 @@ it too, since complete extensions are admissible. -/
 theorem admissible_not_iMaximality : ¬(admissible : Semantics (Fin 2)).IMaximality :=
   fun h ↦ complete_not_iMaximality (h.of_le complete_le_admissible)
 
-/-- Strongly admissible semantics does not satisfy I-maximality: for a single unattacked argument
-`0`, both `∅` and `{0}` are strongly admissible. -/
+/-- Strongly admissible semantics does not satisfy I-maximality. -/
 theorem stronglyAdmissible_not_iMaximality :
     ¬(stronglyAdmissible : Semantics (Fin 1)).IMaximality := by
   intro h
   -- A single argument `0` without attacks.
   let F : AF (Fin 1) := AF({0}, ∅)
+  -- Both `∅` and `{0}` are strongly admissible.
   have hempty : F.IsStronglyAdmissible ∅ := by decide
   have hzero : F.IsStronglyAdmissible {0} := by decide
   -- I-maximality yields the contradiction `∅ = {0}`.
