@@ -12,8 +12,7 @@ public import Krowlib.DescriptionLogic.Basic
 
 Syntax and semantics of the concepts of EL, the description logic with the constructors `⊤`,
 conjunction and existential restriction. TBoxes, models and subsumption are those of
-`DescriptionLogic/Basic.lean`. Baader, Horrocks, Lutz, Sattler (2017), Chapter 6;
-Baader, Brandt, Lutz (2005).
+`DescriptionLogic/Basic.lean`. Baader, Brandt, Lutz (2005), Section 2.
 
 ## Main definitions
 
@@ -42,8 +41,6 @@ Baader, Brandt, Lutz (2005).
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 6.
 * F. Baader, S. Brandt, C. Lutz, *Pushing the EL envelope*, IJCAI 2005.
 -/
 
@@ -58,7 +55,9 @@ universe u₁ u₂ u₃ v w
 /-! ### Syntax -/
 
 /-- The concepts of EL over the concept names `NC` and the role expressions `R`:
-`C ::= A | ⊤ | C ⊓ D | ∃r.C`. Baader et al. (2017), Chapter 6. -/
+`C ::= A | ⊤ | C ⊓ D | ∃r.C`. Baader, Brandt, Lutz (2005), Table 1.
+
+Deviation: the table gives the larger logic EL⁺⁺; here only the constructors of EL. -/
 inductive Concept (NC : Type u₁) (R : Type v) (NI : Type u₃) : Type (max u₁ v) where
   /-- A concept name `A`. -/
   | atom (A : NC) : Concept NC R NI
@@ -109,7 +108,7 @@ protected theorem cases {motive : Concept NC R NI → Prop} (atom : ∀ A, motiv
 variable [RoleLanguage R NR] {I : Interpretation NC NR NI Δ} {C D : Concept NC R NI} {x : Δ}
 
 /-- `C^I`: the extension of the concept `C` in the interpretation `I`.
-Baader et al. (2017), Chapter 6. -/
+Baader, Brandt, Lutz (2005), Table 1. -/
 def ext (I : Interpretation NC NR NI Δ) : Concept NC R NI → Set Δ
   | atom A => I.concept A
   | top => Set.univ
@@ -179,8 +178,7 @@ theorem satisfies_full (g : GCI (Concept NC NR NI)) : full NC NR NI ⊨ g := by
   rw [ext_full D]
   exact Set.subset_univ _
 
-/-- Every EL TBox is consistent: EL cannot express a contradiction.
-Baader et al. (2017), Chapter 6. -/
+/-- Every EL TBox is consistent: EL cannot express a contradiction. -/
 theorem consistent (T : TBox (Concept NC NR NI)) : Consistent T :=
   -- The one-element interpretation `full` satisfies every inclusion of `T`.
   ⟨PUnit, ⟨PUnit.unit⟩, full NC NR NI, fun g _ ↦ satisfies_full g⟩

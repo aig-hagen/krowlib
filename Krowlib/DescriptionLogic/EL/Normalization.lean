@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 Every EL TBox can be translated into a TBox in normal form that has the same consequences over the
 original concept names and is only linearly larger. With this translation, the completion rules
 decide subsumption between arbitrary EL concepts with respect to arbitrary EL TBoxes.
-Baader, Brandt, Lutz (2005); Baader, Horrocks, Lutz, Sattler (2017), Chapter 6.
+Baader, Brandt, Lutz (2005), Section 3.
 
 ## Main definitions
 
@@ -42,8 +42,8 @@ Baader, Brandt, Lutz (2005); Baader, Horrocks, Lutz, Sattler (2017), Chapter 6.
 
 ## Implementation notes
 
-* The literature normalizes by rewriting axioms step by step and introduces a fresh concept name
-  whenever a complex concept has to be split. Here every subconcept `C` of the TBox gets a name at
+* The source introduces new concept names and leaves the details of the transformation to its
+  technical report. Here every subconcept `C` of the TBox gets a name at
   once, and the type of names of the normal form is the type of concepts itself: the name of `C` is
   `Concept.atom C`. This needs no choice of fresh names and no termination argument. The concept
   name `A` becomes `Concept.atom (Concept.atom A)`.
@@ -53,8 +53,6 @@ Baader, Brandt, Lutz (2005); Baader, Horrocks, Lutz, Sattler (2017), Chapter 6.
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 6.
 * F. Baader, S. Brandt, C. Lutz, *Pushing the EL envelope*, IJCAI 2005.
 -/
 
@@ -145,10 +143,10 @@ def Concept.definition : Concept NC R NI → TBox (Concept (Concept NC R NI) R N
 
 /-- The normal form of the TBox `T`: the definitions of the names of all subconcepts of `T`, and for
 each axiom `C ⊑ D` of `T` the inclusion between the names of `C` and `D`.
-Baader, Brandt, Lutz (2005).
+Baader, Brandt, Lutz (2005), Section 3.
 
-Deviation: the paper introduces names step by step and only where they are needed; see the
-implementation notes. -/
+Deviation: the source does not spell out its transformation; this one names all subconcepts at once,
+see the implementation notes. -/
 def normalize (T : TBox (Concept NC R NI)) : TBox (Concept (Concept NC R NI) R NI) :=
   (⋃ C ∈ subconcepts T, C.definition) ∪ GCI.map .atom '' T
 
@@ -169,7 +167,8 @@ theorem Concept.isNormal_definition {C : Concept NC R NI} :
     rcases hg with rfl | rfl
     exacts [.exRight r trivial trivial, .exLeft r trivial trivial]
 
-/-- `normalize T` is in normal form. Baader, Brandt, Lutz (2005). -/
+/-- `normalize T` is in normal form. Baader, Brandt, Lutz (2005), Lemma 1 (the reduction yields a
+normalized TBox). -/
 theorem isNormal_normalize (T : TBox (Concept NC R NI)) : ∀ g ∈ normalize T, IsNormal g := by
   rintro g (hg | ⟨g, -, rfl⟩)
   · -- An axiom from the definition of a name.
@@ -311,7 +310,9 @@ theorem Concept.ext_toNames [RoleLanguage R NR] (J : Interpretation (Concept NC 
     exact exists_congr fun y ↦ and_congr Iff.rfl (by rw [ih])
 
 /-- The normal form is a conservative extension: `normalize T` and `T` entail the same subsumptions
-between concepts over the original concept names. Baader, Brandt, Lutz (2005). -/
+between concepts over the original concept names. Baader, Brandt, Lutz (2005), Lemma 1.
+
+Deviation: only the correctness of the reduction; that it takes linear time is not formalized. -/
 theorem entails_normalize_iff {T : TBox (Concept NC NR NI)} {C D : Concept NC NR NI} :
     normalize T ⊫ C.toNames ⊑ D.toNames ↔ T ⊫ C ⊑ D := by
   constructor
@@ -361,7 +362,10 @@ theorem entails_withConcepts_iff {T : TBox (Concept NC NR NI)} {C D : Concept NC
 
 /-- The completion rules are sound and complete for arbitrary EL concepts and TBoxes: `T` entails
 `C ⊑ D` iff the inclusion between the names of `C` and `D` is derivable from the normal form of `T`
-(extended by names for `C` and `D`). Baader, Brandt, Lutz (2005). -/
+(extended by names for `C` and `D`). Baader, Brandt, Lutz (2005), Lemmas 1 and 3.
+
+Deviation: the source reduces `C ⊑ D` to new concept names `A`, `B` with the axioms `A ⊑ C` and
+`D ⊑ B`; here `C` and `D` get their names from the normal form. -/
 theorem derives_normalize_iff {T : TBox (Concept NC NR NI)} {C D : Concept NC NR NI} :
     Derives (normalize (withConcepts T C D)) (.atom C ⊑ .atom D) ↔ T ⊫ C ⊑ D := by
   -- `C` and `D` are subconcepts of the extended TBox, as sides of the added axioms.
@@ -459,8 +463,8 @@ theorem finite_normalize {T : TBox (Concept NC R NI)} (hT : T.Finite) : (normali
   (Set.Finite.biUnion (finite_subconcepts hT) fun C _ ↦ C.finite_definition).union (hT.image _)
 
 /-- The normal form is linear in the size of the TBox: it has at most `3 · s + t` axioms, for `s`
-subconcepts and `t` axioms of `T`. Baader, Brandt, Lutz (2005) state linear size; this form of the
-bound is ours. -/
+subconcepts and `t` axioms of `T`. Baader, Brandt, Lutz (2005), Section 3, state
+without proof that the size is linear; this form of the bound is ours. -/
 theorem ncard_normalize_le {T : TBox (Concept NC R NI)} (hT : T.Finite) :
     (normalize T).ncard ≤ 3 * (subconcepts T).ncard + T.ncard := by
   classical

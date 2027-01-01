@@ -14,7 +14,8 @@ public import Krowlib.Logic.FirstOrder.Basic
 The standard translation of ALC into first-order logic: concept names become unary relation symbols,
 role names binary ones and individual names constants. A concept becomes a formula with one free
 variable and a GCI `C ⊑ D` the sentence `∀x (π_x(C) → π_x(D))`. The translation preserves extensions
-and preserves and reflects entailment. Baader, Horrocks, Lutz, Sattler (2017), Chapter 2.
+and preserves and reflects entailment. Baader, Nutt (2007), Section 2.2.1.3, for concepts; the
+source does not translate GCIs, individual names and entailment there.
 
 ## Main definitions
 
@@ -34,16 +35,17 @@ and preserves and reflects entailment. Baader, Horrocks, Lutz, Sattler (2017), C
 ## Implementation notes
 
 * The free variable of `C.toBounded n` is the last of `n + 1` bound variables in scope (de Bruijn
-  levels, as in Mathlib). The textbook alternates between two variables `x` and `y` instead, which
-  shows that ALC lies in the two-variable fragment; this is not formalized.
+  levels, as in Mathlib). Two variables that are used alternately would suffice, so ALC lies in the
+  two-variable fragment; this is not formalized.
 * The preservation of extensions holds for every type `R` of role expressions, each of which becomes
   a relation symbol. Entailment is transferred for role names only, since a structure can interpret
   the symbols of complex role expressions arbitrarily.
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 2.
+* F. Baader, W. Nutt, *Basic Description Logics*, Chapter 2 of F. Baader, D. Calvanese,
+  D. L. McGuinness, D. Nardi, P. F. Patel-Schneider (eds.), *The Description Logic Handbook*, 2nd
+  ed., Cambridge University Press (2007).
 -/
 
 @[expose] public section
@@ -72,7 +74,9 @@ inductive FORel (NC : Type u₁) (R : Type v) : ℕ → Type (max u₁ v) where
   | role (r : R) : FORel NC R 2
 
 /-- The first-order signature of the description logic signature.
-Baader et al. (2017), Chapter 2. -/
+Baader, Nutt (2007), Section 2.2.1.3.
+
+Deviation: the constants for individual names are added. -/
 def language (NC : Type u₁) (R : Type v) (NI : Type u₃) : Language.{u₃, max u₁ v} :=
   ⟨FOFunc NI, FORel NC R⟩
 
@@ -113,9 +117,9 @@ theorem structureOf_interpretationOf (M : Type w) [S : (language NC NR NI).Struc
 /-! ### The standard translation -/
 
 /-- The standard translation `π_x(C)`: a formula that holds iff the value of the last of the `n + 1`
-bound variables in scope is in the extension of `C`. Baader et al. (2017), Chapter 2.
+bound variables in scope is in the extension of `C`. Baader, Nutt (2007), Section 2.2.1.3 (`φ_C`).
 
-Deviation: de Bruijn levels instead of the two alternating variables of the textbook. -/
+Deviation: the new variable of a restriction is given by de Bruijn levels instead of a name. -/
 def Concept.toBounded : Concept NC R NI → (n : ℕ) →
     (language NC R NI).BoundedFormula Empty (n + 1)
   -- `A(x)` for a concept name `A`.
@@ -134,7 +138,7 @@ def Concept.toBounded : Concept NC R NI → (n : ℕ) →
   | .all r C, n => ∀' (Relations.boundedFormula₂ (L := language NC R NI) (FORel.role r)
       (&(Fin.last n).castSucc) (&(Fin.last (n + 1))) ⟹ C.toBounded (n + 1))
 
-/-- The sentence `∀x (π_x(C) → π_x(D))` of the GCI `C ⊑ D`. Baader et al. (2017), Chapter 2. -/
+/-- The sentence `∀x (π_x(C) → π_x(D))` of the GCI `C ⊑ D`. -/
 def toSentence (g : GCI (Concept NC R NI)) : (language NC R NI).Sentence :=
   ∀' (g.lhs.toBounded 0 ⟹ g.rhs.toBounded 0)
 
@@ -153,7 +157,7 @@ theorem realize_role [RoleLanguage R NR] (I : Interpretation NC NR NI Δ) (r : R
   simp
 
 /-- The standard translation preserves extensions: `π_x(C)` holds in the structure of `I` iff the
-value of `x` is in `C^I`. Baader et al. (2017), Chapter 2. -/
+value of `x` is in `C^I`. Baader, Nutt (2007), Section 2.2.1.3. -/
 theorem Concept.realize_toBounded [RoleLanguage R NR] (I : Interpretation NC NR NI Δ)
     (C : Concept NC R NI) (n : ℕ) (xs : Fin (n + 1) → Δ) :
     letI := structureOf (R := R) I
@@ -180,8 +184,7 @@ theorem Concept.realize_toBounded [RoleLanguage R NR] (I : Interpretation NC NR 
       Fin.snoc_last]
     exact forall_congr' fun y ↦ imp_congr (realize_role I r n xs y) Iff.rfl
 
-/-- An interpretation satisfies a GCI iff its structure satisfies the sentence of the GCI.
-Baader et al. (2017), Chapter 2. -/
+/-- An interpretation satisfies a GCI iff its structure satisfies the sentence of the GCI. -/
 theorem satisfies_iff_realize_toSentence [RoleLanguage R NR] (I : Interpretation NC NR NI Δ)
     (g : GCI (Concept NC R NI)) :
     letI := structureOf (R := R) I
@@ -210,7 +213,7 @@ theorem realize_toSentence_iff (M : Type w) [S : (language NC NR NI).Structure M
 /-! ### Entailment -/
 
 /-- The translation preserves and reflects entailment: a TBox `T` entails `C ⊑ D` iff the sentences
-of `T` entail the sentence of `C ⊑ D` in first-order logic. Baader et al. (2017), Chapter 2. -/
+of `T` entail the sentence of `C ⊑ D` in first-order logic. -/
 theorem entails_iff_models_toSentence {T : TBox (Concept NC NR NI)} {C D : Concept NC NR NI} :
     T ⊫ C ⊑ D ↔ (toSentence '' T) ⊨ᵇ toSentence (C ⊑ D) := by
   -- First-order entailment of a sentence: truth in every nonempty model of the theory.

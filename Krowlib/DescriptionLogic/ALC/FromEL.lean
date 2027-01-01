@@ -14,7 +14,8 @@ public import Mathlib.Data.Set.Image
 
 Every EL concept is an ALC concept. The embedding maps each constructor of EL to the constructor
 of ALC with the same name, and it preserves extensions, hence models of TBoxes and subsumption.
-Baader, Horrocks, Lutz, Sattler (2017), Chapter 6.
+The semantics of the constructors agree in Baader, Brandt, Lutz (2005), Table 1 (EL), and Baader,
+Nutt (2007), Section 2.2.1 (ALC); the results on the embedding are not taken from a source.
 
 ## Main definitions
 
@@ -36,8 +37,10 @@ Baader, Horrocks, Lutz, Sattler (2017), Chapter 6.
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 6.
+* F. Baader, S. Brandt, C. Lutz, *Pushing the EL envelope*, IJCAI 2005.
+* F. Baader, W. Nutt, *Basic Description Logics*, Chapter 2 of F. Baader, D. Calvanese,
+  D. L. McGuinness, D. Nardi, P. F. Patel-Schneider (eds.), *The Description Logic Handbook*, 2nd
+  ed., Cambridge University Press (2007).
 -/
 
 @[expose] public section
@@ -155,8 +158,7 @@ theorem satisfies_image_toALC {I : Interpretation NC NR NI Δ} {T : TBox (Concep
   simp
 
 /-- The embedding of EL into ALC preserves and reflects subsumption with respect to a TBox:
-`C` is subsumed by `D` with respect to `T` in EL iff the same holds for the translations in ALC.
-Baader et al. (2017), Chapter 6. -/
+`C` is subsumed by `D` with respect to `T` in EL iff the same holds for the translations in ALC. -/
 theorem entails_toALC_iff {T : TBox (Concept NC R NI)} {C D : Concept NC R NI} :
     GCI.map Concept.toALC '' T ⊫ C.toALC ⊑ D.toALC ↔ T ⊫ C ⊑ D := by
   -- Both sides quantify over the same interpretations. An interpretation is a model of the

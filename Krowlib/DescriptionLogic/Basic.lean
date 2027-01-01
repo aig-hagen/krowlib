@@ -13,8 +13,8 @@ public import Mathlib.Order.BooleanAlgebra.Set
 The semantics shared by all description logics (DLs) of krowlib. A DL fixes a language of concepts
 (and possibly of roles); everything else is the same for all DLs: interpretations, general concept
 inclusions (GCIs), TBoxes, models, consistency and entailment. These notions are defined here once,
-for every type of concepts that has an extension in each interpretation. Baader, Horrocks, Lutz,
-Sattler (2017), Chapter 2.
+for every type of concepts that has an extension in each interpretation. Baader, Nutt (2007),
+Section 2.2.
 
 Assertions, ABoxes, RBoxes and knowledge bases are in `DescriptionLogic/KnowledgeBase.lean`; the
 concept languages are in their own folders (`DescriptionLogic/EL/`, `DescriptionLogic/ALC/`).
@@ -81,8 +81,10 @@ concept languages are in their own folders (`DescriptionLogic/EL/`, `Description
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 2.
+* F. Baader, W. Nutt, *Basic Description Logics*, Chapter 2 of F. Baader, D. Calvanese,
+  D. L. McGuinness, D. Nardi, P. F. Patel-Schneider (eds.), *The Description Logic Handbook*, 2nd
+  ed., Cambridge University Press (2007).
+* F. Baader, S. Brandt, C. Lutz, *Pushing the EL envelope*, IJCAI 2005.
 -/
 
 @[expose] public section
@@ -94,10 +96,12 @@ universe u₁ u₂ u₃ v v' v'' w
 /-! ### Interpretations -/
 
 /-- An interpretation `I = (Δ, ·^I)` of the concept names `NC`, the role names `NR` and the
-individual names `NI` in the domain `Δ`. Baader et al. (2017), Chapter 2.
+individual names `NI` in the domain `Δ`. Baader, Nutt (2007), Sections 2.2.1.1 (concept and role
+names) and 2.2.3.1 (individual names).
 
 Deviation: the domain is a type, and it is not required to be nonempty here; `Consistent` and
-`Entails` consider nonempty domains only. -/
+`Entails` consider nonempty domains only. The unique name assumption of the source is not made:
+different individual names may denote the same element. -/
 structure Interpretation (NC : Type u₁) (NR : Type u₂) (NI : Type u₃) (Δ : Type w) where
   /-- `A^I`: the extension of the concept name `A`, a subset of the domain. -/
   concept : NC → Set Δ
@@ -194,8 +198,8 @@ instance {α : Type v} [Semantics α NC NR NI] : Semantics (Set α) NC NR NI whe
 
 /-! ### General concept inclusions and TBoxes -/
 
-/-- A general concept inclusion (GCI) `C ⊑ D` between two concepts. Baader et al. (2017),
-Chapter 2. -/
+/-- A general concept inclusion (GCI) `C ⊑ D` between two concepts. Baader, Nutt
+(2007), Section 2.2.2.1 (inclusions). -/
 @[ext]
 structure GCI (𝒞 : Type v) where
   /-- The subsumed concept `C` of `C ⊑ D`. -/
@@ -207,7 +211,9 @@ structure GCI (𝒞 : Type v) where
 /-- `C ⊑ D`: the general concept inclusion of `C` in `D`. -/
 scoped infix:55 " ⊑ " => GCI.mk
 
-/-- A TBox: a set of GCIs, possibly infinite. Baader et al. (2017), Chapter 2. -/
+/-- A TBox: a set of GCIs. Baader, Brandt, Lutz (2005), Section 2 (general TBox).
+
+Deviation: the set may be infinite; results that need a finite TBox assume it. -/
 abbrev TBox (𝒞 : Type v) := Set (GCI 𝒞)
 
 /-- The GCI obtained by translating both sides with `f`. -/
@@ -221,7 +227,7 @@ def GCI.map {𝒞 : Type v} {𝒟 : Type v'} (f : 𝒞 → 𝒟) (g : GCI 𝒞) 
 
 variable {𝒞 : Type v} [ConceptLanguage 𝒞 NC NR NI]
 
-/-- `I` satisfies `C ⊑ D` if `C^I ⊆ D^I`. Baader et al. (2017), Chapter 2. -/
+/-- `I` satisfies `C ⊑ D` if `C^I ⊆ D^I`. Baader, Nutt (2007), Section 2.2.2.1. -/
 instance : Semantics (GCI 𝒞) NC NR NI where
   Satisfies I g := ext I g.lhs ⊆ ext I g.rhs
 
@@ -237,13 +243,20 @@ section Entailment
 
 variable {κ : Type v''} {β : Type v'} [Semantics κ NC NR NI] [Semantics β NC NR NI]
 
-/-- `Γ` is consistent: it has a model with a nonempty domain. Baader et al. (2017), Chapter 2. -/
+/-- `Γ` is consistent: it has a model with a nonempty domain. Baader, Nutt (2007), Section 2.2.4.3.
+
+Deviation: the source defines the consistency of an ABox with respect to a TBox; here `Γ` is
+anything with a satisfaction relation, such as a TBox or a knowledge base. The domain ranges over
+the types in the universe of the signature. -/
 def Consistent (Γ : κ) : Prop :=
   ∃ (Δ : Type (max u₁ u₂ u₃)) (_ : Nonempty Δ) (I : Interpretation NC NR NI Δ), I ⊨ Γ
 
 /-- `Γ` entails `a`: every model of `Γ` with a nonempty domain satisfies `a`. For a TBox `T`,
-`Entails T (C ⊑ D)` says that `C` is subsumed by `D` with respect to `T`. Baader et al. (2017),
-Chapter 2. -/
+`Entails T (C ⊑ D)` says that `C` is subsumed by `D` with respect to `T`. Baader, Nutt (2007),
+Section 2.2.4.1 (Subsumption).
+
+Deviation: stated for all axioms and sets of axioms with a satisfaction relation. The domain ranges
+over the types in the universe of the signature. -/
 def Entails (Γ : κ) (a : β) : Prop :=
   ∀ (Δ : Type (max u₁ u₂ u₃)) [Nonempty Δ] (I : Interpretation NC NR NI Δ), I ⊨ Γ → I ⊨ a
 
@@ -251,7 +264,7 @@ def Entails (Γ : κ) (a : β) : Prop :=
 scoped infix:51 " ⊫ " => Entails
 
 /-- The concept `C` is satisfiable with respect to `Γ`: some model of `Γ` has an element in
-`C^I`. Baader et al. (2017), Chapter 2. -/
+`C^I`. Baader, Nutt (2007), Section 2.2.4.1 (Satisfiability). -/
 def SatisfiableWrt (Γ : κ) (C : 𝒞) : Prop :=
   ∃ (Δ : Type (max u₁ u₂ u₃)) (I : Interpretation NC NR NI Δ), I ⊨ Γ ∧ (ext I C).Nonempty
 

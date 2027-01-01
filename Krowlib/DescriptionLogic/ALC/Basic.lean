@@ -12,7 +12,7 @@ public import Krowlib.DescriptionLogic.Basic
 
 Syntax and semantics of the concepts of ALC, the description logic with all Boolean constructors,
 existential restriction and value restriction. TBoxes, models and subsumption are those of
-`DescriptionLogic/Basic.lean`. Baader, Horrocks, Lutz, Sattler (2017), Chapter 2;
+`DescriptionLogic/Basic.lean`. Baader, Nutt (2007), Section 2.2.1; the logic was introduced by
 Schmidt-Schauß, Smolka (1991).
 
 ## Main definitions
@@ -52,8 +52,9 @@ Schmidt-Schauß, Smolka (1991).
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 2.
+* F. Baader, W. Nutt, *Basic Description Logics*, Chapter 2 of F. Baader, D. Calvanese,
+  D. L. McGuinness, D. Nardi, P. F. Patel-Schneider (eds.), *The Description Logic Handbook*, 2nd
+  ed., Cambridge University Press (2007).
 * M. Schmidt-Schauß, G. Smolka, *Attributive concept descriptions with complements*, Artificial
   Intelligence 48 (1991).
 -/
@@ -69,7 +70,8 @@ universe u₁ u₂ u₃ v v' w
 /-! ### Syntax -/
 
 /-- The concepts of ALC over the concept names `NC` and the role expressions `R`:
-`C ::= A | ⊤ | ⊥ | ¬C | C ⊓ D | C ⊔ D | ∃r.C | ∀r.C`. Baader et al. (2017), Chapter 2. -/
+`C ::= A | ⊤ | ⊥ | ¬C | C ⊓ D | C ⊔ D | ∃r.C | ∀r.C`. Baader, Nutt (2007), Sections 2.2.1.1 and
+2.2.1.2. -/
 inductive Concept (NC : Type u₁) (R : Type v) (NI : Type u₃) : Type (max u₁ v) where
   /-- A concept name `A`. -/
   | atom (A : NC) : Concept NC R NI
@@ -152,7 +154,7 @@ variable [RoleLanguage R NR] {I : Interpretation NC NR NI Δ} {C D : Concept NC 
   {x : Δ}
 
 /-- `C^I`: the extension of the concept `C` in the interpretation `I`.
-Baader et al. (2017), Chapter 2. -/
+Baader, Nutt (2007), Sections 2.2.1.1 and 2.2.1.2. -/
 def ext (I : Interpretation NC NR NI Δ) : Concept NC R NI → Set Δ
   | atom A => I.concept A
   | top => Set.univ
@@ -244,7 +246,10 @@ end Concept
 variable [RoleLanguage R NR] {κ : Type v'} [Semantics κ NC NR NI] {Γ : κ} {C D : Concept NC R NI}
 
 /-- `C` is satisfiable with respect to `Γ` iff `Γ` does not entail `C ⊑ ⊥`.
-Baader et al. (2017), Chapter 2. -/
+Baader, Nutt (2007), Proposition 2.13(1).
+
+Deviation: stated for satisfiability instead of unsatisfiability, and with respect to any `Γ` with a
+satisfaction relation instead of a TBox. -/
 theorem satisfiableWrt_iff_not_entails : SatisfiableWrt Γ C ↔ ¬(Γ ⊫ C ⊑ ⊥) := by
   constructor
   · -- (→) Let `I` be a model of `Γ` with `x ∈ C^I`, and suppose `Γ` entails `C ⊑ ⊥`.
@@ -263,7 +268,9 @@ theorem satisfiableWrt_iff_not_entails : SatisfiableWrt Γ C ↔ ¬(Γ ⊫ C ⊑
     exact ⟨Δ, I, hI, hC⟩
 
 /-- Subsumption reduces to unsatisfiability: `Γ` entails `C ⊑ D` iff `C ⊓ ¬D` is not satisfiable
-with respect to `Γ`. Baader et al. (2017), Chapter 2. -/
+with respect to `Γ`. Baader, Nutt (2007), Proposition 2.14(1).
+
+Deviation: with respect to any `Γ` with a satisfaction relation instead of a TBox. -/
 theorem entails_gci_iff_not_satisfiableWrt : Γ ⊫ C ⊑ D ↔ ¬SatisfiableWrt Γ (C ⊓ ∼D) := by
   constructor
   · -- (→) Let `I` be a model of `Γ` with `x ∈ C^I` and `x ∉ D^I`.

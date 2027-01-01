@@ -11,8 +11,8 @@ public import Krowlib.DescriptionLogic.Basic
 # Description logics: ABoxes, RBoxes and knowledge bases
 
 Assertions about named individuals, axioms about roles, and knowledge bases, for every concept
-language and every role language. Baader, Horrocks, Lutz, Sattler (2017), Chapter 2 (ABoxes and
-knowledge bases; role hierarchies and transitive roles among the extensions of ALC).
+language and every role language. Baader, Nutt (2007), Section 2.2.3 (ABoxes); Baader, Brandt, Lutz
+(2005), Section 2 (role hierarchies and transitive roles).
 
 ## Main definitions
 
@@ -43,8 +43,10 @@ knowledge bases; role hierarchies and transitive roles among the extensions of A
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 2.
+* F. Baader, W. Nutt, *Basic Description Logics*, Chapter 2 of F. Baader, D. Calvanese,
+  D. L. McGuinness, D. Nardi, P. F. Patel-Schneider (eds.), *The Description Logic Handbook*, 2nd
+  ed., Cambridge University Press (2007).
+* F. Baader, S. Brandt, C. Lutz, *Pushing the EL envelope*, IJCAI 2005.
 -/
 
 @[expose] public section
@@ -57,18 +59,20 @@ variable {NC : Type u₁} {NR : Type u₂} {NI : Type u₃} {Δ : Type w} {𝒞 
 
 /-! ### Assertions and ABoxes -/
 
-/-- An assertion about named individuals. Baader et al. (2017), Chapter 2. -/
+/-- An assertion about named individuals. Baader, Nutt (2007), Section 2.2.3.1. -/
 inductive Assertion (𝒞 : Type v) (R : Type v') (NI : Type u₃) where
   /-- The concept assertion `a : C`: the individual `a` is an instance of `C`. -/
   | concept (a : NI) (C : 𝒞)
   /-- The role assertion `(a, b) : r`: the individual `b` is an `r`-successor of `a`. -/
   | role (a b : NI) (r : R)
 
-/-- An ABox: a set of assertions. Baader et al. (2017), Chapter 2. -/
+/-- An ABox: a set of assertions. Baader, Nutt (2007), Section 2.2.3.1.
+
+Deviation: the set may be infinite. -/
 abbrev ABox (𝒞 : Type v) (R : Type v') (NI : Type u₃) := Set (Assertion 𝒞 R NI)
 
 /-- `I` satisfies `a : C` if `a^I ∈ C^I`, and `(a, b) : r` if `(a^I, b^I) ∈ r^I`.
-Baader et al. (2017), Chapter 2. -/
+Baader, Nutt (2007), Section 2.2.3.1. -/
 instance [ConceptLanguage 𝒞 NC NR NI] [RoleLanguage R NR] :
     Semantics (Assertion 𝒞 R NI) NC NR NI where
   Satisfies I
@@ -91,10 +95,11 @@ instance [ConceptLanguage 𝒞 NC NR NI] [RoleLanguage R NR] :
 
 /-! ### Role axioms and RBoxes -/
 
-/-- An axiom about roles. Baader et al. (2017), Chapter 2 (extensions of ALC).
+/-- An axiom about roles. Baader, Brandt, Lutz (2005), Table 1 (role inclusions).
 
-Deviation: only the two forms of the DLs `H` (role hierarchies) and `S` (transitive roles); complex
-role inclusions `r ∘ s ⊑ t` are not included. -/
+Deviation: the source has role inclusions `r₁ ∘ ⋯ ∘ rₖ ⊑ r`. Here there are only the two special
+cases that it names in Section 2: role hierarchies `r ⊑ s`, and transitive roles, which the source
+writes as `r ∘ r ⊑ r`. -/
 inductive RoleAxiom (R : Type v') where
   /-- The role inclusion `r ⊑ s`. -/
   | incl (r s : R)
@@ -105,17 +110,18 @@ inductive RoleAxiom (R : Type v') where
 abbrev RBox (R : Type v') := Set (RoleAxiom R)
 
 /-- `I` satisfies `r ⊑ s` if `r^I ⊆ s^I`, and `Trans(r)` if `r^I` is transitive.
-Baader et al. (2017), Chapter 2 (extensions of ALC). -/
+Baader, Brandt, Lutz (2005), Table 1 (the semantics of role inclusions). -/
 def RoleAxiom.SatisfiedBy [RoleLanguage R NR] (I : Interpretation NC NR NI Δ) : RoleAxiom R → Prop
   | incl r s => ∀ x y, I.roleExt r x y → I.roleExt s x y
   | trans r => ∀ x y z, I.roleExt r x y → I.roleExt r y z → I.roleExt r x z
 
 /-! ### Knowledge bases -/
 
-/-- A knowledge base `K = (T, A, R)`: a TBox, an ABox and an RBox. Baader et al. (2017),
-Chapter 2.
+/-- A knowledge base `K = (T, A, R)`: a TBox, an ABox and an RBox. Baader, Nutt (2007),
+Section 2.2.3.
 
-Deviation: the source has `K = (T, A)` for ALC and adds the RBox for the DLs with role axioms. -/
+Deviation: in the source, a knowledge base consists of a TBox and an ABox; the RBox is added for DLs
+with role axioms. -/
 structure KB (𝒞 : Type v) (R : Type v') (NI : Type u₃) where
   /-- The TBox: the GCIs of the knowledge base. -/
   tbox : TBox 𝒞
@@ -127,7 +133,7 @@ structure KB (𝒞 : Type v) (R : Type v') (NI : Type u₃) where
 variable [ConceptLanguage 𝒞 NC NR NI] [RoleLanguage R NR]
 
 /-- `I` is a model of a knowledge base if it is a model of its TBox and of its ABox and satisfies
-the axioms of its RBox. Baader et al. (2017), Chapter 2. -/
+the axioms of its RBox. Baader, Nutt (2007), Section 2.2.3.1 (models of an ABox and a TBox). -/
 instance : Semantics (KB 𝒞 R NI) NC NR NI where
   Satisfies I K := I ⊨ K.tbox ∧ I ⊨ K.abox ∧ ∀ ax ∈ K.rbox, ax.SatisfiedBy I
 

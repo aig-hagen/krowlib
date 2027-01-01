@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 The completion rules derive subsumptions from an EL TBox in normal form. They are sound and
 complete for subsumptions between basic concepts (concept names and `⊤`), and they derive at most
 polynomially many facts. This is the mathematical core of the polynomial-time classification of EL
-TBoxes. Baader, Brandt, Lutz (2005); Baader, Horrocks, Lutz, Sattler (2017), Chapter 6.
+TBoxes. Baader, Brandt, Lutz (2005), Section 3, restricted from EL⁺⁺ to EL.
 
 ## Main definitions
 
@@ -43,12 +43,10 @@ TBoxes. Baader, Brandt, Lutz (2005); Baader, Horrocks, Lutz, Sattler (2017), Cha
   right-hand side `E` may be an existential restriction.
 * Polynomial running time is not formalized. Informally, each rule application adds one of the at
   most `n² · (m + 1)` facts, and whether a rule applies can be checked in polynomial time.
-* The translation of arbitrary EL TBoxes into normal form is not formalized.
+* Arbitrary EL TBoxes are translated into normal form in `EL/Normalization.lean`.
 
 ## References
 
-* F. Baader, I. Horrocks, C. Lutz, U. Sattler, *An Introduction to Description Logic*, Cambridge
-  University Press (2017), Chapter 6.
 * F. Baader, S. Brandt, C. Lutz, *Pushing the EL envelope*, IJCAI 2005.
 -/
 
@@ -64,7 +62,8 @@ variable {NC : Type u₁} {NR : Type u₂} {NI : Type u₃} {R : Type v}
 
 /-! ### Normal form -/
 
-/-- A basic concept: a concept name or `⊤`. Baader, Brandt, Lutz (2005).
+/-- A basic concept: a concept name or `⊤`. Baader, Brandt, Lutz (2005), Section 3
+(the set `BC`).
 
 Deviation: the paper also counts nominals as basic concepts, which EL does not have. -/
 def Concept.IsBasic : Concept NC R NI → Prop
@@ -83,7 +82,9 @@ def Concept.IsBasic : Concept NC R NI → Prop
   -- Holds by definition of `IsBasic`.
   trivial
 
-/-- The GCIs in normal form. Baader, Brandt, Lutz (2005). -/
+/-- The GCIs in normal form. Baader, Brandt, Lutz (2005), Section 3 (normal form, item 1).
+
+Deviation: `⊥` is not allowed on the right-hand side, since EL does not have it. -/
 inductive IsNormal : GCI (Concept NC R NI) → Prop where
   /-- `A ⊑ B` for basic concepts `A`, `B`. -/
   | basic {A B : Concept NC R NI} (hA : A.IsBasic) (hB : B.IsBasic) : IsNormal (A ⊑ B)
@@ -100,7 +101,9 @@ inductive IsNormal : GCI (Concept NC R NI) → Prop where
 /-! ### The completion rules -/
 
 /-- The completion rules: `Derives T g` means that the GCI `g`, of the form `A ⊑ B` or `A ⊑ ∃r.B`,
-is derivable from the TBox `T`. Baader, Brandt, Lutz (2005).
+is derivable from the TBox `T`. Baader, Brandt, Lutz (2005), Table 2: `refl` and `top` are the
+initialization of `S`, `sub` is CR1 and CR3, `inf` is CR2, and `ex` is CR4. The other rules of the
+table concern constructors that EL does not have.
 
 Deviation: the rules are stated for arbitrary TBoxes; for TBoxes in normal form they derive only
 GCIs of the two forms. -/
@@ -121,7 +124,10 @@ inductive Derives (T : TBox (Concept NC R NI)) : GCI (Concept NC R NI) → Prop 
 /-! ### Soundness -/
 
 /-- Soundness: the completion rules derive only GCIs that the TBox entails.
-Baader, Brandt, Lutz (2005). -/
+Baader, Brandt, Lutz (2005), Lemma 3 (if-direction).
+
+Deviation: for arbitrary TBoxes, and for all derived GCIs; these are the invariants (I1) and (I2) of
+the source. -/
 theorem Derives.entails [RoleLanguage R NR] {T : TBox (Concept NC R NI)}
     {g : GCI (Concept NC R NI)} (h : Derives T g) : T ⊫ g := by
   -- Induction on the derivation.
@@ -146,9 +152,10 @@ theorem Derives.entails [RoleLanguage R NR] {T : TBox (Concept NC R NI)}
 
 /-- The model of `T` built from the derivable facts: its elements are the basic concepts, `A` is in
 the concept name `X` iff `A ⊑ X` is derivable, and `B` is an `r`-successor of `A` iff `A ⊑ ∃r.B` is
-derivable. Baader, Brandt, Lutz (2005).
+derivable. Baader, Brandt, Lutz (2005), proof of Lemma 3.
 
-Deviation: the elements are all basic concepts, not only those occurring in `T`. They are lifted to
+Deviation: the elements are all basic concepts, not only those that occur in `T` and are reachable
+from the left-hand side of the subsumption in question. They are lifted to
 the universe over which entailment quantifies. Individual names do not occur in TBoxes; they all
 denote `⊤`. -/
 def completionModel (T : TBox (Concept NC NR NI)) :
@@ -172,7 +179,7 @@ theorem mem_ext_completionModel {T : TBox (Concept NC NR NI)} {B : Concept NC NR
   | inf | ex => exact hB.elim
 
 /-- The completion model of a TBox in normal form is a model of the TBox.
-Baader, Brandt, Lutz (2005). -/
+Baader, Brandt, Lutz (2005), proof of Lemma 3. -/
 theorem completionModel_satisfies {T : TBox (Concept NC NR NI)} (hT : ∀ g ∈ T, IsNormal g) :
     completionModel T ⊨ T := by
   -- Let `g` be an axiom of `T` and `x` an element in the extension of its left-hand side.
@@ -198,7 +205,10 @@ theorem completionModel_satisfies {T : TBox (Concept NC NR NI)} (hT : ∀ g ∈ 
     exact (mem_ext_completionModel hB x).2 (.ex hxy ((mem_ext_completionModel hA y).1 hy) hg)
 
 /-- Completeness: if a TBox in normal form entails `A ⊑ B` for basic concepts `A`, `B`, then the
-completion rules derive it. Baader, Brandt, Lutz (2005). -/
+completion rules derive it. Baader, Brandt, Lutz (2005), Lemma 3 (only-if-direction).
+
+Deviation: `A` and `B` may be `⊤` and need not occur in `T`, and `T` may be infinite. The source
+shows the contrapositive; here the same model is used directly. -/
 theorem derives_of_entails {T : TBox (Concept NC NR NI)} (hT : ∀ g ∈ T, IsNormal g)
     {A B : Concept NC NR NI} (hA : A.IsBasic) (hB : B.IsBasic) (h : T ⊫ A ⊑ B) :
     Derives T (A ⊑ B) := by
@@ -211,7 +221,9 @@ theorem derives_of_entails {T : TBox (Concept NC NR NI)} (hT : ∀ g ∈ T, IsNo
   exact (mem_ext_completionModel hB _).1 (h _ _ (completionModel_satisfies hT) hmem)
 
 /-- For TBoxes in normal form, the completion rules derive exactly the entailed subsumptions
-between basic concepts. Baader, Brandt, Lutz (2005). -/
+between basic concepts. Baader, Brandt, Lutz (2005), Lemma 3.
+
+Deviation: see `derives_of_entails`. The cases of the lemma for `⊥` and nominals do not arise. -/
 theorem derives_iff_entails {T : TBox (Concept NC NR NI)} (hT : ∀ g ∈ T, IsNormal g)
     {A B : Concept NC NR NI} (hA : A.IsBasic) (hB : B.IsBasic) :
     Derives T (A ⊑ B) ↔ T ⊫ A ⊑ B :=
@@ -258,7 +270,7 @@ theorem Concept.finite_roles (C : Concept NC R NI) : C.roles.Finite := by
   | ex r C ih => exact ih.insert r
 
 /-- The basic concepts of a TBox: `⊤` and the concept names occurring in it.
-Baader, Brandt, Lutz (2005). -/
+Baader, Brandt, Lutz (2005), Section 3 (the set `BC`). -/
 def basics (T : TBox (Concept NC R NI)) : Set (Concept NC R NI) :=
   insert ⊤ (Concept.atom '' ⋃ g ∈ T, g.lhs.conceptNames ∪ g.rhs.conceptNames)
 
@@ -332,7 +344,11 @@ theorem ncard_consequents_le {T : TBox (Concept NC R NI)} (hfin : T.Finite) :
 
 /-- The polynomial bound: from a finite TBox in normal form with `n` basic concepts and `m` role
 expressions, the completion rules derive at most `n² · (m + 1)` facts about the basic concepts of
-the TBox. Baader, Brandt, Lutz (2005) give a polynomial bound; this form is ours. -/
+the TBox. Baader, Brandt, Lutz (2005), Lemma 2.
+
+Deviation: the source states that the rules can be applied only polynomially often and that each
+application takes polynomial time. Here the number of derived facts is bounded, explicitly; running
+time is not formalized. -/
 theorem encard_derives_le {T : TBox (Concept NC R NI)} (hfin : T.Finite)
     (hT : ∀ g ∈ T, IsNormal g) :
     {g | Derives T g ∧ g.lhs ∈ basics T}.encard ≤
